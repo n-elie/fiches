@@ -163,7 +163,7 @@ def golden_rules_filter(counts: dict, target_mass: float, tol_ppm: float = 5.0,
         'delta_ppm': delta_ppm,
         'delta_mda': delta_da * 1000,
         'rdbe': rdbe,
-        'hc': hc,
+        'hc': hc if C else None,
         'counts': dict(counts),
     }
 
