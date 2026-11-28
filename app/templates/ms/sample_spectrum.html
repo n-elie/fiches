@@ -126,23 +126,23 @@
 								<span class="form-label small d-block mb-1">{{ _('Rules') }}</span>
 								<div class="d-flex flex-wrap gap-2">
 									<div class="form-check form-check-inline mb-0">
-										<input class="form-check-input formula-rule" type="checkbox" id="rule-hc" value="hc" checked>
+										<input class="form-check-input formula-rule" type="checkbox" id="rule-hc" value="hc" title="Keep only formulas with an H/C ratio in [0.1, 3.0] range" checked>
 										<label class="form-check-label small" for="rule-hc">H/C</label>
 									</div>
 									<div class="form-check form-check-inline mb-0">
-										<input class="form-check-input formula-rule" type="checkbox" id="rule-nops-c" value="nops_c" checked>
+										<input class="form-check-input formula-rule" type="checkbox" id="rule-nops-c" title="Keep only formulas with X/C ratios following these rules N/C<=4, O/C<=3, P/C<=2, S/C<=3" value="nops_c" checked>
 										<label class="form-check-label small" for="rule-nops-c">NOPS/C</label>
 									</div>
 									<div class="form-check form-check-inline mb-0">
-										<input class="form-check-input formula-rule" type="checkbox" id="rule-nops" value="nops" checked>
+										<input class="form-check-input formula-rule" type="checkbox" id="rule-nops" title="Apply rules based on number of NOPS: N < 10, O < 20, P < 4, S < 3 if NOPS each > 1 ; N < 11, O < 21, P < 6 if NOP each > 3 ; O < 14, P < 3, S < 3 if OPS each > 1 ; N < 3, P < 3, S < 4 if NPS each > 1N < 19, O < 14, S < 8 if NOS each > 6" value="nops" checked>
 										<label class="form-check-label small" for="rule-nops">NOPS</label>
 									</div>
 									<div class="form-check form-check-inline mb-0">
-										<input class="form-check-input formula-rule" type="checkbox" id="rule-rdbe" value="rdbe" checked>
+										<input class="form-check-input formula-rule" type="checkbox" id="rule-rdbe" title="Keep only formulas with an Rings and Double Bond Equivalents (RDBE) in [-1, 40] range" value="rdbe" checked>
 										<label class="form-check-label small" for="rule-rdbe">RDBE</label>
 									</div>
 									<div class="form-check form-check-inline mb-0">
-										<input class="form-check-input formula-rule" type="checkbox" id="rule-integer-rdbe" value="integer_rdbe" checked>
+										<input class="form-check-input formula-rule" type="checkbox" id="rule-integer-rdbe" title="Keep only formulas with an integer RDBE" value="integer_rdbe" checked>
 										<label class="form-check-label small" for="rule-integer-rdbe">{{ _('Integer RDBE') }}</label>
 									</div>
 								</div>
@@ -469,6 +469,7 @@
             const formulasStatusUrl = {{ url_for('ms.spectrum_formulas_status', sample_id=sample.id, task_id='TASK_ID') | tojson }};
             const msgComputing = {{ _('Computing formulas...') | tojson }};
             const msgFailed = {{ _('Formula computation failed.') | tojson }};
+			const msgNoFormulas = {{ _('No formula found.') | tojson }};
             const btnFormulas = document.getElementById('btn-formulas');
             const btnFormulasLabel = btnFormulas.innerHTML;
             const formulasWrap = document.getElementById('formulas-wrap');
@@ -541,6 +542,7 @@
                     formulasBody.append(tr);
                 });
                 formulasWrap.style.display = 'block';
+				noFormulasEl.textContent = msgNoFormulas;
                 noFormulasEl.style.display = sorted.length ? 'none' : 'block';
                 updateFormulasSortIcons();
             }
