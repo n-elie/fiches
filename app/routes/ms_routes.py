@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, send_from_directory, current_app, jsonify, session
 from flask_babel import gettext as _, ngettext
 from flask_login import login_required, current_user
+from flask_limiter.util import get_remote_address
 from werkzeug.utils import secure_filename
 from sqlalchemy import desc
 from celery.result import AsyncResult
@@ -22,6 +23,7 @@ from ..utils.errors import log_error, report_error
 from ..utils.adducts import ADDUCTS, find_adduct, neutral_mass
 from ..utils.data_processing import load_mzml_spectra
 from ..utils.peak_composition import FORMULA_RULES
+from .. import limiter
 
 ms_bp = Blueprint('ms', __name__, url_prefix='/ms')
 
@@ -385,8 +387,16 @@ def _formula_task_params(payload):
         params[key] = val
     return params
 
+def _formulas_rate_key():
+    '''Clé de rate-limit : par utilisateur connecté, par IP sinon.'''
+    if current_user.is_authenticated:
+        return f'user:{current_user.id}'
+    return get_remote_address()
+
 @ms_bp.route('/sample/<int:sample_id>/spectrum/formulas', methods=['GET', 'POST'])
 @login_required
+@limiter.limit(lambda: current_app.config['FORMULAS_RATE_LIMIT'],
+               key_func=_formulas_rate_key, methods=['POST'])
 def spectrum_formulas(sample_id):
     """Formules brutes des pics annotés (JSON) : GET = formules persistées en base,
     POST = lance le calcul asynchrone via Celery (task_id)."""
@@ -406,6 +416,8 @@ def spectrum_formulas(sample_id):
 
 @ms_bp.route('/sample/<int:sample_id>/spectrum/formulas/<task_id>')
 @login_required
+@limiter.limit(lambda: current_app.config['FORMULAS_RATE_LIMIT'],
+               key_func=_formulas_rate_key)
 def spectrum_formulas_status(sample_id, task_id):
     """État et résultat de la tâche Celery de calcul des formules brutes (JSON)."""
     sample = db.get_or_404(MSSample, sample_id)

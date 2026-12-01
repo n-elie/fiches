@@ -37,6 +37,7 @@ port = 5000                            # Port de l'application
 debug = false                           # Mode debug
 admin_users = ["admin"]               # Utilisateurs administrateurs
 login_rate_limit = "5 per minute"                  # Limite de tentatives sur /login
+formulas_rate_limit = "3 per minute"               # Limite de tentatives pour /ms/sample/<sample_id>/spectrum/formulas
 ratelimit_db = 2     # DB 2 dédiée au rate limiting (même Redis, même password)
 # ratelimit_storage = "redis://:<password-échappé>@localhost:6379/2"  # alternative : URL complète explicite
 ratelimit_enabled = true                           # false pour désactiver en dev
