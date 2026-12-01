@@ -18,6 +18,16 @@ from ..utils.urls import safe_redirect_back
 
 admin_bp = Blueprint('admin', __name__)
 
+COLUMN_LABELS = {'month': 'Month', 'team': 'Team', 'user': 'User'}
+GROUP_BY_CHOICES = {
+    'none': [],
+    'month': ['month'],
+    'team': ['team'],
+    'user': ['user', 'team'],
+    'team_month': ['team', 'month'],
+    'user_month': ['user', 'team', 'month'],
+}
+
 @admin_bp.before_request
 def require_admin():
     if not current_user.is_authenticated or not current_user.is_admin:
@@ -41,8 +51,8 @@ def dashboard():
     analysing_samples = db.session.scalar(
     db.select(db.func.count()).select_from(Sample).where(Sample.status == SampleStatus.analysing)
     )
-    completed_samples = db.session.scalar(
-        db.select(db.func.count()).select_from(Sample).where(Sample.status == SampleStatus.completed)
+    analysed_samples = db.session.scalar(
+        db.select(db.func.count()).select_from(Sample).where(Sample.status == SampleStatus.analysed)
     )
     recent_samples = db.session.scalars(
         db.select(Sample).order_by(desc(Sample.created_at)).limit(10)
@@ -56,7 +66,7 @@ def dashboard():
                          total_users=total_users,
                          pending_samples=pending_samples,
                          analysing_samples=analysing_samples,
-                         completed_samples=completed_samples,
+                         analysed_samples=analysed_samples,
                          recent_samples=recent_samples,
                          users=users,
                          user=current_user)
@@ -538,3 +548,158 @@ def cleanup_orphans():
     flash(ngettext('%(num)s orphan file deleted', '%(num)s orphan files deleted',
                    len(removed)), 'success' if removed else 'info')
     return redirect(url_for('admin.dashboard'))
+
+def _stats_filters():
+    """Lit et nettoie les filtres communs (page de stats + exports) :
+    type d'analyse, période [start, end] sur updated_at, dimensions de regroupement."""
+    filters = {
+        'type': request.args.get('type', ''),
+        'start': request.args.get('start', ''),
+        'end': request.args.get('end', ''),
+        'group_by': request.args.get('group_by', 'month'),
+    }
+    if filters['type'] not in ('ms', 'nmr'):
+        filters['type'] = ''
+    if filters['group_by'] not in GROUP_BY_CHOICES:
+        filters['group_by'] = 'month'
+    for key in ('start', 'end'):
+        if filters[key]:
+            try:
+                filters[key] = datetime.strptime(filters[key], '%Y-%m-%d').date()
+            except ValueError:
+                filters[key] = ''
+    return filters
+
+def _completed_conditions(filters):
+    """Conditions sur les échantillons 'analysed' entre deux dates (updated_at)."""
+    conditions = [
+        Sample.status == SampleStatus.analysed,
+        Sample.updated_at.isnot(None),
+    ]
+    if filters['type']:
+        conditions.append(Sample.analysis_type == filters['type'])
+    if filters['start']:
+        conditions.append(Sample.updated_at >= datetime.combine(filters['start'], datetime.min.time()))
+    if filters['end']:
+        conditions.append(Sample.updated_at <= datetime.combine(filters['end'], datetime.max.time()))
+    return conditions
+
+def _grouped_completed_counts(filters):
+    """Nombre d'analyses terminées groupées selon les dimensions demandées
+    (aucune, mois, équipe, utilisateur, équipe+mois, utilisateur+mois).
+    Renvoie (columns, rows) : columns = clés ['month'|'team'|'user'],
+    rows = tuples (valeurs des colonnes..., count)."""
+    conditions = _completed_conditions(filters)
+    columns = GROUP_BY_CHOICES[filters['group_by']]
+
+    if not columns:
+        count = db.session.scalar(
+            db.select(db.func.count(Sample.id)).where(*conditions)
+        ) or 0
+        return columns, [(count,)]
+
+    selects, group_bys, orders = [], [], []
+    for col in columns:
+        if col == 'month':
+            selects += [db.func.extract('year', Sample.updated_at).label('y'),
+                        db.func.extract('month', Sample.updated_at).label('m')]
+            group_bys += ['y', 'm']
+            orders += ['y', 'm']
+        elif col == 'team':
+            selects.append(Sample.team)
+            group_bys.append(Sample.team)
+            orders.append(Sample.team)
+        else:  # user
+            selects += [User.full_name, User.username]
+            group_bys.append(User.id)
+            orders.append(User.full_name)
+
+    stmt = db.select(*selects, db.func.count(Sample.id)).where(*conditions)
+    if 'user' in columns:
+        stmt = stmt.join(User, Sample.user_id == User.id)
+    stmt = stmt.group_by(*group_bys).order_by(*orders)
+
+    rows = []
+    for result in db.session.execute(stmt):
+        count = result[-1]
+        labels = []
+        i = 0
+        for col in columns:
+            if col == 'month':
+                y, m = result[i], result[i + 1]
+                labels.append(f'{int(y):04d}-{int(m):02d}')
+                i += 2
+            elif col == 'team':
+                labels.append(result[i] or _('No team'))
+                i += 1
+            else:  # user
+                full_name, username = result[i], result[i + 1]
+                labels.append(full_name or username)
+                i += 2
+        rows.append((*labels, count))
+    return columns, rows
+
+@admin_bp.route('/stats')
+@login_required
+def sample_stats():
+    """Nombre d'analyses terminées groupées entre deux dates (admin only)"""
+
+    filters = _stats_filters()
+    columns, rows = _grouped_completed_counts(filters)
+    total = sum(row[-1] for row in rows)
+
+    return render_template('admin/stats.html',
+                           rows=rows,
+                           columns=[_(COLUMN_LABELS[c]) for c in columns],
+                           total=total,
+                           type_filter=filters['type'],
+                           start_filter=filters['start'].isoformat() if filters['start'] else '',
+                           end_filter=filters['end'].isoformat() if filters['end'] else '',
+                           group_by=filters['group_by'],
+                           user=current_user)
+
+def _stats_callback(filters, columns, row: tuple | None) -> list | dict:
+    labels = [_(COLUMN_LABELS[c]) for c in columns]
+    if row is None:
+        return labels + [_('Completed analyses')]
+    data = {label: csv_safe(value) for label, value in zip(labels, row[:-1])}
+    data[_('Completed analyses')] = row[-1]
+    return data
+
+@admin_bp.route('/stats/export/csv')
+@login_required
+def export_stats_csv():
+    """Exporter le tableau de statistiques en CSV (avec filtres actifs)"""
+
+    filters = _stats_filters()
+    columns, rows = _grouped_completed_counts(filters)
+
+    def callback(row: tuple | None) -> list:
+        data = _stats_callback(filters, columns, row)
+        return list(data.values()) if row is not None else data
+
+    output = _export_data(rows, callback, 'csv')
+
+    return send_file(
+        output,
+        mimetype='text/csv',
+        as_attachment=True,
+        download_name=f'stats_completed_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
+    )
+
+@admin_bp.route('/stats/export/excel')
+@login_required
+def export_stats_excel():
+    """Exporter le tableau de statistiques au format Excel (avec filtres actifs)"""
+
+    filters = _stats_filters()
+    columns, rows = _grouped_completed_counts(filters)
+
+    output = _export_data(rows, lambda row: _stats_callback(filters, columns, row), 'excel')
+
+    return send_file(
+        output,
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        as_attachment=True,
+        download_name=f'stats_completed_{datetime.now().strftime("%Y%m%d_%H%M%S")}.xlsx'
+    )

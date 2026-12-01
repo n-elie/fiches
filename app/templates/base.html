@@ -118,6 +118,11 @@
                                                 </span> {{ _("Manage users") }}
                                             </a>
                                         </li>
+										<li>
+											<a class="dropdown-item" href="{{ url_for("admin.sample_stats") }}">
+												<i class="fas fa-chart-pie"></i> {{ _("Statistics") }}
+											</a>
+										</li>
                                     </ul>
                                 </li>
                             {% endif %}

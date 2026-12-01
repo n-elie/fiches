@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 16:48+0100\n"
-"PO-Revision-Date: 2026-12-01 16:52+0100\n"
+"POT-Creation-Date: 2026-12-01 17:42+0100\n"
+"PO-Revision-Date: 2026-12-01 17:55+0100\n"
 "Last-Translator: \n"
 "Language-Team: fr <LL@li.org>\n"
 "Language: fr\n"
@@ -29,97 +29,107 @@ msgstr ""
 "Nombre de tentatives de connexion dépassé. Veuillez patienter une minute, puis "
 "réessayer."
 
-#: app/models.py:113 app/utils/pdf/analysis_sheet.py:121
+#: app/models.py:109 app/utils/pdf/analysis_sheet.py:121
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: app/routes/admin_routes.py:24
+#: app/routes/admin_routes.py:26
 msgid "Access restricted to administrators."
 msgstr "Accès réservé aux administrateurs."
 
-#: app/routes/admin_routes.py:293 app/routes/admin_routes.py:324
+#: app/routes/admin_routes.py:295 app/routes/admin_routes.py:326
 msgid "Invalid sample ID"
 msgstr "ID d'échantillon invalide"
 
-#: app/routes/admin_routes.py:296 app/routes/admin_routes.py:327
+#: app/routes/admin_routes.py:298 app/routes/admin_routes.py:329
 #: app/routes/main_routes.py:186 app/routes/main_routes.py:271
 msgid "No sample selected"
 msgstr "Aucun échantillon sélectionné"
 
-#: app/routes/admin_routes.py:303 app/routes/main_routes.py:200
-#: app/routes/main_routes.py:286 app/templates/samples.html:311
+#: app/routes/admin_routes.py:305 app/routes/main_routes.py:200
+#: app/routes/main_routes.py:286 app/templates/admin/stats.html:132
+#: app/templates/samples.html:311
 msgid "No sample found"
 msgstr "Aucun échantillon trouvé"
 
-#: app/routes/admin_routes.py:337
+#: app/routes/admin_routes.py:339
 msgid "No pending sample found"
 msgstr "Aucun échantillon en attente trouvé"
 
-#: app/routes/admin_routes.py:362
+#: app/routes/admin_routes.py:364
 msgid "Status updated successfully"
 msgstr "Statut mis à jour avec succès"
 
-#: app/routes/admin_routes.py:364
+#: app/routes/admin_routes.py:366
 msgid "Invalid status"
 msgstr "Statut invalide"
 
-#: app/routes/admin_routes.py:384
+#: app/routes/admin_routes.py:386
 msgid "Username is required"
 msgstr "Le nom d'utilisateur est requis"
 
-#: app/routes/admin_routes.py:386
+#: app/routes/admin_routes.py:388
 msgid "Email is required"
 msgstr "L'email est requis"
 
-#: app/routes/admin_routes.py:388
+#: app/routes/admin_routes.py:390
 msgid "Password is required"
 msgstr "Le mot de passe est requis"
 
-#: app/routes/admin_routes.py:390 app/routes/admin_routes.py:452
+#: app/routes/admin_routes.py:392 app/routes/admin_routes.py:454
 msgid "Passwords do not match"
 msgstr "Les mots de passe ne correspondent pas"
 
-#: app/routes/admin_routes.py:392
+#: app/routes/admin_routes.py:394
 msgid "This username already exists"
 msgstr "Ce nom d'utilisateur existe déjà"
 
-#: app/routes/admin_routes.py:394
+#: app/routes/admin_routes.py:396
 msgid "This email is already in use"
 msgstr "Cet email est déjà utilisé"
 
-#: app/routes/admin_routes.py:396 app/templates/admin/create_user.html:100
+#: app/routes/admin_routes.py:398 app/templates/admin/create_user.html:100
 msgid "The password must be at least 8 characters long"
 msgstr "Le mot de passe doit contenir au moins 8 caractères"
 
-#: app/routes/admin_routes.py:418
+#: app/routes/admin_routes.py:420
 #, python-format
 msgid "User %(username)s created successfully!"
 msgstr "Utilisateur %(username)s créé avec succès !"
 
-#: app/routes/admin_routes.py:441
+#: app/routes/admin_routes.py:443
 msgid "At least one administrator must remain."
 msgstr "Au moins un administrateur doit rester."
 
-#: app/routes/admin_routes.py:456
+#: app/routes/admin_routes.py:458
 #, python-format
 msgid "User %(username)s updated successfully!"
 msgstr "Utilisateur %(username)s mis à jour avec succès !"
 
-#: app/routes/admin_routes.py:469
+#: app/routes/admin_routes.py:471
 msgid "Cannot delete an LDAP user. Edit it via LDAP."
 msgstr "Impossible de supprimer un utilisateur LDAP. Modifiez-le via LDAP."
 
-#: app/routes/admin_routes.py:483
+#: app/routes/admin_routes.py:485
 #, python-format
 msgid "User %(username)s deleted successfully!"
 msgstr "Utilisateur %(username)s supprimé avec succès !"
 
-#: app/routes/admin_routes.py:538
+#: app/routes/admin_routes.py:540
 #, python-format
 msgid "%(num)s orphan file deleted"
 msgid_plural "%(num)s orphan files deleted"
 msgstr[0] "%(num)s échantillon supprimé avec succès"
 msgstr[1] "%(num)s échantillons supprimés avec succès"
+
+#: app/routes/admin_routes.py:605
+msgid "No team"
+msgstr "Sans équipe"
+
+#: app/routes/admin_routes.py:640 app/routes/admin_routes.py:642
+#: app/templates/admin/stats.html:96 app/templates/admin/stats.html:110
+msgid "Completed analyses"
+msgstr "Analyses terminées"
 
 #: app/routes/auth_routes.py:33
 msgid "Please provide a username and a password"
@@ -419,7 +429,8 @@ msgstr "Nouveau"
 msgid "Mass Spectrometry"
 msgstr "Spectrométrie de Masse"
 
-#: app/templates/base.html:51 app/templates/base.html:80 app/templates/samples.html:71
+#: app/templates/admin/stats.html:34 app/templates/base.html:51
+#: app/templates/base.html:80 app/templates/samples.html:71
 msgid "NMR"
 msgstr "RMN"
 
@@ -431,9 +442,9 @@ msgstr "Tous les échantillons"
 msgid "Admin"
 msgstr "Admin"
 
-#: app/templates/admin/sample_list.html:10 app/templates/base.html:97
-#: app/templates/ms/sample_spectrum.html:47 app/templates/sample_detail.html:11
-#: app/templates/samples.html:21
+#: app/templates/admin/sample_list.html:10 app/templates/admin/stats.html:10
+#: app/templates/base.html:97 app/templates/ms/sample_spectrum.html:47
+#: app/templates/sample_detail.html:11 app/templates/samples.html:21
 msgid "Dashboard"
 msgstr "Tableau de bord"
 
@@ -449,20 +460,24 @@ msgstr "Créer une Sample list"
 msgid "Manage users"
 msgstr "Gérer les utilisateurs"
 
-#: app/templates/base.html:135
+#: app/templates/admin/stats.html:13 app/templates/base.html:123
+msgid "Statistics"
+msgstr "Statistiques"
+
+#: app/templates/base.html:140
 msgid "Log out"
 msgstr "Déconnexion"
 
-#: app/templates/base.html:143
+#: app/templates/base.html:148
 msgid "Login in"
 msgstr "Connexion"
 
-#: app/templates/base.html:181 app/templates/ms/import_samples.html:78
+#: app/templates/base.html:186 app/templates/ms/import_samples.html:78
 #: app/templates/ms/sample_spectrum.html:365
 msgid "Close"
 msgstr "Fermer"
 
-#: app/templates/base.html:197
+#: app/templates/base.html:202
 msgid "The file is too large. Maximum allowed size is 16 MB."
 msgstr "Le fichier est trop volumineux. La taille maximale autorisée est de 16 Mo."
 
@@ -566,9 +581,9 @@ msgid "Updated on"
 msgstr "Mis à jour le"
 
 #: app/templates/admin/dashboard.html:138 app/templates/admin/sample_list.html:94
-#: app/templates/partials/_user_info.html:31 app/templates/partials/_user_info.html:63
-#: app/templates/pdf/analysis_sheet.html:61 app/templates/pdf/spectrum_report.html:78
-#: app/templates/sample_detail.html:157
+#: app/templates/admin/stats.html:62 app/templates/partials/_user_info.html:31
+#: app/templates/partials/_user_info.html:63 app/templates/pdf/analysis_sheet.html:61
+#: app/templates/pdf/spectrum_report.html:78 app/templates/sample_detail.html:157
 msgid "Team"
 msgid_plural "Teams"
 msgstr[0] "Équipe"
@@ -736,8 +751,9 @@ msgstr "Annuler"
 msgid "Submit"
 msgstr "Soumettre"
 
-#: app/templates/admin/sample_list.html:57 app/templates/admin/users.html:63
-#: app/templates/sample_submit.html:130 app/templates/samples.html:119
+#: app/templates/admin/sample_list.html:57 app/templates/admin/stats.html:74
+#: app/templates/admin/users.html:63 app/templates/sample_submit.html:130
+#: app/templates/samples.html:119
 msgid "Reset"
 msgstr "Réinitialiser"
 
@@ -749,15 +765,17 @@ msgstr "Liste de tous vos échantillons soumis pour analyse"
 msgid "Filter samples"
 msgstr "Filtrer les échantillons"
 
-#: app/templates/admin/users.html:38 app/templates/samples.html:65
+#: app/templates/admin/stats.html:28 app/templates/admin/users.html:38
+#: app/templates/samples.html:65
 msgid "Type:"
 msgstr "Type :"
 
-#: app/templates/admin/users.html:40 app/templates/samples.html:67
+#: app/templates/admin/stats.html:30 app/templates/admin/users.html:40
+#: app/templates/samples.html:67
 msgid "All types"
 msgstr "Tous les types"
 
-#: app/templates/samples.html:69
+#: app/templates/admin/stats.html:32 app/templates/samples.html:69
 msgid "Mass spectrometry"
 msgstr "Spectrométrie de masse"
 
@@ -786,7 +804,8 @@ msgstr "Référence :"
 msgid "Search..."
 msgstr "Rechercher..."
 
-#: app/templates/admin/users.html:59 app/templates/samples.html:115
+#: app/templates/admin/stats.html:70 app/templates/admin/users.html:59
+#: app/templates/samples.html:115
 msgid "Filter"
 msgstr "Filtrer"
 
@@ -795,8 +814,9 @@ msgid "Select all"
 msgstr "Sélectionner tout"
 
 #: app/templates/admin/dashboard.html:27 app/templates/admin/dashboard.html:83
-#: app/templates/admin/sample_list.html:95 app/templates/admin/users.html:34
-#: app/templates/admin/users.html:104 app/templates/samples.html:141
+#: app/templates/admin/sample_list.html:95 app/templates/admin/stats.html:64
+#: app/templates/admin/users.html:34 app/templates/admin/users.html:104
+#: app/templates/samples.html:141
 msgid "User"
 msgid_plural "Users"
 msgstr[0] "Utilisateur"
@@ -871,7 +891,7 @@ msgstr[1] "échantillons"
 msgid "total"
 msgstr "total"
 
-#: app/templates/samples.html:312
+#: app/templates/admin/stats.html:133 app/templates/samples.html:312
 msgid "No sample matches your search criteria."
 msgstr "Aucun échantillon ne correspond à vos critères de recherche."
 
@@ -1080,10 +1100,10 @@ msgid "Analysing"
 msgstr "En cours d'analyse"
 
 #: app/templates/admin/dashboard.html:57
-msgid "Completed"
-msgid_plural "Completed"
-msgstr[0] "Terminé"
-msgstr[1] "Terminés"
+msgid "Analysed"
+msgid_plural "Analysed"
+msgstr[0] "Analysé"
+msgstr[1] "Analysés"
 
 #: app/templates/admin/dashboard.html:68
 msgid "Last Samples"
@@ -1125,13 +1145,17 @@ msgstr "Supprimer les fichiers orphelins"
 msgid "Data export"
 msgstr "Export des données"
 
-#: app/templates/admin/dashboard.html:182
+#: app/templates/admin/dashboard.html:182 app/templates/admin/stats.html:85
 msgid "Export as CSV"
 msgstr "Exporter en CSV"
 
-#: app/templates/admin/dashboard.html:185
+#: app/templates/admin/dashboard.html:185 app/templates/admin/stats.html:89
 msgid "Export as Excel"
 msgstr "Exporter en Excel"
+
+#: app/templates/admin/dashboard.html:193
+msgid "Completed samples statistics"
+msgstr "Statistiques des échantillons terminés"
 
 #: app/templates/admin/sample_list.html:3 app/templates/admin/sample_list.html:13
 #: app/templates/admin/sample_list.html:154
@@ -1260,6 +1284,53 @@ msgstr "Gestion des échantillons"
 #: app/templates/admin/samples.html:7
 msgid "Complete list of all submitted samples"
 msgstr "Liste complète de tous les échantillons soumis"
+
+#: app/templates/admin/stats.html:3
+msgid "Sample Statistics"
+msgstr "Statistiques des échantillons"
+
+#: app/templates/admin/stats.html:17
+msgid "Completed Samples Statistics"
+msgstr "Statistiques des échantillons terminés"
+
+#: app/templates/admin/stats.html:18
+msgid ""
+"Number of completed analyses grouped by month, team or user, between two dates "
+"(based on the completion date)."
+msgstr ""
+"Nombre d'analyses terminées groupées par mois, équipe ou utilisateur, entre deux "
+"dates (basé sur la date de clôture)."
+
+#: app/templates/admin/stats.html:24
+msgid "Filter statistics"
+msgstr "Filtrer les statistiques"
+
+#: app/templates/admin/stats.html:39
+msgid "Start date:"
+msgstr "Date de début :"
+
+#: app/templates/admin/stats.html:48
+msgid "End date:"
+msgstr "Date de fin :"
+
+#: app/templates/admin/stats.html:57
+msgid "Group by:"
+msgstr "Regrouper par :"
+
+#: app/templates/admin/stats.html:60
+msgid "Month"
+msgstr "Mois"
+
+#: app/templates/admin/stats.html:101
+#, python-format
+msgid "%(num)s analysis"
+msgid_plural "%(num)s analyses"
+msgstr[0] "%(num)s analyse"
+msgstr[1] "%(num)s analyses"
+
+#: app/templates/admin/stats.html:123
+msgid "Total"
+msgstr "Total"
 
 #: app/templates/admin/users.html:3 app/templates/admin/users.html:18
 msgid "User Management"
@@ -1714,3 +1785,15 @@ msgstr "Intensité relative"
 #, python-format
 msgid "Mass spectrum - %(ref)s"
 msgstr "Spectre de masse - %(ref)s"
+
+#: app/templates/admin/stats.html
+msgid "No grouping"
+msgstr "Aucun regroupement"
+
+#: app/templates/admin/stats.html
+msgid "Team / Month"
+msgstr "Équipe / Mois"
+
+#: app/templates/admin/stats.html
+msgid "User / Month"
+msgstr "Utilisateur / Mois"

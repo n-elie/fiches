@@ -53,8 +53,8 @@
                 <div class="card text-center h-100 shadow-sm">
                     <div class="card-body">
                         <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
-                        <div class="display-6 fw-bold">{{ completed_samples }}</div>
-                        <div class="text-muted">{{ ngettext('Completed', 'Completed', completed_samples) }}</div>
+                        <div class="display-6 fw-bold">{{ analysed_samples }}</div>
+                        <div class="text-muted">{{ ngettext('Analysed', 'Analysed', completed_samples) }}</div>
                     </div>
                 </div>
             </div>
@@ -188,6 +188,10 @@
                    class="btn btn-outline-primary">
                     <i class="fas fa-list-ol"></i> {{ _("Create a sample list") }}
                 </a>
+				<a href="{{ url_for("admin.sample_stats") }}"
+				   class="btn btn-outline-primary">
+					<i class="fas fa-chart-pie"></i> {{ _("Completed samples statistics") }}
+				</a>
             </div>
         </div>
     </div>
