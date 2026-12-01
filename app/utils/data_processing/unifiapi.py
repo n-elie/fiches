@@ -9,6 +9,15 @@ import uuid
 
 from .spectrumdatalist_pb2 import SpectrumData2D
 
+@dataclass
+class Spectrum:
+    id: str
+    valuesX: list[int]
+    valuesY: list[int]
+    retentionTime: float
+    retentionTimeIndex: int
+    totalNumberOfSpectra: int
+
 def decode_spectra(data: bytes) -> list[Spectrum]:
     spectra = []
     pos, next_pos = 0, 0
@@ -329,15 +338,6 @@ class SpectrumInfos(CheckDataTypeMixin):
                 r.pop('@odata.type', None)
                 data.append(Spectrum(**r))
             return data
-
-@dataclass
-class Spectrum:
-    id: str
-    valuesX: list[int]
-    valuesY: list[int]
-    retentionTime: float
-    retentionTimeIndex: int
-    totalNumberOfSpectra: int
         
 class UNIFIAPI:
     def __init__(self, address, secret = "secret", certificate = None):

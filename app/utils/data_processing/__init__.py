@@ -21,7 +21,7 @@ class RTRange:
     low: float
     high: float
 
-def download_spectra_to_openms(channel: SpectrumInfos) -> oms.Experiment:
+def download_spectra_to_openms(channel: SpectrumInfos) -> oms.MSExperiment:
     '''Download spectra from UNIFI channel and store them in an OpenMS experiment
     
     Args:
