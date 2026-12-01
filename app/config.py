@@ -153,6 +153,7 @@ class Config:
         
         self.LOGIN_RATE_LIMIT = app_config.get('login_rate_limit', '5 per minute')
         self.FORMULAS_RATE_LIMIT = app_config.get('formulas_rate_limit', '3 per minute')
+        self.PDF_RATE_LIMIT = app_config.get('pdf_rate_limit', '5 per minute')
         self.RATELIMIT_STORAGE_URI = app_config.get('ratelimit_storage') or None  # URL complète explicite, résolue plus bas
         self.RATELIMIT_ENABLED = app_config.get('ratelimit_enabled', not self.DEBUG)
         self.BEHIND_PROXY = app_config.get('behind_proxy', False)

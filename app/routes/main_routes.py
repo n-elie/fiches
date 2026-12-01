@@ -13,8 +13,15 @@ from ..models import db, Sample, User, STATUS_NAMES, MSSample, NMRSample
 from ..utils.pdf.analysis_sheet import create_analysis_sheet_pdf
 from ..utils.errors import log_error, report_error
 from ..utils.urls import safe_redirect_back
+from .. import limiter
 
 main_bp = Blueprint('main', __name__)
+
+def _user_rate_key():
+    '''Clé de rate-limit : par utilisateur connecté, par IP sinon.'''
+    if current_user.is_authenticated:
+        return f'user:{current_user.id}'
+    return get_remote_address()
 
 @main_bp.route('/lang/<lang>')
 def set_language(lang):
@@ -201,6 +208,7 @@ def batch_delete_samples():
 
 @main_bp.route('/download/<filename>')
 @login_required
+@limiter.limit(lambda: current_app.config['PDF_RATE_LIMIT'], key_func=_user_rate_key)
 def download_file(filename):
     """Télécharger un fichier de structure"""
     
@@ -214,6 +222,7 @@ def download_file(filename):
     
 @main_bp.route('/sample/<int:sample_id>/pdf')
 @login_required
+@limiter.limit(lambda: current_app.config['PDF_RATE_LIMIT'], key_func=_user_rate_key)
 def generate_pdf(sample_id):
     """Générer une fiche d'analyse PDF pour un échantillon"""
     
@@ -250,6 +259,7 @@ def generate_pdf(sample_id):
         
 @main_bp.route('/samples/batch-pdf', methods=['POST'])
 @login_required
+@limiter.limit(lambda: current_app.config['PDF_RATE_LIMIT'], key_func=_user_rate_key)
 def batch_generate_pdf():
     """
     Générer un PDF avec une page par échantillon

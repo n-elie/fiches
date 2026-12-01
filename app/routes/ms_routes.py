@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, send_from_directory, current_app, jsonify, session
+from flask import Blueprint, render_template, request, redirect, url_for, flash, send_from_directory, current_app, jsonify, session, make_response
 from flask_babel import gettext as _, ngettext
 from flask_login import login_required, current_user
 from flask_limiter.util import get_remote_address
@@ -15,7 +15,7 @@ import pyopenms as oms
 import logging
 
 from ..models import db, MSSample, STATUS_NAMES, PeakAnnotation, PeakFormula
-from .main_routes import allowed_file
+from .main_routes import allowed_file, _user_rate_key
 from ..tasks import compute_spectrum_formulas
 from ..utils.mol import read_mol, mol_from_smiles, mol_to_smiles, mol_to_formula, formula_to_mass
 from ..utils.check_data import is_valid_reference, is_valid_formula
@@ -23,6 +23,7 @@ from ..utils.errors import log_error, report_error
 from ..utils.adducts import ADDUCTS, find_adduct, neutral_mass
 from ..utils.data_processing import load_mzml_spectra
 from ..utils.peak_composition import FORMULA_RULES
+from ..utils.pdf.spectrum_report import create_spectrum_pdf
 from .. import limiter
 
 ms_bp = Blueprint('ms', __name__, url_prefix='/ms')
@@ -243,7 +244,7 @@ def sample_spectrum(sample_id):
                            tic_pos=spectra['+']['tic'],
                            tic_neg=spectra['-']['tic'],
                            adducts=ADDUCTS)
-                           
+
 @ms_bp.route('/sample/<int:sample_id>/spectrum/annotations')
 @login_required
 def spectrum_annotations(sample_id):
@@ -387,16 +388,10 @@ def _formula_task_params(payload):
         params[key] = val
     return params
 
-def _formulas_rate_key():
-    '''Clé de rate-limit : par utilisateur connecté, par IP sinon.'''
-    if current_user.is_authenticated:
-        return f'user:{current_user.id}'
-    return get_remote_address()
-
 @ms_bp.route('/sample/<int:sample_id>/spectrum/formulas', methods=['GET', 'POST'])
 @login_required
 @limiter.limit(lambda: current_app.config['FORMULAS_RATE_LIMIT'],
-               key_func=_formulas_rate_key, methods=['POST'])
+               key_func=_user_rate_key, methods=['POST'])
 def spectrum_formulas(sample_id):
     """Formules brutes des pics annotés (JSON) : GET = formules persistées en base,
     POST = lance le calcul asynchrone via Celery (task_id)."""
@@ -417,7 +412,7 @@ def spectrum_formulas(sample_id):
 @ms_bp.route('/sample/<int:sample_id>/spectrum/formulas/<task_id>')
 @login_required
 @limiter.limit(lambda: current_app.config['FORMULAS_RATE_LIMIT'],
-               key_func=_formulas_rate_key)
+               key_func=_user_rate_key)
 def spectrum_formulas_status(sample_id, task_id):
     """État et résultat de la tâche Celery de calcul des formules brutes (JSON)."""
     sample = db.get_or_404(MSSample, sample_id)
@@ -436,7 +431,64 @@ def spectrum_formulas_status(sample_id, task_id):
     if result.state in ('FAILURE', 'REVOKED'):
         return jsonify({'ok': False, 'state': result.state, 'error': _('Task failed')})
     return jsonify({'ok': True, 'state': result.state}), 202
-    
+
+@ms_bp.route('/sample/<int:sample_id>/spectrum/export/pdf')
+@login_required
+@limiter.limit(lambda: current_app.config['PDF_RATE_LIMIT'], key_func=_user_rate_key)
+def spectrum_export_pdf(sample_id):
+    """Exporte en PDF la page spectre : référence de l'échantillon, spectres profile
+    avec les annotations (PeakAnnotation) et tableau des formules brutes (PeakFormula)."""
+
+    sample = db.get_or_404(MSSample, sample_id)
+
+    # Vérifier que l'utilisateur est le propriétaire ou admin
+    if sample.user_id != current_user.id and not current_user.is_admin:
+        flash(_('Access denied'), 'error')
+        return redirect(url_for('main.index'))
+
+    mzml_file = os.path.join(current_app.config['UPLOAD_FOLDER'], 'ms', 'spectra', f'{sample.id}.mzML')
+    if not os.path.exists(mzml_file):
+        logger.error(f"MzML file {mzml_file} doest not exist.")
+        flash(_('The spectrum file doest not exist.'), 'error')
+        return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
+
+    try:
+        spectra = load_mzml_spectra(mzml_file, return_scan=False, return_data=True)
+
+        ann_rows = db.session.scalars(
+            db.select(PeakAnnotation)
+            .where(PeakAnnotation.sample_id == sample_id)
+            .order_by(PeakAnnotation.charge.desc(), PeakAnnotation.mz)
+        ).all()
+        annotations = [{
+            'polarity': '+' if r.charge > 0 else '-',
+            'mz': r.mz,
+            'adduct': r.adduct,
+            'adduct_label': (find_adduct('+' if r.charge > 0 else '-', r.adduct) or {}).get('label', r.adduct),
+            'neutral_mass': r.neutral_mass,
+        } for r in ann_rows]
+        formulas = _saved_formulas_results(sample_id)
+
+        logo_path = os.path.join(current_app.static_folder, 'images', current_app.config['LOGO'])
+        if not os.path.exists(logo_path):
+            logo_path = None
+
+        pdf_buffer = create_spectrum_pdf(
+            sample, annotations, formulas, spectra,
+            logo_path=logo_path,
+            base_url=request.host_url,
+        )
+
+        response = make_response(pdf_buffer.getvalue())
+        response.headers['Content-Type'] = 'application/pdf'
+        filename = secure_filename(f"spectre_{sample.reference}.pdf")
+        response.headers['Content-Disposition'] = f'attachment; filename={filename}'
+        return response
+    except Exception as e:
+        report_error(e, _('Error while generating the PDF.'))
+        return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
+
+
 @ms_bp.route('/sample/<int:sample_id>/edit', methods=['GET', 'POST'])
 @login_required
 def sample_edit(sample_id):

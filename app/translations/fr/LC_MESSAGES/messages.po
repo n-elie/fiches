@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-11-13 19:44+0100\n"
-"PO-Revision-Date: 2026-11-27 17:01+0100\n"
+"PO-Revision-Date: 2026-12-01 16:31+0100\n"
 "Last-Translator: \n"
 "Language-Team: fr <LL@li.org>\n"
 "Language: fr\n"
@@ -1667,6 +1667,34 @@ msgstr "Formule max"
 #: app/routes/ms_routes.py
 msgid "Invalid formula parameters"
 msgstr "Paramètres de calcul des formules invalides"
+
+#: app/templates/ms/sample_spectrum.html
+msgid "Export PDF"
+msgstr "Exporter en PDF"
+
+#: app/utils/pdf/spectrum_sheet.py
+msgid "Mass spectrum - %(ref)s"
+msgstr "Spectre de masse - %(ref)s"
+
+#: app/templates/pdf/spectrum_sheet.html
+msgid "Mass spectrum export"
+msgstr "Export du spectre de masse"
+
+#: app/templates/pdf/spectrum_sheet.html
+msgid "Annotations"
+msgstr "Annotations"
+
+#: app/templates/pdf/spectrum_sheet.html
+msgid "Brute formulas of annotated peaks"
+msgstr "Formules brutes des pics annotés"
+
+#: app/utils/pdf/spectrum_sheet.py
+msgid "Relative intensity"
+msgstr "Intensité relative"
+
+#: app/templates/ms/sample_spectrum.html app/templates/pdf/spectrum_sheet.html
+msgid "No annotation yet."
+msgstr "Aucune annotation."
 
 #~ msgid "Error while generating the batch PDF: %(err)s"
 #~ msgstr "Erreur lors de la génération du PDF par lot : %(err)s"

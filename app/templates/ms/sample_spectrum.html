@@ -165,6 +165,9 @@
 				<button type="button" id="btn-formulas" class="btn btn-outline-primary btn-sm">
 					<i class="fas fa-flask"></i> {{ _('Determine brute formulas of annotated peaks') }}
 				</button>
+				<a href="{{ url_for('ms.spectrum_export_pdf', sample_id=sample.id) }}" class="btn btn-outline-secondary btn-sm ms-2">
+					<i class="fas fa-file-pdf"></i> {{ _('Export PDF') }}
+				</a>
 			</div>
 		</div>
 		<div class="row">
