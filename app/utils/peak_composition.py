@@ -9,6 +9,21 @@ import pyopenms as oms
 from numba import njit
 from numba.core import types
 from numba.typed import List
+from rdkit import Chem
+
+_PERIODIC_TABLE = Chem.GetPeriodicTable()
+_VALENCE_CACHE = {}
+
+def _default_valence(sym: str) -> int:
+    '''Valence par défaut d'un élément via rdkit (Chem.GetPeriodicTable().GetDefaultValence),
+    0 si inconnue ou non définie (ex. métaux sans valence par défaut). Mise en cache.'''
+    if sym not in _VALENCE_CACHE:
+        try:
+            v = int(_PERIODIC_TABLE.GetDefaultValence(sym))
+        except Exception:
+            v = 0
+        _VALENCE_CACHE[sym] = v if v > 0 else 0
+    return _VALENCE_CACHE[sym]
 
 ELEMENT_DB = oms.ElementDB.getInstance()
 # Ensemble CHNSOP + halogènes (F Cl Br I) + Si (jeu d'éléments des Seven Golden Rules)
@@ -16,10 +31,11 @@ SUPPORTED_ELEMENTS = ('C', 'H', 'N', 'O', 'P', 'S', 'F', 'Cl', 'Br', 'I', 'Si')
 ISOTOPE_SPACING = 1.00335  # écart de masse 13C-12C (Da)
 
 # Règles de filtrage (Seven Golden Rules) activables individuellement :
-# 'hc' = plage du ratio H/C, 'nops_c' = ratios N/C, O/C, P/C, S/C,
-# 'nops' = nombre d'hétéroatomes N,O,P,S
+# 'hc' = plage du ratio H/C,
+# 'nops_c' = ratios N/C, O/C, P/C, S/C,
+# 'nops' = nombre absolu d'hétéroatomes N+O+P+S
 # 'rdbe' = plage du RDBE,
-# 'integer_rdbe' = RDBE entier
+# 'integer_rdbe' = RDBE entier (règle LEWIS/SENIOR : H + halogènes + N + P pair)
 FORMULA_RULES = ('hc', 'nops_c', 'nops', 'rdbe', 'integer_rdbe')
 DEFAULT_RULES = frozenset(FORMULA_RULES)
 
@@ -27,21 +43,6 @@ DEFAULT_RULES = frozenset(FORMULA_RULES)
 _ELEMENT_ORDER = [s for s in sorted(SUPPORTED_ELEMENTS,
                                     key=lambda s: ELEMENT_DB.getElement(s).getMonoWeight(),
                                     reverse=True) if s != 'H'] + ['H']
-_ELEMENT_MASSES = np.array([ELEMENT_DB.getElement(s).getMonoWeight() for s in _ELEMENT_ORDER],
-                           dtype=np.float64)
-_ELEMENT_INDEX = {s: i for i, s in enumerate(_ELEMENT_ORDER)}
-# Indices figés utilisés dans les noyaux numba (constantes à la compilation)
-_C_I = _ELEMENT_INDEX['C']
-_H_I = _ELEMENT_INDEX['H']
-_N_I = _ELEMENT_INDEX['N']
-_O_I = _ELEMENT_INDEX['O']
-_P_I = _ELEMENT_INDEX['P']
-_S_I = _ELEMENT_INDEX['S']
-_F_I = _ELEMENT_INDEX['F']
-_CL_I = _ELEMENT_INDEX['Cl']
-_BR_I = _ELEMENT_INDEX['Br']
-_I_I = _ELEMENT_INDEX['I']
-_SI_I = _ELEMENT_INDEX['Si']
 
 _FORMULA_PART_RE = re.compile(r'([A-Z][a-z]?)(\d*)')
 
@@ -50,7 +51,7 @@ def parse_formula_counts(formula: str) -> dict:
 
     Tout élément connu de la base pyopenms est accepté, y compris hors SUPPORTED_ELEMENTS
     (ex. 'B') : ces éléments supplémentaires seront énumérés s'ils figurent dans
-    min_formula/max_formula, comptés dans la masse, mais exclus des golden rules.
+    min_formula/max_formula, comptés dans la masse.
     Lève ValueError si la formule est invalide ou contient un élément inconnu de pyopenms.
     '''
     if not isinstance(formula, str):
@@ -65,6 +66,14 @@ def parse_formula_counts(formula: str) -> dict:
             raise ValueError(f'Unknown element {sym!r} in formula {formula!r}')
         counts[sym] = counts.get(sym, 0) + (int(num) if num else 1)
     return counts
+
+def hill_notation(counts: dict[str, int]):
+    sorted_counts = {key: value for key, value in sorted(counts.items())}
+    n_C = sorted_counts.pop('C', 0)
+    n_H = sorted_counts.pop('H', 0)
+    hill_sorted_counts = {'C': n_C, 'H': n_H}
+    hill_sorted_counts.update(sorted_counts)
+    return ''.join(f'{s}{hill_sorted_counts[s] if hill_sorted_counts[s] > 1 else ""}' for s in hill_sorted_counts if hill_sorted_counts.get(s))
 
 def default_max_counts(mass: float) -> dict:
     '''Bornes de comptage élémentaire selon la masse (règle 1 des Seven Golden Rules).'''
@@ -82,14 +91,15 @@ def default_max_counts(mass: float) -> dict:
     return caps
 
 def _element_arrays(max_counts: dict, min_counts: dict = None):
-    '''Construit (symboles, masses, caps, mins) pour l'énumération : les éléments supportés
-    dans l'ordre _ELEMENT_ORDER, plus les éventuels éléments supplémentaires présents dans
-    max_counts/min_counts mais hors SUPPORTED_ELEMENTS (ex. 'B'), insérés avant H.
-    Les indices des éléments supportés hors H restent donc 0..9 dans les noyaux numba,
-    et H reste le dernier élément (résolu directement à la feuille). Pour un élément
-    supplémentaire : cap = max_counts[e] si présent, sinon min_counts[e] (effectif fixé),
-    et min = min_counts[e] (défaut 0). Lève ValueError si un élément est inconnu de pyopenms.
-    '''
+    '''Construit (symboles, masses, valences, caps, mins) pour l'énumération : les éléments
+    supportés dans l'ordre _ELEMENT_ORDER, plus les éventuels éléments supplémentaires
+    présents dans max_counts/min_counts mais hors SUPPORTED_ELEMENTS (ex. 'B'), insérés
+    avant H. Les indices des éléments supportés hors H restent donc 0..9 dans les noyaux
+    numba, et H reste le dernier élément (résolu directement à la feuille).
+    valences[i] = valence par défaut de symbols[i] via rdkit (0 si inconnue).
+    Pour un élément supplémentaire : cap = max_counts[e] si présent, sinon min_counts[e]
+    (effectif fixé), et min = min_counts[e] (défaut 0).
+    Lève ValueError si un élément est inconnu de pyopenms.'''
     min_counts = min_counts or {}
     extra = sorted((set(max_counts) | set(min_counts)) - set(SUPPORTED_ELEMENTS))
     for s in extra:
@@ -99,22 +109,32 @@ def _element_arrays(max_counts: dict, min_counts: dict = None):
     base = list(_ELEMENT_ORDER[:-1])  # éléments supportés hors H, indices inchangés
     symbols = base + extra + ['H']
     masses = np.array([ELEMENT_DB.getElement(s).getMonoWeight() for s in symbols], dtype=np.float64)
+    valences = np.array([_default_valence(s) for s in symbols], dtype=np.int64)
     caps = np.array([int(max_counts.get(s, 0)) for s in base]
                     + [int(max_counts.get(s, min_counts.get(s, 0))) for s in extra]
                     + [int(max_counts.get('H', 0))], dtype=np.int64)
     mins = np.array([int(min_counts.get(s, 0)) for s in base]
                     + [int(min_counts.get(s, 0)) for s in extra]
                     + [int(min_counts.get('H', 0))], dtype=np.int64)
-    return symbols, masses, caps, mins
+    return symbols, masses, valences, caps, mins
 
+def _hetero_max_array(symbols, max_hetero_ratios):
+    '''Vecteur float64 parallèle à symbols : ratio max autorisé (count / tétravalents)
+    pour chaque hétéroatome (valence 2 ou 3), -1.0 sinon (ignoré par le noyau).'''
+    if max_hetero_ratios is None:
+        max_hetero_ratios = {'N': 4, 'O': 3, 'P': 2, 'S': 3, 'Si': 1, 'F': 6, 'Cl': 2, 'Br': 2}
+    out = np.full(len(symbols), -1.0, dtype=np.float64)
+    for i, sym in enumerate(symbols):
+        v = _default_valence(sym)
+        if v == 2 or v == 3:
+            out[i] = float(max_hetero_ratios.get(sym, 4.0))
+    return out
 
 _NTOP = 4  # niveaux aplatis pour la parallélisation (les 4 éléments les plus lourds : I, Br, Cl, S)
 
-
 @njit(cache=True, nogil=True)
-def _fused_rec(i, rem, tol_da, masses, caps, mins, max_fill, counts, out,
-               target, tol_ppm, hc_min, hc_max, rdbe_min, rdbe_max,
-               n_max, o_max, p_max, s_max, si_max, f_max, cl_max, br_max, mask):
+def _fused_rec(i, rem, tol_da, masses, valences, hetero_max, caps, mins, max_fill, counts, out,
+               target, tol_ppm, hc_min, hc_max, rdbe_min, rdbe_max, max_nops, mask):
     """Backtracking JIT : à la feuille (H, dernier élément), applique le filtre inline
     (_leaf_ok) et, si retenu, ajoute une copie du comptage à la liste out."""
     n = counts.shape[0]
@@ -122,9 +142,8 @@ def _fused_rec(i, rem, tol_da, masses, caps, mins, max_fill, counts, out,
         nh = int(np.round(rem / masses[i]))
         if mins[i] <= nh <= caps[i] and abs(rem - nh * masses[i]) <= tol_da:
             counts[i] = nh
-            if _leaf_ok(counts, masses, target, tol_ppm, hc_min, hc_max,
-                        rdbe_min, rdbe_max, n_max, o_max, p_max, s_max,
-                        si_max, f_max, cl_max, br_max, mask):
+            if _leaf_ok(counts, masses, valences, hetero_max, target, tol_ppm, hc_min, hc_max,
+                        rdbe_min, rdbe_max, max_nops, mask):
                 out.append(counts.copy())
         return
     em = masses[i]
@@ -136,15 +155,14 @@ def _fused_rec(i, rem, tol_da, masses, caps, mins, max_fill, counts, out,
         if rem2 < -tol_da:
             break
         counts[i] = k
-        _fused_rec(i + 1, rem2, tol_da, masses, caps, mins, max_fill, counts, out,
-                   target, tol_ppm, hc_min, hc_max, rdbe_min, rdbe_max,
-                   n_max, o_max, p_max, s_max, si_max, f_max, cl_max, br_max, mask)
+        _fused_rec(i + 1, rem2, tol_da, masses, valences, hetero_max, caps, mins, max_fill, counts, out,
+                   target, tol_ppm, hc_min, hc_max, rdbe_min, rdbe_max, max_nops, mask)
     counts[i] = 0
 
 
 @njit(cache=True, nogil=True)
-def _enumerate_from(level, rem, counts0, masses, tol_da, caps, mins, target, tol_ppm, hc_min, hc_max,
-                    rdbe_min, rdbe_max, n_max, o_max, p_max, s_max, si_max, f_max, cl_max, br_max, mask):
+def _enumerate_from(level, rem, counts0, masses, valences, hetero_max, tol_da, caps, mins,
+                    target, tol_ppm, hc_min, hc_max, rdbe_min, rdbe_max, max_nops, mask):
     """Énumération + filtrage fondus à partir du niveau `level` (counts0 pré-rempli pour les
     niveaux < level), en une seule passe. Retourne une typed.List de vecteurs int64 retenus.
     Libère le GIL : appelable depuis plusieurs threads Python en parallèle."""
@@ -154,29 +172,24 @@ def _enumerate_from(level, rem, counts0, masses, tol_da, caps, mins, target, tol
         max_fill[i] = max_fill[i + 1] + masses[i] * caps[i]
     out = List.empty_list(types.int64[:])
     counts = counts0.copy()
-    _fused_rec(level, rem, tol_da, masses, caps, mins, max_fill, counts, out,
-               target, tol_ppm, hc_min, hc_max, rdbe_min, rdbe_max,
-               n_max, o_max, p_max, s_max, si_max, f_max, cl_max, br_max, mask)
+    _fused_rec(level, rem, tol_da, masses, valences, hetero_max, caps, mins, max_fill, counts, out,
+               target, tol_ppm, hc_min, hc_max, rdbe_min, rdbe_max, max_nops, mask)
     return out
 
-
-def _enumerate_filtered_serial(mass, masses, tol_da, caps, mins, target, tol_ppm, hc_min, hc_max,
-                               rdbe_min, rdbe_max, n_max, o_max, p_max, s_max, 
-                               si_max, f_max, cl_max, br_max, mask):
+def _enumerate_filtered_serial(mass, masses, valences, hetero_max, tol_da, caps, mins, target,
+                               tol_ppm, hc_min, hc_max, rdbe_min, rdbe_max, max_nops, mask):
     """Énumération + filtrage fondus, monotâche. Retourne un buffer int64 (ntot, n)."""
     n = masses.shape[0]
     counts0 = np.zeros(n, dtype=np.int64)
-    out = _enumerate_from(0, float(mass), counts0, masses, float(tol_da), caps, mins, target, tol_ppm,
-                          hc_min, hc_max, rdbe_min, rdbe_max, n_max, o_max, p_max, s_max,
-                          si_max, f_max, cl_max, br_max, mask)
+    out = _enumerate_from(0, float(mass), counts0, masses, valences, hetero_max, float(tol_da),
+                          caps, mins, target, tol_ppm, hc_min, hc_max, rdbe_min, rdbe_max,
+                          max_nops, mask)
     if len(out) == 0:
         return np.zeros((0, n), dtype=np.int64)
     return np.array([np.asarray(r) for r in out], dtype=np.int64)
 
-
-def _enumerate_filtered_parallel(mass, masses, tol_da, caps, mins, target, tol_ppm, hc_min, hc_max,
-                                 rdbe_min, rdbe_max, n_max, o_max, p_max, s_max, 
-                                 si_max, f_max, cl_max, br_max, mask,
+def _enumerate_filtered_parallel(mass, masses, valences, hetero_max, tol_da, caps, mins, target,
+                                 tol_ppm, hc_min, hc_max, rdbe_min, rdbe_max, max_nops, mask,
                                  n_threads=None):
     """Énumération + filtrage fondus, parallélisés : les _NTOP premiers niveaux (I, Br, Cl, S)
     sont aplatis en tâches exécutées par un pool de threads Python (le noyau njit libère le GIL).
@@ -193,9 +206,9 @@ def _enumerate_filtered_parallel(mass, masses, tol_da, caps, mins, target, tol_p
             rem -= k * masses[j]
         if rem < -tol_da:
             return []
-        return list(_enumerate_from(_NTOP, rem, counts0, masses, float(tol_da), caps, mins, target, tol_ppm,
-                                    hc_min, hc_max, rdbe_min, rdbe_max, n_max, o_max, p_max, s_max,
-                                    si_max, f_max, cl_max, br_max, mask))
+        return list(_enumerate_from(_NTOP, rem, counts0, masses, valences, hetero_max,
+                                    float(tol_da), caps, mins, target, tol_ppm,
+                                    hc_min, hc_max, rdbe_min, rdbe_max, max_nops, mask))
 
     with ThreadPoolExecutor(max_workers=n_threads) as ex:
         parts = list(ex.map(run, tasks))
@@ -211,135 +224,104 @@ def _rules_mask(rules):
     rules = set(rules)
     return np.array([name in rules for name in FORMULA_RULES], dtype=np.bool_)
 
-
 @njit(cache=True)
-def _golden_rules_core(c, masses, target_mass, tol_ppm, hc_min, hc_max,
-                       rdbe_min, rdbe_max, n_max, o_max, p_max, s_max,
-                       si_max, f_max, cl_max, br_max, mask):
-    '''Noyau de filtrage (Seven Golden Rules) sur un vecteur de comptages c.
-    Retourne (ok, rdbe, hc) ; ok=False si la composition est rejetée.
-    La masse exacte est calculée par produit scalaire (pas d'appel pyopenms).'''
-    C = c[_C_I]
-    H = c[c.shape[0] - 1]  # H est toujours le dernier élément du vecteur
-    N = c[_N_I]
-    O = c[_O_I]
-    P = c[_P_I]
-    S = c[_S_I]
-    Si = c[_SI_I]
-    F = c[_F_I]
-    Cl = c[_CL_I]
-    Br = c[_BR_I]
-    X = F + Cl + Br + c[_I_I]  # halogènes (I inclus)
-    CS = C + Si  # Si a le même rôle que C dans le RDBE et les ratios
-    
-    # Remove inorganic compounds
-    if C < 1 or H < 1:
-        return False, 0.0, 0.0
-        
+def _golden_rules_core(c, masses, valences, hetero_max, target_mass, tol_ppm, hc_min, hc_max,
+                       rdbe_min, rdbe_max, max_nops, mask):
+    '''Noyau de filtrage (Seven Golden Rules) généralisé par valence, sur un vecteur de
+    comptages c (ordre des symboles ; H = dernier élément).
+    - masse exacte par produit scalaire (pas d'appel pyopenms)
+    - RDBE = 1 + Σ (valence−2)×effectif / 2  (formule mspy), sur tous les éléments de valence > 0
+    - parité LEWIS/SENIOR : Σ valence×effectif doit être pair
+    - H/C et NOPS/C : dénominateur = effectif des éléments de valence 4 (C, Si, ...)
+    - NOPS absolu : effectif des hétéroatomes (valence 2 ou 3 : O, S, N, P, B, ...)
+    Retourne (ok, rdbe, hc) ; ok=False si rejeté.'''
+    n = c.shape[0]
+    H = c[n - 1]  # H est toujours le dernier élément du vecteur
     exact = 0.0
-    for i in range(c.shape[0]):
-        exact += c[i] * masses[i]
+    rdbe_sum = 0.0
+    vsum = 0
+    tetra = 0
+    hetero = 0
+    for i in range(n):
+        ci = c[i]
+        exact += ci * masses[i]
+        v = valences[i]
+        if v > 0:
+            rdbe_sum += (v - 2) * ci
+            vsum += v * ci
+            if v == 4:
+                tetra += ci
+            elif v == 2 or v == 3:
+                hetero += ci
     delta_ppm = (exact - target_mass) / target_mass * 1e6
     if abs(delta_ppm) > tol_ppm:
         return False, 0.0, 0.0
     hc = -1.0
-    if CS > 0:
-        # Check H/C rule
-        hc = H / CS
+    if tetra > 0:
+        hc = H / tetra
         if mask[0] and not (hc_min <= hc <= hc_max):
             return False, 0.0, 0.0
-        # Check NOPS/C rule
-        if mask[1] and (N / CS > n_max or O / C > o_max or P / C > p_max or S / C > s_max or Si / C > si_max or F / C > f_max or Cl / C > cl_max or Br / C > br_max):
-            return False, 0.0, 0.0
-    
-    # Check NOPS rule
-    if target_mass < 2000 and mask[2]:
-        # check NOPS all > 1 rule
-        if (N > 1 and O > 1 and P > 1 and S > 1):
-            if N >= 10 or O >= 20 or P >= 4 or S >= 3:
-                return False, 0.0, 0.0
-
-        # check NOP all > 3 rule
-        if (N > 3 and O > 3 and P > 3):
-            if N >= 11 or O >= 22 or P >= 6:
-                return False, 0.0, 0.0
-
-        # check NOS all > 6 rule
-        if (N > 6 and O > 6 and S > 6):
-            if N >= 19 or O >= 14 or S >= 8:
-                return False, 0.0, 0.0
-
-        # check NPS all > 1 rule
-        if (N > 1 and P > 1 and S > 1):
-            if N >= 4 or P >= 3 or S >= 3:
-                return False, 0.0, 0.0
-
-        # check OPS all > 1 rule
-        if (O > 1 and P > 1 and S > 1):
-            if O >= 14 or P >= 3 or S >= 3:
-                return False, 0.0, 0.0
-    
-    # Check RDBE rule
-    rdbe = CS - (H + X) / 2.0 + (N + P) / 2.0  + 1.0
+        if mask[1]:
+            for i in range(n):
+                hm = hetero_max[i]
+                if hm >= 0.0 and c[i] / tetra > hm:
+                    return False, 0.0, 0.0
+    if mask[2] and hetero > max_nops:
+        return False, 0.0, 0.0
+    rdbe = rdbe_sum / 2.0 + 1.0
     if mask[3] and not (rdbe_min <= rdbe <= rdbe_max):
         return False, 0.0, 0.0
-        
-    # Check Integer RDBE rule (LEWIS/SENIOR)
-    if mask[4] and (H + X + N + P) % 2 != 0: # équivalent à rdbe % 1 != 0
+    if mask[4] and (vsum % 2 != 0):
         return False, 0.0, 0.0
-    
     return True, rdbe, hc
 
-
 @njit(cache=True)
-def _leaf_ok(c, masses, target, tol_ppm, hc_min, hc_max, rdbe_min, rdbe_max,
-             n_max, o_max, p_max, s_max, si_max, f_max, cl_max, br_max, mask):
+def _leaf_ok(c, masses, valences, hetero_max, target, tol_ppm, hc_min, hc_max,
+             rdbe_min, rdbe_max, max_nops, mask):
     """Filtre inline du noyau fondu : True si la composition passe les règles actives."""
-    ok, rdbe, hc = _golden_rules_core(c, masses, target, tol_ppm, hc_min, hc_max,
-                                      rdbe_min, rdbe_max, n_max, o_max, p_max, s_max,
-                                      si_max, f_max, cl_max, br_max, mask)
+    ok, rdbe, hc = _golden_rules_core(c, masses, valences, hetero_max, target, tol_ppm,
+                                      hc_min, hc_max, rdbe_min, rdbe_max, max_nops, mask)
     return ok
 
-
 def golden_rules_filter(counts: dict, target_mass: float, tol_ppm: float = 5.0,
-                        hc_range=(0.2, 3.1), rdbe_range=(-1, 40),
-                        max_hetero_ratios=None, rules=None):
-    '''Filtre une composition élémentaire selon les Seven Golden Rules de Kind et Fiehn (https://doi.org/10.1186/1471-2105-8-105) :
+                        hc_range=(0.1, 3.0), rdbe_range=(-1, 40), max_hetero_ratios=None,
+                        max_nops: int = 20, rules=None):
+    '''Filtre une composition élémentaire selon les Seven Golden Rules de Fiehn,
+    généralisées par valence (RDBE = 1 + Σ (valence−2)×effectif/2, parité Σ valence×effectif
+    paire, H/C et X/C sur les éléments de valence 4, NOPS sur les hétéroatomes de valence 2-3) :
     erreur ppm max, ratio H/C, ratios hétéroatomes X/C, RDBE dans sa plage, et RDBE
-    entier (règle LEWIS/SENIOR : H + halogènes + N + P doit être pair).
+    entier (règle LEWIS/SENIOR).
 
     Args:
         counts: dict {symbole: effectif}, ex. {'C': 6, 'H': 12, 'O': 6}
         target_mass: masse exacte cible (Da, monoisotopique, neutre)
         tol_ppm: erreur ppm max acceptée
-        hc_range: plage du ratio H/C (appliquée si C > 0)
+        hc_range: plage du ratio H/C (appliquée si au moins un élément de valence 4)
         rdbe_range: plage du RDBE (double bond equivalents)
-        max_hetero_ratios: ratios max X/C (défaut N/C<=4, O/C<=3, P/C<=2, S/C<=3, Si/C<=1, F/C<=6, Cl/C<=2, Br/C<=2)
+        max_hetero_ratios: ratios max X/C par hétéroatome (défaut N/C<=4, O/C<=3, P/C<=2, S/C<=3)
+        max_nops: nombre max d'hétéroatomes (valence 2 ou 3) (règle 'nops')
         rules: itérable de noms de règles actives parmi FORMULA_RULES
             ('hc', 'nops_c', 'nops', 'rdbe', 'integer_rdbe') ; défaut = toutes.
             La tolérance ppm (tol_ppm) est toujours appliquée, ce n'est pas une règle.
 
     Returns:
-        dict {'formula', 'exact_mass',  'delta_mda', 'delta_ppm', 'rdbe', 'hc', 'counts'}, ou None si rejeté
+        dict {'formula', 'neutral_mass', 'delta_mda', 'delta_ppm', 'rdbe', 'hc', 'counts'}, ou None si rejeté
     '''
     if max_hetero_ratios is None:
         max_hetero_ratios = {'N': 4, 'O': 3, 'P': 2, 'S': 3, 'Si': 1, 'F': 6, 'Cl': 2, 'Br': 2}
-    formula_str = ''.join(f'{s}{counts[s]}' for s in SUPPORTED_ELEMENTS if counts.get(s))
+    symbols, masses, valences, _, _ = _element_arrays(dict(counts), None)
+    hetero_max = _hetero_max_array(symbols, max_hetero_ratios)
+    formula_str = hill_notation(counts)
     if not formula_str:
         return None
-    c = np.zeros(len(_ELEMENT_ORDER), dtype=np.int64)
-    for s, v in counts.items():
-        if s in _ELEMENT_INDEX:
-            c[_ELEMENT_INDEX[s]] = int(v)
+    c = np.zeros(len(symbols), dtype=np.int64)
+    for i, s in enumerate(symbols):
+        c[i] = int(counts.get(s, 0))
     ok, rdbe, hc = _golden_rules_core(
-        c, _ELEMENT_MASSES, float(target_mass), float(tol_ppm),
+        c, masses, valences, hetero_max, float(target_mass), float(tol_ppm),
         float(hc_range[0]), float(hc_range[1]),
         float(rdbe_range[0]), float(rdbe_range[1]),
-        float(max_hetero_ratios.get('N', 4)), float(max_hetero_ratios.get('O', 3)),
-        float(max_hetero_ratios.get('P', 2)), float(max_hetero_ratios.get('S', 3)),
-        float(max_hetero_ratios.get('Si', 1)), float(max_hetero_ratios.get('F', 6)),
-        float(max_hetero_ratios.get('Cl', 2)), float(max_hetero_ratios.get('Br', 2)),
-        _rules_mask(rules))
+        int(max_nops), _rules_mask(rules))
     if not ok:
         return None
     ef = oms.EmpiricalFormula(formula_str)
@@ -348,15 +330,13 @@ def golden_rules_filter(counts: dict, target_mass: float, tol_ppm: float = 5.0,
     delta_ppm = delta_da / target_mass * 1e6
     if abs(delta_ppm) > tol_ppm:
         return None
-    H = counts.get('H', 0)
-    CS = counts.get('C', 0) + counts.get('Si', 0)
     return {
         'formula': ef.toString(),
         'neutral_mass': exact,
         'delta_ppm': delta_ppm,
         'delta_mda': delta_da * 1000,
         'rdbe': rdbe,
-        'hc': (H / CS) if CS else None,
+        'hc': hc if hc >= 0 else None,
         'counts': dict(counts),
     }
 
@@ -364,7 +344,8 @@ def possible_formulas(mass: float, tolerance_ppm: float = 5.0, max_counts: dict 
                       min_counts: dict = None, limit: int = 1000, rules=None,
                       use_parallel: bool = True, **rule_kwargs) -> list:
     """Formules brutes possibles pour une masse exacte (Da, monoisotopique, neutre),
-    filtrées par les Seven Golden Rules de Fiehn (voir golden_rules_filter).
+    filtrées par les Seven Golden Rules de Fiehn généralisées par valence
+    (voir golden_rules_filter).
 
     L'énumération et le filtrage sont fondus dans un noyau numba (nogil) ; use_parallel=True
     (défaut) répartit les premiers niveaux d'éléments sur un pool de threads.
@@ -377,7 +358,7 @@ def possible_formulas(mass: float, tolerance_ppm: float = 5.0, max_counts: dict 
         limit: nombre max de résultats renvoyés (None = tout), triés par |ppm| croissant
         rules: règles actives parmi FORMULA_RULES (défaut: toutes, voir golden_rules_filter)
         use_parallel: énumération multi-threads si True, séquentielle sinon
-        **rule_kwargs: hc_range, rdbe_range, max_hetero_ratios (voir golden_rules_filter)
+        **rule_kwargs: hc_range, rdbe_range, max_hetero_ratios, max_nops (voir golden_rules_filter)
 
     Returns:
         list de dicts {'formula', 'neutral_mass', 'delta_mda', 'delta_ppm', 'rdbe', 'hc', 'counts'},
@@ -388,16 +369,15 @@ def possible_formulas(mass: float, tolerance_ppm: float = 5.0, max_counts: dict 
         max_counts = default_max_counts(mass)
     hc_range = rule_kwargs.get('hc_range', (0.1, 3.0))
     rdbe_range = rule_kwargs.get('rdbe_range', (-1, 40))
-    max_hetero_ratios = rule_kwargs.get('max_hetero_ratios') or {'N': 4, 'O': 3, 'P': 2, 'S': 3}
-    symbols, masses, caps, mins = _element_arrays(max_counts, min_counts)
+    max_hetero_ratios = rule_kwargs.get('max_hetero_ratios') or {'N': 4, 'O': 3, 'P': 2, 'S': 3, 'Si': 1, 'F': 6, 'Cl': 2, 'Br': 2}
+    max_nops = rule_kwargs.get('max_nops', 20)
+    symbols, masses, valences, caps, mins = _element_arrays(max_counts, min_counts)
+    hetero_max = _hetero_max_array(symbols, max_hetero_ratios)
     mask = _rules_mask(rules)
-    fargs = (float(mass), masses, float(tol_da), caps, mins, float(mass), float(tolerance_ppm),
+    fargs = (float(mass), masses, valences, hetero_max, float(tol_da), caps, mins,
+             float(mass), float(tolerance_ppm),
              float(hc_range[0]), float(hc_range[1]), float(rdbe_range[0]), float(rdbe_range[1]),
-             float(max_hetero_ratios.get('N', 4)), float(max_hetero_ratios.get('O', 3)),
-             float(max_hetero_ratios.get('P', 2)), float(max_hetero_ratios.get('S', 3)),
-             float(max_hetero_ratios.get('Si', 1)), float(max_hetero_ratios.get('F', 6)),
-             float(max_hetero_ratios.get('Cl', 2)), float(max_hetero_ratios.get('Br', 2)),
-             mask)
+             int(max_nops), mask)
     if use_parallel:
         buf = _enumerate_filtered_parallel(*fargs)
     else:
@@ -405,7 +385,7 @@ def possible_formulas(mass: float, tolerance_ppm: float = 5.0, max_counts: dict 
     results = []
     for c in buf:
         cd = {s: int(v) for s, v in zip(symbols, c) if v > 0}
-        formula_str = ''.join(f'{s}{cd[s]}' for s in symbols if cd.get(s))
+        formula_str = hill_notation(cd)
         if not formula_str:
             continue
         ef = oms.EmpiricalFormula(formula_str)
@@ -415,22 +395,16 @@ def possible_formulas(mass: float, tolerance_ppm: float = 5.0, max_counts: dict 
         if abs(delta_ppm) > tolerance_ppm:
             continue
         ok, rdbe, hc = _golden_rules_core(
-            c, masses, float(mass), float(tolerance_ppm),
+            c, masses, valences, hetero_max, float(mass), float(tolerance_ppm),
             float(hc_range[0]), float(hc_range[1]), float(rdbe_range[0]), float(rdbe_range[1]),
-            float(max_hetero_ratios.get('N', 4)), float(max_hetero_ratios.get('O', 3)),
-            float(max_hetero_ratios.get('P', 2)), float(max_hetero_ratios.get('S', 3)),
-            float(max_hetero_ratios.get('Si', 1)), float(max_hetero_ratios.get('F', 6)),
-            float(max_hetero_ratios.get('Cl', 2)), float(max_hetero_ratios.get('Br', 2)),
-            mask)
-        H = cd.get('H', 0)
-        CS = cd.get('C', 0) + cd.get('Si', 0)
+            int(max_nops), mask)
         results.append({
             'formula': ef.toString(),
             'neutral_mass': exact,
             'delta_ppm': delta_ppm,
             'delta_mda': delta_da * 1000,
             'rdbe': rdbe,
-            'hc': (H / CS) if CS else None,
+            'hc': hc if hc >= 0 else None,
             'counts': cd,
         })
     results.sort(key=lambda r: abs(r['delta_ppm']))
@@ -457,7 +431,6 @@ def theoretical_isotope_pattern(formula: str, max_isotopes: int = 10):
     peaks = sorted((p.getMZ() - mono, p.getIntensity()) for p in dist.getContainer())
     base = peaks[0][1] if peaks and peaks[0][1] > 0 else 1.0
     return [off for off, _ in peaks], [inten / base for _, inten in peaks]
-
 
 def experimental_isotope_pattern(spectrum: oms.MSSpectrum, mz: float, charge: int = 1,
                                  mz_tolerance: float = 0.02, max_isotopes: int = 10) -> list:
@@ -494,7 +467,6 @@ def experimental_isotope_pattern(spectrum: oms.MSSpectrum, mz: float, charge: in
     base = out[0] if out and out[0] > 0 else (max(out) if out else 1.0)
     return [v / base for v in out]
 
-
 def isotope_pattern_rms(theo_intensities: list, exp_intensities: list):
     '''RMS entre deux massifs isotopiques normalisés (tronqués à la longueur commune).
     0 = massifs identiques, plus la valeur est grande plus les massifs diffèrent.
@@ -503,7 +475,6 @@ def isotope_pattern_rms(theo_intensities: list, exp_intensities: list):
     if n == 0:
         return None
     return float(np.sqrt(np.mean([(t - e) ** 2 for t, e in zip(theo_intensities[:n], exp_intensities[:n])])))
-
 
 def match_formulas_isotopes(results: list, spectrum: oms.MSSpectrum, mz: float, charge: int = 1,
                             mz_tolerance: float = 0.02, max_isotopes: int = 10) -> list:
@@ -545,7 +516,6 @@ def isotope_ratios_by_index(formula: str, gen, max_isotopes: int = 6) -> dict:
         by_k[k] = by_k.get(k, 0.0) + p.getIntensity()
     base = by_k.get(0, 1.0)
     return {k: v / base for k, v in by_k.items()}
-
 
 def estimate_halogens_sulfur_from_m2(ratio_m2_m: float, ratio_m1_m: float = None, nC: int = None,
                                       nC_tolerance: int = 10, max_cl: int = 4, max_br: int = 2,
@@ -600,10 +570,8 @@ def estimate_halogens_sulfur_from_m2(ratio_m2_m: float, ratio_m1_m: float = None
 def compute_formulas(spectrum: oms.MSSpectrum, mz: float,
                      neutral_mass: float, charge: int,
                      tolerance:int=5, tolerance_unit:str="ppm",
-                     limit:int=1000, rules=None,
-                     min_formula:str=None, max_formula:str=None,
-                     use_parallel: bool = True):
-    
+                     custom_composition:dict={}, limit:int=1000,
+                     rules=None, min_formula:str=None, max_formula:str=None):
     # Estimate Cl/Br/S from isotopic ratios
     isotopes_int = experimental_isotope_pattern(spectrum, mz, charge=charge)
     ratio_m2_m = isotopes_int[2] / isotopes_int[0]
@@ -612,9 +580,9 @@ def compute_formulas(spectrum: oms.MSSpectrum, mz: float,
     max_counts = default_max_counts(neutral_mass)
     for el in ('Cl', 'Br', 'S'):
         max_counts[el] = estimated_counts[el]
-    
+        
     # Bornes de formules brutes min/max (comparaison élément par élément)
-    min_counts = parse_formula_counts(min_formula) if min_formula else None
+    min_counts = parse_formula_counts(min_formula) if min_formula else {'C': 1, 'H': 1}
     if max_formula:
         max_formula_counts = parse_formula_counts(max_formula)
         for el in list(max_counts):
@@ -633,7 +601,7 @@ def compute_formulas(spectrum: oms.MSSpectrum, mz: float,
     # Get possibles candidates
     candidates = possible_formulas(neutral_mass, tolerance_ppm=tol_ppm,
                                    max_counts=max_counts, min_counts=min_counts,
-                                   limit=limit, rules=rules, use_parallel=use_parallel)
+                                   limit=limit, rules=rules)
 
     # Rank formula by RMS
     ranked = match_formulas_isotopes(candidates, spectrum, mz=mz, charge=charge)
