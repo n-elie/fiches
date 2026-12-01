@@ -107,39 +107,90 @@
                 <span class="badge bg-success fs-6">{{ ngettext('%(num)s analysis', '%(num)s analyses', total) }}</span>
             </div>
             <div class="card-body">
-                {% if rows %}
-                    <div class="table-responsive">
-                        <table class="table table-striped table-hover align-middle mb-0">
-                            <thead class="table-dark">
-								<tr>
-									{% for column in columns %}<th>{{ column }}</th>{% endfor %}
-									<th class="text-end">{{ _("Completed analyses") }}</th>
-								</tr>
-							</thead>
-							<tbody>
-								{% for row in rows %}
-									<tr>
-										{% for value in row[:-1] %}<td>{{ value }}</td>{% endfor %}
-										<td class="text-end">{{ row[-1] }}</td>
-									</tr>
-								{% endfor %}
-							</tbody>
-							<tfoot class="table-dark">
-								<tr>
-									{% for column in columns %}<th></th>{% endfor %}
-									<th class="text-end">{{ total }}</th>
-								</tr>
-							</tfoot>
-                        </table>
-                    </div>
-                {% else %}
-                    <div class="text-center py-4">
-                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
-                        <h3 class="h5">{{ _("No sample found") }}</h3>
-                        <p class="text-muted mb-0">{{ _("No sample matches your search criteria.") }}</p>
-                    </div>
-                {% endif %}
+				<div class="row g-4 mb-4">
+					<div class="{% if total %}col-lg-7{% else %}col-12{% endif %}">
+						{% if rows %}
+							<div class="table-responsive">
+								<table class="table table-striped table-hover align-middle mb-0">
+									<thead class="table-dark">
+										<tr>
+											{% for column in columns %}<th>{{ column }}</th>{% endfor %}
+											<th class="text-end">{{ _("Completed analyses") }}</th>
+										</tr>
+									</thead>
+									<tbody>
+										{% for row in rows %}
+											<tr>
+												{% for value in row[:-1] %}<td>{{ value }}</td>{% endfor %}
+												<td class="text-end">{{ row[-1] }}</td>
+											</tr>
+										{% endfor %}
+									</tbody>
+									<tfoot class="table-dark">
+										<tr>
+											{% for column in columns %}<th></th>{% endfor %}
+											<th class="text-end">{{ total }}</th>
+										</tr>
+									</tfoot>
+								</table>
+							</div>
+						{% else %}
+							<div class="text-center py-4">
+								<i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+								<h3 class="h5">{{ _("No sample found") }}</h3>
+								<p class="text-muted mb-0">{{ _("No sample matches your search criteria.") }}</p>
+							</div>
+						{% endif %}
+					</div>
+					{% if total %}
+						<div class="col-lg-5">
+							<div class="card-body">
+								<div id="stats-pie-chart" style="width: 100%; height: 400px;"></div>
+							</div>
+						</div>
+					{% endif %}
+				</div>
             </div>
         </div>
     </div>
+{% endblock %}
+
+{% block scripts %}
+    {{ super() }}
+    <script src="{{ url_for('static', filename='js/echarts-6.1.0.min.js') }}"></script>
+    <script nonce="{{ csp_nonce }}">
+        document.addEventListener('DOMContentLoaded', function() {
+            const chartEl = document.getElementById('stats-pie-chart');
+            if (!chartEl) return;
+
+            const rawRows = {{ rows | tojson }};
+            const totalLabel = {{ _('Total') | tojson }};
+            const chartData = rawRows.map(function(row) {
+                return {
+                    name: row.length > 1 ? row.slice(0, -1).join(' / ') : totalLabel,
+                    value: row[row.length - 1]
+                };
+            });
+
+            const chart = echarts.init(chartEl);
+            chart.setOption({
+                tooltip: { trigger: 'item' },
+                legend: { orient: 'vertical', left: 'left' },
+                series: [{
+                    name: {{ _('Completed analyses') | tojson }},
+                    type: 'pie',
+                    radius: '60%',
+                    data: chartData,
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowOffsetX: 0,
+                            shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
+                    }
+                }]
+            });
+            window.addEventListener('resize', function() { chart.resize(); });
+        });
+    </script>
 {% endblock %}
