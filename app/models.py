@@ -14,16 +14,12 @@ class SampleStatus(Enum):
     pending = "pending"
     analysing = "analysing"
     analysed = "analysed"
-    processing = "processing"
-    completed = "completed"
     cancelled = "cancelled"
     
 STATUS_NAMES = {
     "pending": "En attente",
     "analysing": "En cours d'analyse",
     "analysed": "Analysé",
-    "processing": "En cours",
-    "completed": "Terminé",
     "cancelled": "Annulé"
 }
 
