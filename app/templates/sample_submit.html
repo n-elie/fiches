@@ -118,10 +118,12 @@
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-save"></i> {{ _("Save") }}
                     </button>
-                    <a href="{{ url_for('ms.sample_detail', sample_id=sample.id) }}"
-                       class="btn btn-outline-secondary">
-                        <i class="fas fa-times"></i> {{ _("Cancel") }}
-                    </a>
+					{% if sample.analysis_type in config['SERVICES'] %}
+						<a href="{{ url_for(sample.analysis_type + '.sample_detail', sample_id=sample.id) }}"
+						   class="btn btn-outline-secondary">
+							<i class="fas fa-times"></i> {{ _("Cancel") }}
+						</a>
+					{% end if%
                 {% else %}
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-paper-plane"></i> {{ _("Submit") }}

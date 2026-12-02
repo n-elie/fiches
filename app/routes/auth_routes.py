@@ -22,7 +22,7 @@ auth_bp = Blueprint('auth', __name__)
 def login():
     """Page de connexion"""
     if current_user.is_authenticated:
-        return redirect(url_for('main.submit_sample'))
+        return redirect(url_for('main.user_samples'))
 
     if request.method == 'POST':
         username = request.form.get('username')
@@ -46,7 +46,7 @@ def login():
             if user.is_admin:
                 return redirect(url_for('admin.dashboard'))
             else:
-                return redirect(url_for('main.submit_sample'))
+                return redirect(url_for('main.user_samples'))
         else:
             flash(_('Incorrect username or password'), 'error')
             return redirect(url_for('auth.login'))

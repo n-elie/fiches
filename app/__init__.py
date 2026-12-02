@@ -98,16 +98,20 @@ def create_app():
 
     # Enregistrer les blueprints
     from .routes.main_routes import main_bp
-    from .routes.ms_routes import ms_bp
-    from .routes.nmr_routes import nmr_bp
     from .routes.auth_routes import auth_bp
     from .routes.admin_routes import admin_bp
-
+    from .routes.ms_routes import ms_bp
+    from .routes.nmr_routes import nmr_bp
+    
     app.register_blueprint(main_bp)
-    app.register_blueprint(ms_bp)
-    app.register_blueprint(nmr_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp, url_prefix='/admin')
+    # Services optionnels : un blueprint n'est enregistr\u00e9 que si le service
+    # correspondant est d\u00e9clar\u00e9 dans config.toml ([services.ms] / [services.nmr])
+    if 'ms' in app.config['SERVICES']:
+        app.register_blueprint(ms_bp)
+    if 'nmr' in app.config['SERVICES']:
+        app.register_blueprint(nmr_bp)
 
     # Configuration des uploads
     app.config['UPLOAD_FOLDER'] = os.path.join(os.path.dirname(__file__), 'uploads')

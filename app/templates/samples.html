@@ -168,22 +168,26 @@
                                 </td>
                                 <td>{{ sample.created_at | datetimeformat("short") }}</td>
                                 <td class="text-center">
-                                    {% if sample.analysis_type == "ms" and sample.is_analysed() %}
+                                    {% if sample.analysis_type == "ms" and sample.is_analysed() and 'ms' in config['SERVICES'] %}
                                         <a href="{{ url_for('ms.sample_spectrum', sample_id=sample.id) }}"
                                            class="btn-icon"
                                            title="{{ _("View results") }}"><i class="fas fa-chart-column"></i></a>
                                     {% endif %}
                                 </td>
-                                <td class="text-center">
-                                    <a href="{{ url_for(sample.analysis_type + '.sample_detail', sample_id=sample.id) }}"
-                                       class="btn-icon"
-                                       title="{{ _("View details") }}"><i class="fas fa-eye"></i></a>
-                                </td>
-                                <td class="text-center">
-                                    <a href="{{ url_for(sample.analysis_type + '.sample_edit', sample_id=sample.id) }}"
-                                       class="btn-icon"
-                                       title="{{ _("Edit") }}"><i class="fas fa-edit"></i></a>
-                                </td>
+								<td class="text-center">
+									{% if sample.analysis_type in config['SERVICES'] %}
+										<a href="{{ url_for(sample.analysis_type + '.sample_detail', sample_id=sample.id) }}"
+										   class="btn-icon"
+										   title="{{ _("View details") }}"><i class="fas fa-eye"></i></a>
+								    {% endif %}
+								</td>
+								<td class="text-center">
+									{% if sample.analysis_type in config['SERVICES'] %}
+										<a href="{{ url_for(sample.analysis_type + '.sample_edit', sample_id=sample.id) }}"
+										   class="btn-icon"
+										   title="{{ _("Edit") }}"><i class="fas fa-edit"></i></a>
+									{% endif %}
+								</td>
                                 <td class="text-center">
                                     <a href="{{ url_for('main.generate_pdf', sample_id=sample.id) }}"
                                        class="btn-icon"
