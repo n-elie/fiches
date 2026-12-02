@@ -35,6 +35,14 @@
 		
 		#formulas-table thead th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
 		#formulas-table .sort-icon { color: #adb5bd; margin-left: .25rem; }
+		
+		.card-header .fa-chevron-down {
+		  transition: .3s transform ease-in-out;
+		}
+		
+		.card-header .collapsed .fa-chevron-down {
+		  transform: rotate(90deg);
+		}
     </style>
 {% endblock %}
 
@@ -64,6 +72,23 @@
 					aria-current="page"><i class="fas fa-chart-column"></i> {{ sample.reference }}</li>
 			</ol>
 		</nav>
+		
+		{% if sample.smiles %}
+			<div class="modal fade"
+				 id="structure-modal"
+				 tabindex="-1"
+				 aria-hidden="true">
+				<div class="modal-dialog modal-dialog-centered">
+					<div class="modal-content">
+						<div class="modal-body text-center">
+							<img src="{{ url_for('main.sample_structure_image', sample_id=sample.id) }}"
+								 alt="{{ _('Chemical structure') }}"
+								 class="img-fluid">
+						</div>
+					</div>
+				</div>
+			</div>
+		{% endif %}
 		
 		<div class="row">
 			<div class="col-lg-8 col-12">
@@ -99,6 +124,55 @@
 				</div>
 			</div>
 			<div class="col-lg-4 col-12">
+				<div class="card mb-4">
+					<div class="card-header clearfix">
+						<button type="button"
+								class="btn btn-link link-dark text-decoration-none p-0 w-100 d-flex justify-content-between align-items-center"
+								data-bs-toggle="collapse"
+								data-bs-target="#structure-card-body"
+								aria-expanded="true"
+								aria-controls="structure-card-body">
+							<span><i class="fas fa-atom"></i> {{ _('Chemical structure') }}</span>
+							<i class="fas fa-chevron-down"></i>
+						</button>
+					</div>
+					<div class="card-body collapse show" id="structure-card-body">
+						<div class="row g-3 align-items-center">
+							{% if sample.smiles %}
+								<div class="col-auto text-center">
+									<img src="{{ url_for('main.sample_structure_image', sample_id=sample.id) }}"
+										 alt="{{ _('Chemical structure') }}"
+										 class="structure-img structure-img-thumb"
+										 data-bs-toggle="modal"
+										 data-bs-target="#structure-modal"
+										 role="button"
+										 title="{{ _('Click to enlarge') }}">
+								</div>
+							{% endif %}
+							{% if sample.formula %}
+								<div class="col-auto">
+									<div class="text-muted small">{{ _('Molecular formula') }}</div>
+									<div class="fw-semibold fs-5">{{ sample.get_html_formula() | safe }}</div>
+								</div>
+							{% endif %}
+							{% if sample.mass %}
+								<div class="col-auto">
+									<div class="text-muted small">{{ _('Exact mass') }}</div>
+									<div class="fw-semibold fs-5">{{ '%.4f'|format(sample.mass) }} Da</div>
+								</div>
+							{% endif %}
+							{% if sample.analysis_type in config['SERVICES'] %}
+								<div class="col-auto ms-auto">
+									<a href="{{ url_for(sample.analysis_type + '.sample_detail', sample_id=sample.id) }}"
+									   class="btn btn-outline-primary">
+										<i class="fas fa-eye"></i> {{ _('View details') }}
+									</a>
+								</div>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+				
 				<div class="card">
 					<div class="card-header">
 						<i class="fas fa-tags"></i> {{ _('Adduct assignment') }}

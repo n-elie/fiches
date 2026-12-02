@@ -14,11 +14,11 @@ import os
 from datetime import datetime
 from urllib.parse import urljoin
 
-from flask import render_template
+from flask import render_template, current_app
 from flask_babel import gettext as _, format_datetime
 from weasyprint import HTML
 
-from ..mol import html_formula, mol_to_img, mol_from_smiles
+from ..mol import html_formula, mol_to_img, mol_from_smiles, structure_image_file
 from ..i18n import cfg_text
 
 try:
@@ -65,13 +65,17 @@ def generate_qr_code_data_uri(url: str, size: int = 200):
 
 
 def molecule_image_data_uri(smiles):
-    """Dessine la structure à partir du SMILES et renvoie une data URI PNG (ou None)."""
+    """Data URI PNG de la structure à partir du SMILES (ou None).
+    L'image est mise en cache sur disque (clé = hash du SMILES) : elle est
+    regénérée une seule fois, puis réutilisée."""
     if not smiles:
         return None
-    mol = mol_from_smiles(smiles)
-    if mol is None:
+    cache_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], 'structures_cache')
+    path = structure_image_file(smiles, cache_dir)
+    if path is None:
         return None
-    return _image_to_data_uri(mol_to_img(mol))
+    with open(path, 'rb') as f:
+        return f"data:image/png;base64,{base64.b64encode(f.read()).decode('ascii')}"
 
 
 def logo_data_uri(logo_path):
@@ -115,7 +119,7 @@ def build_sheet_context(sample, services=None, base_url=None) -> dict:
         sample_url = urljoin(base_url, f"{sample.analysis_type}/sample/{sample.id}")
         context["qr_data_uri"] = generate_qr_code_data_uri(sample_url)
 
-    if sample.structure_file and sample.smiles:
+    if sample.smiles:
         context["structure_data_uri"] = molecule_image_data_uri(sample.smiles)
 
     if sample.analysis_type == "nmr":

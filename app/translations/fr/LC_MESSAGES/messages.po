@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-12-02 09:27+0100\n"
-"PO-Revision-Date: 2026-12-02 09:27+0100\n"
+"PO-Revision-Date: 2026-12-02 15:54+0100\n"
 "Last-Translator: \n"
 "Language-Team: fr <LL@li.org>\n"
 "Language: fr\n"
@@ -1014,7 +1014,7 @@ msgstr "En attente"
 
 #: app/templates/admin/dashboard.html:47
 msgid "Analysing"
-msgstr "En cours d'analyse"
+msgstr "En analyse"
 
 #: app/templates/admin/dashboard.html:57
 msgid "Analysed"
@@ -1718,3 +1718,7 @@ msgstr "Intensité relative"
 #, python-format
 msgid "Mass spectrum - %(ref)s"
 msgstr "Spectre de masse - %(ref)s"
+
+#: app/templates/ms/sample_spectrum.html
+msgid "Click to enlarge"
+msgstr "Cliquez pour agrandir"

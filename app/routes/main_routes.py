@@ -13,6 +13,7 @@ from ..models import db, Sample, User, STATUS_NAMES, MSSample, NMRSample
 from ..utils.pdf.analysis_sheet import create_analysis_sheet_pdf
 from ..utils.errors import log_error, report_error
 from ..utils.urls import safe_redirect_back
+from ..utils.mol import structure_image_file
 from .. import limiter
 
 main_bp = Blueprint('main', __name__)
@@ -318,3 +319,26 @@ def batch_generate_pdf():
     except Exception as e:
         report_error(e, _('Error while generating the PDF.'))
         return redirect(url_for('main.user_samples'))
+        
+def structure_cache_dir():
+    """Dossier de cache des images de structures chimiques (PNG)."""
+    return os.path.join(current_app.config['UPLOAD_FOLDER'], 'structures_cache')
+
+@main_bp.route('/sample/<int:sample_id>/structure.png')
+@login_required
+def sample_structure_image(sample_id):
+    """Image PNG de la structure chimique de l'échantillon (mise en cache disque,
+    propriétaire ou admin uniquement)."""
+
+    sample = db.get_or_404(Sample, sample_id)
+    if sample.user_id != current_user.id and not current_user.is_admin:
+        flash(_('Access denied'), 'error')
+        return redirect(url_for('main.index'))
+    if not sample.smiles:
+        abort(404)
+
+    cache_dir = structure_cache_dir()
+    path = structure_image_file(sample.smiles, cache_dir)
+    if path is None:
+        abort(404)
+    return send_from_directory(cache_dir, os.path.basename(path), mimetype='image/png')

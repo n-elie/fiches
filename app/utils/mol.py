@@ -7,6 +7,7 @@ import pyopenms as oms
 import os
 import io
 import html
+import hashlib
 
 def read_mol(structure_file_path) -> rdChem.Mol:
     """
@@ -148,3 +149,25 @@ def html_formula(formula: str):
     html_charge = html_charge.replace("+", "<sup>+</sup>")
     html_charge = html_charge.replace("-", "<sup>-</sup>")
     return html_formula + html_charge
+
+def structure_image_path(smiles: str, cache_dir: str) -> str:
+    """Chemin du PNG mis en cache pour un SMILES (clé = hash du contenu)."""
+    digest = hashlib.sha256(smiles.encode('utf-8')).hexdigest()
+    return os.path.join(cache_dir, f'{digest}.png')
+
+def structure_image_file(smiles: str, cache_dir: str) -> str | None:
+    """Renvoie le chemin du PNG de la structure, en le générant et en le mettant
+    en cache s'il est absent (écriture atomique). None si le SMILES est invalide."""
+    if not smiles:
+        return None
+    path = structure_image_path(smiles, cache_dir)
+    if not os.path.exists(path):
+        mol = mol_from_smiles(smiles)
+        if mol is None:
+            return None
+        os.makedirs(cache_dir, exist_ok=True)
+        tmp = path + '.tmp'
+        with open(tmp, 'wb') as f:
+            f.write(mol_to_img(mol).getvalue())
+        os.replace(tmp, path)
+    return path
