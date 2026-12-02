@@ -14,8 +14,14 @@ function initFlashMessages() {
         document.querySelectorAll('.alert').forEach(function(alertEl) {
             if (alertEl.animate) {
                 alertEl.animate(
-                    [{opacity: 1}, {opacity: 0}],
-                    {duration: 500, fill: 'forwards'}
+                    [{
+                        opacity: 1
+                    }, {
+                        opacity: 0
+                    }], {
+                        duration: 500,
+                        fill: 'forwards'
+                    }
                 ).onfinish = function() {
                     alertEl.remove();
                 };
@@ -103,7 +109,7 @@ document.addEventListener('click', function(e) {
  * Contrat : {ok, status, data}
  */
 window.fetchJSON = function(url, options) {
-	options = Object.assign({}, options);
+    options = Object.assign({}, options);
     const method = (options.method || 'GET').toUpperCase();
     if (method !== 'GET' && method !== 'HEAD') {
         const meta = document.querySelector('meta[name="csrf-token"]');
@@ -126,7 +132,11 @@ window.fetchJSON = function(url, options) {
             throw err;
         }
         return resp.json().then(function(data) {
-            return {ok: resp.ok, status: resp.status, data: data};
+            return {
+                ok: resp.ok,
+                status: resp.status,
+                data: data
+            };
         });
     });
 };

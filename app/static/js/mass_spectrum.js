@@ -9,10 +9,10 @@
         const barColor = payload.barColor || '#1e1e1e';
         const selectedColor = payload.selectedColor || '#1f77b4';
         const labelThreshold = payload.labelThreshold != null ? payload.labelThreshold : 5;
-		
-		const annotations = payload.annotations || {};
-		const annotatedLabel = annotations[params.dataIndex] || null;
-		const annotatedColor = payload.annotatedColor || '#e67e22';
+
+        const annotations = payload.annotations || {};
+        const annotatedLabel = annotations[params.dataIndex] || null;
+        const annotatedColor = payload.annotatedColor || '#e67e22';
 
         const mz = api.value(0);
         const inten = api.value(1);
@@ -56,24 +56,24 @@
                 }
             });
         }
-		
-		if (annotatedLabel) {
-			// label de l'adduit au-dessus du pic annoté (au-dessus du label m/z s'il est affiché)
-			children.push({
-				type: 'text',
-				silent: true,
-				style: {
-					text: ` ${annotatedLabel}`,                       // ex. '[M+H]⁺'
-					x: xPix,
-					y: (inten > labelThreshold ? yPix - 16 : yPix - 5),
-					textAlign: 'center',
-					textVerticalAlign: 'bottom',
-					fontSize: 9,
-					fill: annotatedColor,                       // #e67e22
-					fontWeight: 'bold'
-				}
-			});
-		}
+
+        if (annotatedLabel) {
+            // label de l'adduit au-dessus du pic annoté (au-dessus du label m/z s'il est affiché)
+            children.push({
+                type: 'text',
+                silent: true,
+                style: {
+                    text: ` ${annotatedLabel}`, // ex. '[M+H]⁺'
+                    x: xPix,
+                    y: (inten > labelThreshold ? yPix - 16 : yPix - 5),
+                    textAlign: 'center',
+                    textVerticalAlign: 'bottom',
+                    fontSize: 9,
+                    fill: annotatedColor, // #e67e22
+                    fontWeight: 'bold'
+                }
+            });
+        }
 
         return {
             type: 'group',
@@ -87,20 +87,21 @@
             options = options || {};
             const i18n = options.i18n || {};
             const title = options.title || options.reference || '';
-			const locale = options.locale || 'EN';
+            const locale = options.locale || 'EN';
 
             const containerEl = typeof container === 'string' ? document.querySelector(container) : container;
 
-			spectrum = Array.isArray(spectrum) ? spectrum : [];
-			const rawSpectrum = Array.isArray(options.rawSpectrum) ? options.rawSpectrum : [];
-			const allPoints = spectrum.concat(rawSpectrum);
-			const xMinOrig = allPoints.length ? Math.min(...allPoints.map(p => p.x)) - 5 : 0;
-			const xMaxOrig = allPoints.length ? Math.max(...allPoints.map(p => p.x)) + 5 : 100;
-			const yMaxOrig = spectrum.length ? Math.max(10, Math.ceil(Math.max(...spectrum.map(p => p.y)) * 1.1)) : 100;
-			const centroidData = spectrum.map(p => [p.x, p.y]);
+            spectrum = Array.isArray(spectrum) ? spectrum : [];
+            const rawSpectrum = Array.isArray(options.rawSpectrum) ? options.rawSpectrum : [];
+            const allPoints = spectrum.concat(rawSpectrum);
+            const xMinOrig = allPoints.length ? Math.min(...allPoints.map(p => p.x)) - 5 : 0;
+            const xMaxOrig = allPoints.length ? Math.max(...allPoints.map(p => p.x)) + 5 : 100;
+            const yMaxOrig = spectrum.length ? Math.max(10, Math.ceil(Math.max(...spectrum.map(p => p.y)) * 1.1)) : 100;
+            const centroidData = spectrum.map(p => [p.x, p.y]);
 
             const chart = echarts.init(containerEl, null, {
-                renderer: 'svg', locale: locale
+                renderer: 'svg',
+                locale: locale
             });
 
             function getSelected() {
@@ -117,8 +118,8 @@
                     }]
                 });
             }
-			
-			function getSelectedIndexes() {
+
+            function getSelectedIndexes() {
                 return Array.from(getSelected());
             }
 
@@ -131,8 +132,9 @@
                     }]
                 });
             }
-			
-			let centroidVisible = true;
+
+            let centroidVisible = true;
+
             function setCentroidVisible(visible) {
                 centroidVisible = visible;
                 if (!visible) setSelected(new Set());
@@ -198,9 +200,9 @@
                 },
 
                 toolbox: {
-					orient: 'horizontal',
-					left: 'right',
-					top: 'top',
+                    orient: 'horizontal',
+                    left: 'right',
+                    top: 'top',
                     feature: {
                         dataZoom: {
                             yAxisIndex: 'none',
@@ -246,7 +248,7 @@
                             onclick: function() {
                                 setCentroidVisible(!centroidVisible);
                             }
-                         },
+                        },
                         mySpacer2: {
                             show: true,
                             title: ' ',
@@ -283,14 +285,14 @@
                     name: 'm/z\tIntensities (%)',
                     itemPayload: {
                         selected: [],
-						annotations: {},
+                        annotations: {},
                         barColor: '#1e1e1e',
                         selectedColor: '#1f77b4',
                         labelThreshold: 5
                     }
                 }]
             };
-			
+
             // spectre brut (profilé) en fond : silent => aucune interaction (ni tooltip, ni clic, ni sélection)
             if (rawSpectrum.length) {
                 option.series.push({
@@ -383,10 +385,10 @@
 
                 setSelected(selected);
             });
-			
-			chart.getSelectedIndexes = getSelectedIndexes;
+
+            chart.getSelectedIndexes = getSelectedIndexes;
             chart.setAnnotations = setAnnotations;
-			chart.setCentroidVisible = setCentroidVisible;
+            chart.setCentroidVisible = setCentroidVisible;
 
             return chart;
         }

@@ -268,8 +268,9 @@ textarea:disabled,
 }
 
 /* Spectres */
-#mschart-pos, #mschart-neg {
-	height: 400px;
+#mschart-pos,
+#mschart-neg {
+    height: 400px;
 }
 
 /* Image de la structure chimique */

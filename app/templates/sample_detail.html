@@ -294,13 +294,13 @@
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
-						{% if sample.smiles %}
-							<div class="col-12 text-center">
-								<img src="{{ url_for('main.sample_structure_image', sample_id=sample.id) }}"
-									 alt="{{ _("Chemical structure") }}"
-									 class="structure-img">
-							</div>
-						{% endif %}
+                        {% if sample.smiles %}
+                            <div class="col-12 text-center">
+                                <img src="{{ url_for('main.sample_structure_image', sample_id=sample.id) }}"
+                                     alt="{{ _("Chemical structure") }}"
+                                     class="structure-img">
+                            </div>
+                        {% endif %}
                         {% if sample.formula %}
                             <div class="col-md-6 col-lg-4">
                                 <div class="d-flex align-items-center gap-3">

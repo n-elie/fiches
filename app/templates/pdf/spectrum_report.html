@@ -1,182 +1,264 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<title>{{ title }}</title>
-<style>
-    @page {
-        size: A4 portrait;
-        margin: 12mm;
-    }
-    * { box-sizing: border-box; }
-    body {
-        margin: 0;
-        font-family: 'DejaVu Sans', sans-serif;
-        font-size: 8.5pt;
-        color: #000;
-    }
-    .header {
-        display: flex;
-        align-items: center;
-        gap: 4mm;
-        border-bottom: 0.5mm solid #2c3e50;
-        padding-bottom: 2mm;
-        margin-bottom: 3mm;
-    }
-    .logo { height: 12mm; }
-    h1 { font-size: 14pt; color: #2c3e50; margin: 0; }
-    .subtitle { font-size: 8pt; color: #7f8c8d; }
-    h2 {
-        font-size: 10pt;
-        color: #34495e;
-        margin: 4mm 0 1.5mm 0;
-        padding-bottom: 1mm;
-        border-bottom: 0.3mm solid #bdc3c7;
-        page-break-after: avoid;
-    }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 2mm; }
-    td, th { border: 0.3mm solid #bdc3c7; padding: 1mm 1.5mm; vertical-align: top; }
-    td.label {
-        width: 38mm;
-        text-align: right;
-        font-size: 7.5pt;
-        color: #7f8c8d;
-        background-color: #ecf0f1;
-    }
-    td.value { font-size: 8.5pt; }
-    th {
-        background-color: #34495e;
-        color: #fff;
-        font-size: 7.5pt;
-        text-align: left;
-        white-space: nowrap;
-    }
-    td { font-size: 8pt; }
-    tr { page-break-inside: avoid; }
-    .spectrum-block { page-break-inside: avoid; }
-    .spectrum {
-        width: 100%;
-        border: 0.3mm solid #bdc3c7;
-        margin-bottom: 1mm;
-    }
-    .tic { font-size: 7.5pt; color: #7f8c8d; margin: 0 0 1mm 0; }
-    .empty { color: #7f8c8d; font-style: italic; }
-    .footer { font-size: 7.5pt; color: grey; margin-top: 4mm; }
-</style>
-</head>
-<body>
-    <div class="header">
-        {% if logo_data_uri %}<img class="logo" src="{{ logo_data_uri }}" alt="logo">{% endif %}
-        <div>
-            <h1>{{ title }}</h1>
-            <div class="subtitle">{{ _('Mass spectrum export') }}</div>
+    <head>
+        <meta charset="utf-8">
+        <title>{{ title }}</title>
+        <style>
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: 'DejaVu Sans', sans-serif;
+                font-size: 8.5pt;
+                color: #000;
+            }
+
+            .header {
+                display: flex;
+                align-items: center;
+                gap: 4mm;
+                border-bottom: 0.5mm solid #2c3e50;
+                padding-bottom: 2mm;
+                margin-bottom: 3mm;
+            }
+
+            .logo {
+                height: 12mm;
+            }
+
+            h1 {
+                font-size: 14pt;
+                color: #2c3e50;
+                margin: 0;
+            }
+
+            .subtitle {
+                font-size: 8pt;
+                color: #7f8c8d;
+            }
+
+            h2 {
+                font-size: 10pt;
+                color: #34495e;
+                margin: 4mm 0 1.5mm 0;
+                padding-bottom: 1mm;
+                border-bottom: 0.3mm solid #bdc3c7;
+                page-break-after: avoid;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 2mm;
+            }
+
+            td,
+            th {
+                border: 0.3mm solid #bdc3c7;
+                padding: 1mm 1.5mm;
+                vertical-align: top;
+            }
+
+            td.label {
+                width: 38mm;
+                text-align: right;
+                font-size: 7.5pt;
+                color: #7f8c8d;
+                background-color: #ecf0f1;
+            }
+
+            td.value {
+                font-size: 8.5pt;
+            }
+
+            th {
+                background-color: #34495e;
+                color: #fff;
+                font-size: 7.5pt;
+                text-align: left;
+                white-space: nowrap;
+            }
+
+            td {
+                font-size: 8pt;
+            }
+
+            tr {
+                page-break-inside: avoid;
+            }
+
+            .spectrum-block {
+                page-break-inside: avoid;
+            }
+
+            .spectrum {
+                width: 100%;
+                border: 0.3mm solid #bdc3c7;
+                margin-bottom: 1mm;
+            }
+
+            .tic {
+                font-size: 7.5pt;
+                color: #7f8c8d;
+                margin: 0 0 1mm 0;
+            }
+
+            .empty {
+                color: #7f8c8d;
+                font-style: italic;
+            }
+
+            .footer {
+                font-size: 7.5pt;
+                color: grey;
+                margin-top: 4mm;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            {% if logo_data_uri %}<img class="logo" src="{{ logo_data_uri }}" alt="logo">{% endif %}
+            <div>
+                <h1>{{ title }}</h1>
+                <div class="subtitle">{{ _("Mass spectrum export") }}</div>
+            </div>
         </div>
-    </div>
 
-    <h2>{{ _('MAIN INFORMATION') }}</h2>
-    <table>
-        <tr><td class="label">{{ _('Team') }}</td><td class="value">{{ team }}</td></tr>
-        <tr><td class="label">{{ _('Reference') }}</td><td class="value">{{ reference }}</td></tr>
-        <tr><td class="label">{{ _('Quantity') }}</td><td class="value">{{ quantity }}</td></tr>
-        <tr><td class="label">{{ _('Formula') }}</td><td class="value">{{ formula_html | safe }}</td></tr>
-        <tr><td class="label">{{ _('Exact mass') }}</td><td class="value">{{ mass_text }}</td></tr>
-        <tr><td class="label">{{ _('Solvents') }}</td><td class="value">{{ solvents | safe }}</td></tr>
-        <tr><td class="label">{{ _('Notes') }}</td><td class="value">{{ notes }}</td></tr>
-        <tr><td class="label">{{ _('Creation date') }}</td><td class="value">{{ created_at }}</td></tr>
-    </table>
+        <h2>{{ _("MAIN INFORMATION") }}</h2>
+        <table>
+            <tr>
+                <td class="label">{{ _("Team") }}</td>
+                <td class="value">{{ team }}</td>
+            </tr>
+            <tr>
+                <td class="label">{{ _("Reference") }}</td>
+                <td class="value">{{ reference }}</td>
+            </tr>
+            <tr>
+                <td class="label">{{ _("Quantity") }}</td>
+                <td class="value">{{ quantity }}</td>
+            </tr>
+            <tr>
+                <td class="label">{{ _("Formula") }}</td>
+                <td class="value">{{ formula_html | safe }}</td>
+            </tr>
+            <tr>
+                <td class="label">{{ _("Exact mass") }}</td>
+                <td class="value">{{ mass_text }}</td>
+            </tr>
+            <tr>
+                <td class="label">{{ _("Solvents") }}</td>
+                <td class="value">{{ solvents | safe }}</td>
+            </tr>
+            <tr>
+                <td class="label">{{ _("Notes") }}</td>
+                <td class="value">{{ notes }}</td>
+            </tr>
+            <tr>
+                <td class="label">{{ _("Creation date") }}</td>
+                <td class="value">{{ created_at }}</td>
+            </tr>
+        </table>
 
-    <div class="spectrum-block">
-        <h2>{{ _('Positive mode') }}</h2>
-        {% if has_pos %}
-        {% if tic_pos is not none %}
-        <p class="tic">{{ _('Total ion current') }} : {{ '%.3e'|format(tic_pos) }}</p>
-        {% endif %}
-        <div class="spectrum">{{ svg_pos | safe }}</div>
+        <div class="spectrum-block">
+            <h2>{{ _("Positive mode") }}</h2>
+            {% if has_pos %}
+                {% if tic_pos is not none %}
+                    <p class="tic">{{ _("Total ion current") }} : {{ '%.3e'|format(tic_pos) }}</p>
+                {% endif %}
+                <div class="spectrum">{{ svg_pos | safe }}</div>
+            {% else %}
+                <p class="empty">{{ _("No data available for this polarity.") }}</p>
+            {% endif %}
+        </div>
+
+        <div class="spectrum-block">
+            <h2>{{ _("Negative mode") }}</h2>
+            {% if has_neg %}
+                {% if tic_neg is not none %}
+                    <p class="tic">{{ _("Total ion current") }} : {{ '%.3e'|format(tic_neg) }}</p>
+                {% endif %}
+                <div class="spectrum">{{ svg_neg | safe }}</div>
+            {% else %}
+                <p class="empty">{{ _("No data available for this polarity.") }}</p>
+            {% endif %}
+        </div>
+
+        <h2>{{ _("Annotations") }}</h2>
+        {% if annotations %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ _("Polarity") }}</th>
+                        <th><i>m/z</i></th>
+                        <th>{{ _("Adduct") }}</th>
+                        <th>M</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in annotations %}
+                        <tr>
+                            <td>{{ a.polarity }}</td>
+                            <td>{{ '%.4f'|format(a.mz) if a.mz is not none else '' }}</td>
+                            <td>{{ a.adduct_label }}</td>
+                            <td>{{ '%.4f'|format(a.neutral_mass) if a.neutral_mass is not none else '' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         {% else %}
-        <p class="empty">{{ _('No data available for this polarity.') }}</p>
+            <p class="empty">{{ _("No annotation yet.") }}</p>
         {% endif %}
-    </div>
 
-    <div class="spectrum-block">
-        <h2>{{ _('Negative mode') }}</h2>
-        {% if has_neg %}
-        {% if tic_neg is not none %}
-        <p class="tic">{{ _('Total ion current') }} : {{ '%.3e'|format(tic_neg) }}</p>
-        {% endif %}
-        <div class="spectrum">{{ svg_neg | safe }}</div>
+        <h2>{{ _("Brute formulas of annotated peaks") }}</h2>
+        {% if formulas %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>{{ _("Polarity") }}</th>
+                        <th><i>m/z</i></th>
+                        <th>{{ _("Adduct") }}</th>
+                        <th>{{ _("Formula") }}</th>
+                        <th>M</th>
+                        <th><i>m/z</i> exp</th>
+                        <th><i>m/z</i> th</th>
+                        <th>Δ ppm</th>
+                        <th>Δ mDa</th>
+                        <th>H/C</th>
+                        <th>RDBE</th>
+                        <th>RMS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in formulas %}
+                        <tr>
+                            <td>{{ r.polarity }}</td>
+                            <td>{{ '%.4f'|format(r.mz) if r.mz is not none else '' }}</td>
+                            <td>{{ r.adduct_label }}</td>
+                            <td>{{ r.formula }}</td>
+                            <td>{{ '%.4f'|format(r.neutral_mass) if r.neutral_mass is not none else '' }}</td>
+                            <td>{{ '%.4f'|format(r.mz_exp) if r.mz_exp is not none else '' }}</td>
+                            <td>{{ '%.4f'|format(r.mz_theo) if r.mz_theo is not none else '' }}</td>
+                            <td>{{ '%.2f'|format(r.delta_ppm) if r.delta_ppm is not none else '' }}</td>
+                            <td>{{ '%.3f'|format(r.delta_mda) if r.delta_mda is not none else '' }}</td>
+                            <td>{{ '%.2f'|format(r.hc) if r.hc is not none else '' }}</td>
+                            <td>{{ '%.2f'|format(r.rdbe) if r.rdbe is not none else '' }}</td>
+                            <td>{{ '%.3g'|format(r.rms) if r.rms is not none else '' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         {% else %}
-        <p class="empty">{{ _('No data available for this polarity.') }}</p>
+            <p class="empty">{{ _("No formula found.") }}</p>
         {% endif %}
-    </div>
 
-    <h2>{{ _('Annotations') }}</h2>
-    {% if annotations %}
-    <table>
-        <thead>
-            <tr>
-                <th>{{ _('Polarity') }}</th>
-                <th><i>m/z</i></th>
-                <th>{{ _('Adduct') }}</th>
-                <th>M</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for a in annotations %}
-            <tr>
-                <td>{{ a.polarity }}</td>
-                <td>{{ '%.4f'|format(a.mz) if a.mz is not none else '' }}</td>
-                <td>{{ a.adduct_label }}</td>
-                <td>{{ '%.4f'|format(a.neutral_mass) if a.neutral_mass is not none else '' }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p class="empty">{{ _('No annotation yet.') }}</p>
-    {% endif %}
-
-    <h2>{{ _('Brute formulas of annotated peaks') }}</h2>
-    {% if formulas %}
-    <table>
-        <thead>
-            <tr>
-                <th>{{ _('Polarity') }}</th>
-                <th><i>m/z</i></th>
-                <th>{{ _('Adduct') }}</th>
-                <th>{{ _('Formula') }}</th>
-                <th>M</th>
-                <th><i>m/z</i> exp</th>
-                <th><i>m/z</i> th</th>
-                <th>&Delta; ppm</th>
-                <th>&Delta; mDa</th>
-                <th>H/C</th>
-                <th>RDBE</th>
-                <th>RMS</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for r in formulas %}
-            <tr>
-                <td>{{ r.polarity }}</td>
-                <td>{{ '%.4f'|format(r.mz) if r.mz is not none else '' }}</td>
-                <td>{{ r.adduct_label }}</td>
-                <td>{{ r.formula }}</td>
-                <td>{{ '%.4f'|format(r.neutral_mass) if r.neutral_mass is not none else '' }}</td>
-                <td>{{ '%.4f'|format(r.mz_exp) if r.mz_exp is not none else '' }}</td>
-                <td>{{ '%.4f'|format(r.mz_theo) if r.mz_theo is not none else '' }}</td>
-                <td>{{ '%.2f'|format(r.delta_ppm) if r.delta_ppm is not none else '' }}</td>
-                <td>{{ '%.3f'|format(r.delta_mda) if r.delta_mda is not none else '' }}</td>
-                <td>{{ '%.2f'|format(r.hc) if r.hc is not none else '' }}</td>
-                <td>{{ '%.2f'|format(r.rdbe) if r.rdbe is not none else '' }}</td>
-                <td>{{ '%.3g'|format(r.rms) if r.rms is not none else '' }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p class="empty">{{ _('No formula found.') }}</p>
-    {% endif %}
-
-    <div class="footer">{{ _('Generated on %(date)s', date=generated_on) }}</div>
-</body>
+        <div class="footer">{{ _('Generated on %(date)s', date=generated_on) }}</div>
+    </body>
 </html>

@@ -6,11 +6,15 @@
 
 {% block css %}
     <style>
-		#mschart-pos, #mschart-neg {
-			height: 300px;
-		}
-		
-        .chart-wrap { position: relative; }
+        #mschart-pos,
+        #mschart-neg {
+            height: 300px;
+        }
+
+        .chart-wrap {
+            position: relative;
+        }
+
         /* fenêtre flottante d'assignation d'adduit, ancrée au pic sélectionné */
         .adduct-popover {
             position: absolute;
@@ -22,7 +26,11 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
             padding: .5rem;
         }
-        .adduct-popover .pop-mz { font-weight: 700; }
+
+        .adduct-popover .pop-mz {
+            font-weight: 700;
+        }
+
         .adduct-popover .pop-close {
             border: none;
             background: none;
@@ -30,246 +38,309 @@
             padding: 0 .25rem;
             cursor: pointer;
         }
-		
-		#annotations-list { max-height: 60vh; overflow-y: auto; }
-		
-		#formulas-table thead th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
-		#formulas-table .sort-icon { color: #adb5bd; margin-left: .25rem; }
-		
-		.card-header .fa-chevron-down {
-		  transition: .3s transform ease-in-out;
-		}
-		
-		.card-header .collapsed .fa-chevron-down {
-		  transform: rotate(90deg);
-		}
+
+        #annotations-list {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        #formulas-table thead th.sortable {
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        #formulas-table .sort-icon {
+            color: #adb5bd;
+            margin-left: .25rem;
+        }
+
+        .card-header .fa-chevron-down {
+            transition: .3s transform ease-in-out;
+        }
+
+        .card-header .collapsed .fa-chevron-down {
+            transform: rotate(90deg);
+        }
     </style>
 {% endblock %}
 
 {% block content %}
-	<div class="container">
-		<nav aria-label="breadcrumb">
-			<ol class="breadcrumb">
-				{% if user.is_admin %}
-					<li class="breadcrumb-item">
-						<a href="{{ url_for("admin.dashboard") }}"><i class="fas fa-tachometer-alt"></i> {{ _("Dashboard") }}</a>
-					</li>
-					<li class="breadcrumb-item">
-						<a href="{{ url_for("admin.all_samples") }}"><i class="fas fa-list"></i> {{ _("Samples") }}</a>
-					</li>
-				{% else %}
-					<li class="breadcrumb-item">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                {% if user.is_admin %}
+                    <li class="breadcrumb-item">
+                        <a href="{{ url_for("admin.dashboard") }}"><i class="fas fa-tachometer-alt"></i> {{ _("Dashboard") }}</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="{{ url_for("admin.all_samples") }}"><i class="fas fa-list"></i> {{ _("Samples") }}</a>
+                    </li>
+                {% else %}
+                    <li class="breadcrumb-item">
                         <a href="{{ url_for("main.index") }}"><i class="fas fa-home"></i> {{ _("Home") }}</a>
                     </li>
                     <li class="breadcrumb-item">
                         <a href="{{ url_for("main.user_samples") }}"><i class="fas fa-list"></i> {{ _("My Samples") }}</a>
                     </li>
-				{% endif %}
-				<li class="breadcrumb-item">
-					<a href="{{ url_for("ms.sample_detail", sample_id=sample.id) }}"><i class="fas fa-file-alt"></i> {{ sample.reference }}</a>
-				</li>
-				<li class="breadcrumb-item active"
-					aria-current="page"><i class="fas fa-chart-column"></i> {{ sample.reference }}</li>
-			</ol>
-		</nav>
-		
-		{% if sample.smiles %}
-			<div class="modal fade"
-				 id="structure-modal"
-				 tabindex="-1"
-				 aria-hidden="true">
-				<div class="modal-dialog modal-dialog-centered">
-					<div class="modal-content">
-						<div class="modal-body text-center">
-							<img src="{{ url_for('main.sample_structure_image', sample_id=sample.id) }}"
-								 alt="{{ _('Chemical structure') }}"
-								 class="img-fluid">
-						</div>
-					</div>
-				</div>
-			</div>
-		{% endif %}
-		
-		<div class="row">
-			<div class="col-lg-8 col-12">
-				<div class="row">
-					<div class="col-12">
-						<h4 class="text-center"><strong>{{sample.reference}}</strong></h4>
-						<h5 class="text-center">{{ _('Positive mode') }}</h5>
-						{% if spectrum_pos or spectrum_pos_raw %}
-							{% if tic_pos is not none %}
-								<p class="text-center text-muted small mb-1">{{ _('Total ion current') }} : {{ '%.3e' % tic_pos }}</p>
-							{% endif %}
-							<div class="chart-wrap">
-								<div id="mschart-pos"></div>
-							</div>
-						{% else %}
-							<p class="text-center text-muted my-5">{{ _('No data available for this polarity.') }}</p>
-						{% endif %}
-					</div>
-					<hr/>
-					<div class="col-12">
-						<h5 class="text-center">{{ _('Negative mode') }}</h5>
-						{% if spectrum_neg or spectrum_neg_raw %}
-							{% if tic_neg is not none %}
-								<p class="text-center text-muted small mb-1">{{ _('Total ion current') }} : {{ '%.3e' % tic_neg }}</p>
-							{% endif %}
-							<div class="chart-wrap">
-								<div id="mschart-neg"></div>
-							</div>
-						{% else %}
-							<p class="text-center text-muted my-5">{{ _('No data available for this polarity.') }}</p>
-						{% endif %}
-					</div>
-				</div>
-			</div>
-			<div class="col-lg-4 col-12">
-				<div class="card mb-4">
-					<div class="card-header clearfix">
-						<button type="button"
-								class="btn btn-link link-dark text-decoration-none p-0 w-100 d-flex justify-content-between align-items-center"
-								data-bs-toggle="collapse"
-								data-bs-target="#structure-card-body"
-								aria-expanded="true"
-								aria-controls="structure-card-body">
-							<span><i class="fas fa-atom"></i> {{ _('Chemical structure') }}</span>
-							<i class="fas fa-chevron-down"></i>
-						</button>
-					</div>
-					<div class="card-body collapse show" id="structure-card-body">
-						<div class="row g-3 align-items-center">
-							{% if sample.smiles %}
-								<div class="col-auto text-center">
-									<img src="{{ url_for('main.sample_structure_image', sample_id=sample.id) }}"
-										 alt="{{ _('Chemical structure') }}"
-										 class="structure-img structure-img-thumb"
-										 data-bs-toggle="modal"
-										 data-bs-target="#structure-modal"
-										 role="button"
-										 title="{{ _('Click to enlarge') }}">
-								</div>
-							{% endif %}
-							{% if sample.formula %}
-								<div class="col-auto">
-									<div class="text-muted small">{{ _('Molecular formula') }}</div>
-									<div class="fw-semibold fs-5">{{ sample.get_html_formula() | safe }}</div>
-								</div>
-							{% endif %}
-							{% if sample.mass %}
-								<div class="col-auto">
-									<div class="text-muted small">{{ _('Exact mass') }}</div>
-									<div class="fw-semibold fs-5">{{ '%.4f'|format(sample.mass) }} Da</div>
-								</div>
-							{% endif %}
-							{% if sample.analysis_type in config['SERVICES'] %}
-								<div class="col-auto ms-auto">
-									<a href="{{ url_for(sample.analysis_type + '.sample_detail', sample_id=sample.id) }}"
-									   class="btn btn-outline-primary">
-										<i class="fas fa-eye"></i> {{ _('View details') }}
-									</a>
-								</div>
-							{% endif %}
-						</div>
-					</div>
-				</div>
-				
-				<div class="card">
-					<div class="card-header">
-						<i class="fas fa-tags"></i> {{ _('Adduct assignment') }}
-					</div>
-					<div class="card-body">
-						<p class="text-muted small">{{ _('Click a peak: a window opens next to it to assign an adduct.') }}</p>
-						<hr>
-						<h3 class="h6">{{ _('Saved annotations') }}</h3>
-						<ul id="annotations-list" class="list-group list-group-flush"></ul>
-						<p id="no-annotations" class="text-muted small mb-0">{{ _('No annotation yet.') }}</p>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div class="row">
-			<div class="col-12 mt-3">
-				<div class="d-flex flex-wrap align-items-start gap-3">
-					<div id="formulas-params" class="border rounded p-2">
-						<div class="d-flex flex-wrap align-items-end gap-3">
-							<div>
-								<label class="form-label small mb-1" for="formula-tolerance">{{ _('Tolerance (ppm)') }}</label>
-								<input type="number" class="form-control form-control-sm" id="formula-tolerance" value="5" min="0" step="0.1" style="width: 6rem;">
-							</div>
-							<div>
-								<span class="form-label small d-block mb-1">{{ _('Rules') }}</span>
-								<div class="d-flex flex-wrap gap-2">
-									<div class="form-check form-check-inline mb-0">
-										<input class="form-check-input formula-rule" type="checkbox" id="rule-hc" value="hc" checked>
-										<label class="form-check-label small" for="rule-hc" title="Keep only formulas with an H/C ratio in [0.1, 3.0] range">H/C</label>
-									</div>
-									<div class="form-check form-check-inline mb-0">
-										<input class="form-check-input formula-rule" type="checkbox" id="rule-nops-c" value="nops_c" checked>
-										<label class="form-check-label small" for="rule-nops-c" title="Keep only formulas with X/C ratios following these rules N/C<=4, O/C<=3, P/C<=2, S/C<=3">NOPS/C</label>
-									</div>
-									<div class="form-check form-check-inline mb-0">
-										<input class="form-check-input formula-rule" type="checkbox" id="rule-nops" value="nops" checked>
-										<label class="form-check-label small" for="rule-nops" title="Keep only formulas with less than 20 heteroatoms" >{{ _('Heteroatoms') }}</label>
-									</div>
-									<div class="form-check form-check-inline mb-0">
-										<input class="form-check-input formula-rule" type="checkbox" id="rule-rdbe" title="Keep only formulas with an Rings and Double Bond Equivalents (RDBE) in [-1, 40] range" value="rdbe" checked>
-										<label class="form-check-label small" for="rule-rdbe">RDBE</label>
-									</div>
-									<div class="form-check form-check-inline mb-0">
-										<input class="form-check-input formula-rule" type="checkbox" id="rule-integer-rdbe" title="Keep only formulas with an integer RDBE" value="integer_rdbe" checked>
-										<label class="form-check-label small" for="rule-integer-rdbe">{{ _('LEWIS/SENIOR') }}</label>
-									</div>
-								</div>
-							</div>
-							<div>
-								<label class="form-label small mb-1" for="formula-min">{{ _('Min formula') }}</label>
-								<input type="text" class="form-control form-control-sm" id="formula-min" placeholder="C1H1" style="width: 8rem;">
-							</div>
-							<div>
-								<label class="form-label small mb-1" for="formula-max">{{ _('Max formula') }}</label>
-								<input type="text" class="form-control form-control-sm" id="formula-max" placeholder="C100H200N20O20" style="width: 11rem;">
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div class="row">
-			<div class="col-12 mt-3">
-				<button type="button" id="btn-formulas" class="btn btn-outline-primary btn-sm">
-					<i class="fas fa-flask"></i> {{ _('Determine brute formulas of annotated peaks') }}
-				</button>
-				<a href="{{ url_for('ms.spectrum_export_pdf', sample_id=sample.id) }}" class="btn btn-outline-secondary btn-sm ms-2">
-					<i class="fas fa-file-pdf"></i> {{ _('Export PDF') }}
-				</a>
-			</div>
-		</div>
-		<div class="row">
-			<div class="col-12">
-				<div id="formulas-wrap" class="table-responsive mt-2" style="display: none;">
-					<table class="table table-sm table-striped mb-0" id="formulas-table">
-						<thead class="table-dark">
-							<tr>
-								{{ sortable_th('polarity', _('Polarity')) }}
-								{{ sortable_th('mz', '<i>m/z</i>') }}
-								{{ sortable_th('adduct', _('Adduct')) }}
-								{{ sortable_th('formula', _('Formula')) }}
-								{{ sortable_th('neutral_mass', 'M') }}
-								{{ sortable_th('mz_theo', '<i>m/z</i> th') }}
-								{{ sortable_th('delta_ppm', 'Δ ppm') }}
-								{{ sortable_th('delta_mda', 'Δ mDa') }}
-								{{ sortable_th('hc', 'H/C') }}
-								{{ sortable_th('rdbe', 'RDBE') }}
-								{{ sortable_th('rms', 'RMS') }}
-							</tr>
-						</thead>
-						<tbody></tbody>
-					</table>
-					<p id="no-formulas" class="text-muted small mb-0" style="display: none;">{{ _('No formula found.') }}</p>
-				</div>
-			<div>
-		</div>
-	</div>
+                {% endif %}
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for("ms.sample_detail", sample_id=sample.id) }}"><i class="fas fa-file-alt"></i> {{ sample.reference }}</a>
+                </li>
+                <li class="breadcrumb-item active"
+                    aria-current="page"><i class="fas fa-chart-column"></i> {{ sample.reference }}</li>
+            </ol>
+        </nav>
+
+        {% if sample.smiles %}
+            <div class="modal fade"
+                 id="structure-modal"
+                 tabindex="-1"
+                 aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-body text-center">
+                            <img src="{{ url_for('main.sample_structure_image', sample_id=sample.id) }}"
+                                 alt="{{ _("Chemical structure") }}"
+                                 class="img-fluid">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="row">
+            <div class="col-lg-8 col-12">
+                <div class="row">
+                    <div class="col-12">
+                        <h4 class="text-center"><strong>{{ sample.reference }}</strong></h4>
+                        <h5 class="text-center">{{ _("Positive mode") }}</h5>
+                        {% if spectrum_pos or spectrum_pos_raw %}
+                            {% if tic_pos is not none %}
+                                <p class="text-center text-muted small mb-1">{{ _("Total ion current") }} : {{ '%.3e' % tic_pos }}</p>
+                            {% endif %}
+                            <div class="chart-wrap">
+                                <div id="mschart-pos"></div>
+                            </div>
+                        {% else %}
+                            <p class="text-center text-muted my-5">{{ _("No data available for this polarity.") }}</p>
+                        {% endif %}
+                    </div>
+                    <hr />
+                    <div class="col-12">
+                        <h5 class="text-center">{{ _("Negative mode") }}</h5>
+                        {% if spectrum_neg or spectrum_neg_raw %}
+                            {% if tic_neg is not none %}
+                                <p class="text-center text-muted small mb-1">{{ _("Total ion current") }} : {{ '%.3e' % tic_neg }}</p>
+                            {% endif %}
+                            <div class="chart-wrap">
+                                <div id="mschart-neg"></div>
+                            </div>
+                        {% else %}
+                            <p class="text-center text-muted my-5">{{ _("No data available for this polarity.") }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-12">
+                <div class="card mb-4">
+                    <div class="card-header clearfix">
+                        <button type="button"
+                                class="btn btn-link link-dark text-decoration-none p-0 w-100 d-flex justify-content-between align-items-center"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#structure-card-body"
+                                aria-expanded="true"
+                                aria-controls="structure-card-body">
+                            <span><i class="fas fa-atom"></i> {{ _("Chemical structure") }}</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                    <div class="card-body collapse show" id="structure-card-body">
+                        <div class="row g-3 align-items-center">
+                            {% if sample.smiles %}
+                                <div class="col-auto text-center">
+                                    <img src="{{ url_for('main.sample_structure_image', sample_id=sample.id) }}"
+                                         alt="{{ _("Chemical structure") }}"
+                                         class="structure-img structure-img-thumb"
+                                         data-bs-toggle="modal"
+                                         data-bs-target="#structure-modal"
+                                         role="button"
+                                         title="{{ _("Click to enlarge") }}">
+                                </div>
+                            {% endif %}
+                            {% if sample.formula %}
+                                <div class="col-auto">
+                                    <div class="text-muted small">{{ _("Molecular formula") }}</div>
+                                    <div class="fw-semibold fs-5">{{ sample.get_html_formula() | safe }}</div>
+                                </div>
+                            {% endif %}
+                            {% if sample.mass %}
+                                <div class="col-auto">
+                                    <div class="text-muted small">{{ _("Exact mass") }}</div>
+                                    <div class="fw-semibold fs-5">{{ '%.4f'|format(sample.mass) }} Da</div>
+                                </div>
+                            {% endif %}
+                            {% if sample.analysis_type in config["SERVICES"] %}
+                                <div class="col-auto ms-auto">
+                                    <a href="{{ url_for(sample.analysis_type + '.sample_detail', sample_id=sample.id) }}"
+                                       class="btn btn-outline-primary">
+                                        <i class="fas fa-eye"></i> {{ _("View details") }}
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-tags"></i> {{ _("Adduct assignment") }}
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small">{{ _("Click a peak: a window opens next to it to assign an adduct.") }}</p>
+                        <hr>
+                        <h3 class="h6">{{ _("Saved annotations") }}</h3>
+                        <ul id="annotations-list" class="list-group list-group-flush">
+                        </ul>
+                        <p id="no-annotations" class="text-muted small mb-0">{{ _("No annotation yet.") }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12 mt-3">
+                <div class="d-flex flex-wrap align-items-start gap-3">
+                    <div id="formulas-params" class="border rounded p-2">
+                        <div class="d-flex flex-wrap align-items-end gap-3">
+                            <div>
+                                <label class="form-label small mb-1"
+                                       for="formula-tolerance">{{ _("Tolerance (ppm)") }}</label>
+                                <input type="number"
+                                       class="form-control form-control-sm"
+                                       id="formula-tolerance"
+                                       value="5"
+                                       min="0"
+                                       step="0.1"
+                                       style="width: 6rem">
+                            </div>
+                            <div>
+                                <span class="form-label small d-block mb-1">{{ _("Rules") }}</span>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input formula-rule"
+                                               type="checkbox"
+                                               id="rule-hc"
+                                               value="hc"
+                                               checked>
+                                        <label class="form-check-label small"
+                                               for="rule-hc"
+                                               title="Keep only formulas with an H/C ratio in [0.1, 3.0] range">H/C</label>
+                                    </div>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input formula-rule"
+                                               type="checkbox"
+                                               id="rule-nops-c"
+                                               value="nops_c"
+                                               checked>
+                                        <label class="form-check-label small"
+                                               for="rule-nops-c"
+                                               title="Keep only formulas with X/C ratios following these rules N/C<=4, O/C<=3, P/C<=2, S/C<=3">NOPS/C</label>
+                                    </div>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input formula-rule"
+                                               type="checkbox"
+                                               id="rule-nops"
+                                               value="nops"
+                                               checked>
+                                        <label class="form-check-label small"
+                                               for="rule-nops"
+                                               title="Keep only formulas with less than 20 heteroatoms">{{ _("Heteroatoms") }}</label>
+                                    </div>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input formula-rule"
+                                               type="checkbox"
+                                               id="rule-rdbe"
+                                               title="Keep only formulas with an Rings and Double Bond Equivalents (RDBE) in [-1, 40] range"
+                                               value="rdbe"
+                                               checked>
+                                        <label class="form-check-label small" for="rule-rdbe">RDBE</label>
+                                    </div>
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input formula-rule"
+                                               type="checkbox"
+                                               id="rule-integer-rdbe"
+                                               title="Keep only formulas with an integer RDBE"
+                                               value="integer_rdbe"
+                                               checked>
+                                        <label class="form-check-label small"
+                                               for="rule-integer-rdbe">{{ _("LEWIS/SENIOR") }}</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="form-label small mb-1" for="formula-min">{{ _("Min formula") }}</label>
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="formula-min"
+                                       placeholder="C1H1"
+                                       style="width: 8rem">
+                            </div>
+                            <div>
+                                <label class="form-label small mb-1" for="formula-max">{{ _("Max formula") }}</label>
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       id="formula-max"
+                                       placeholder="C100H200N20O20"
+                                       style="width: 11rem">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12 mt-3">
+                <button type="button"
+                        id="btn-formulas"
+                        class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-flask"></i> {{ _("Determine brute formulas of annotated peaks") }}
+                </button>
+                <a href="{{ url_for('ms.spectrum_export_pdf', sample_id=sample.id) }}"
+                   class="btn btn-outline-secondary btn-sm ms-2">
+                    <i class="fas fa-file-pdf"></i> {{ _("Export PDF") }}
+                </a>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div id="formulas-wrap"
+                     class="table-responsive mt-2"
+                     style="display: none">
+                    <table class="table table-sm table-striped mb-0" id="formulas-table">
+                        <thead class="table-dark">
+                            <tr>
+                                {{ sortable_th('polarity', _('Polarity')) }}
+                                {{ sortable_th('mz', '<i>m/z</i>') }}
+                                {{ sortable_th('adduct', _('Adduct')) }}
+                                {{ sortable_th('formula', _('Formula')) }}
+                                {{ sortable_th('neutral_mass', 'M') }}
+                                {{ sortable_th('mz_theo', '<i>m/z</i> th') }}
+                                {{ sortable_th('delta_ppm', 'Δ ppm') }}
+                                {{ sortable_th('delta_mda', 'Δ mDa') }}
+                                {{ sortable_th('hc', 'H/C') }}
+                                {{ sortable_th('rdbe', 'RDBE') }}
+                                {{ sortable_th('rms', 'RMS') }}
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                    <p id="no-formulas"
+                       class="text-muted small mb-0"
+                       style="display: none">{{ _("No formula found.") }}</p>
+                </div>
+                <div></div>
+            </div>
 {% endblock %}
 
 {% block scripts %}
@@ -365,7 +436,7 @@
                     annotations.forEach(a => {
                         if (a.polarity !== info.polarity) return;
                         const idx = info.spectrum.findIndex(p => Math.round(p.x * 10000) / 10000 === a.mz);
-                        if (idx >= 0) map[idx] = a.adduct_label || a.adduct;  // label affiché sur le spectre
+                        if (idx >= 0) map[idx] = a.adduct_label || a.adduct; // label affiché sur le spectre
                     });
                     info.chart.setAnnotations(map);
                 });
@@ -402,14 +473,18 @@
                     delBtn.title = {{ _('Remove') | tojson }};
                     delBtn.innerHTML = '<i class="fas fa-times"></i>';
                     delBtn.addEventListener('click', function() {
-                        fetchJSON(`${annotationsUrl}/${a.id}`, {method: 'DELETE'})
+                        fetchJSON(`${annotationsUrl}/${a.id}`, {
+                                method: 'DELETE'
+                            })
                             .then(function(result) {
                                 if (!result.ok) return;
                                 annotations = annotations.filter(x => x.id !== a.id);
                                 renderAnnotationsList();
                                 applyAnnotationsToCharts();
                             })
-                            .catch(function(err) { console.error(err); });
+                            .catch(function(err) {
+                                console.error(err);
+                            });
                     });
 
                     li.append(text, delBtn);
@@ -424,7 +499,7 @@
             }
 
             function buildPopover(info) {
-                const wrap = info.chart.getDom().parentElement;  // .chart-wrap (position: relative)
+                const wrap = info.chart.getDom().parentElement; // .chart-wrap (position: relative)
                 const pop = document.createElement('div');
                 pop.className = 'adduct-popover';
                 pop.style.display = 'none';
@@ -438,7 +513,9 @@
                 closeBtn.className = 'pop-close';
                 closeBtn.title = {{ _('Close') | tojson }};
                 closeBtn.innerHTML = '<i class="fas fa-times"></i>';
-                closeBtn.addEventListener('click', function() { hidePopover(info); });
+                closeBtn.addEventListener('click', function() {
+                    hidePopover(info);
+                });
                 head.append(mzSpan, closeBtn);
 
                 const select = document.createElement('select');
@@ -466,27 +543,38 @@
                 saveBtn.addEventListener('click', function() {
                     if (currentMz == null) return;
                     fetchJSON(annotationsUrl, {
-                        method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({polarity: info.polarity, mz: currentMz, adduct: select.value})
-                    })
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                polarity: info.polarity,
+                                mz: currentMz,
+                                adduct: select.value
+                            })
+                        })
                         .then(function(result) {
                             if (!result.ok) return;
                             const resp = result.data;
                             const i = annotations.findIndex(x => x.polarity === resp.polarity && Math.abs(x.mz - resp.mz) < 1e-9);
-                            if (i >= 0) annotations[i] = resp; else annotations.push(resp);
+                            if (i >= 0) annotations[i] = resp;
+                            else annotations.push(resp);
                             renderAnnotationsList();
                             applyAnnotationsToCharts();
                             hidePopover(info);
                         })
-                        .catch(function(err) { console.error(err); });
+                        .catch(function(err) {
+                            console.error(err);
+                        });
                 });
 
                 info.pop = pop;
                 info.popMzSpan = mzSpan;
                 info.popSelect = select;
                 info.popMass = massSpan;
-                info.popSetMz = function(mz) { currentMz = mz; };
+                info.popSetMz = function(mz) {
+                    currentMz = mz;
+                };
                 info.popUpdateMass = updateMass;
                 return pop;
             }
@@ -505,8 +593,8 @@
                 info.popSelect.textContent = '';
                 (adducts[info.polarity] || []).forEach(a => {
                     const opt = document.createElement('option');
-                    opt.value = a.code;         // code stocké en base
-                    opt.textContent = a.label;  // label affiché
+                    opt.value = a.code; // code stocké en base
+                    opt.textContent = a.label; // label affiché
                     if (existing && existing.adduct === a.code) opt.selected = true;
                     info.popSelect.append(opt);
                 });
@@ -516,7 +604,9 @@
 
                 // ancrer la fenêtre au pic (convertToPixel) en restant dans le conteneur
                 const wrap = info.chart.getDom().parentElement;
-                const pt = info.chart.convertToPixel({seriesIndex: 0}, [info.spectrum[idx].x, info.spectrum[idx].y]);
+                const pt = info.chart.convertToPixel({
+                    seriesIndex: 0
+                }, [info.spectrum[idx].x, info.spectrum[idx].y]);
                 info.pop.style.display = 'block';
                 const x = Math.max(4, Math.min(pt[0] + 12, wrap.clientWidth - info.pop.offsetWidth - 4));
                 const y = Math.max(4, pt[1] - info.pop.offsetHeight - 12);
@@ -554,7 +644,7 @@
             const formulasStatusUrl = {{ url_for('ms.spectrum_formulas_status', sample_id=sample.id, task_id='TASK_ID') | tojson }};
             const msgComputing = {{ _('Computing formulas...') | tojson }};
             const msgFailed = {{ _('Formula computation failed.') | tojson }};
-			const msgNoFormulas = {{ _('No formula found.') | tojson }};
+            const msgNoFormulas = {{ _('No formula found.') | tojson }};
             const btnFormulas = document.getElementById('btn-formulas');
             const btnFormulasLabel = btnFormulas.innerHTML;
             const formulasWrap = document.getElementById('formulas-wrap');
@@ -565,24 +655,101 @@
             let formulasSortCol = -1;
             let formulasSortAsc = true;
 
-            const formulaColumns = [
-			    {key: 'polarity', val: function(r) { return r.polarity || ''; }, fmt: function(r) { return r.polarity || ''; }, render: function(td, r) {
-					const badge = document.createElement('span');
-					badge.className = 'badge bg-secondary';
-					badge.textContent = r.polarity || '';
-					td.append(badge);
-				}},
-                {key: 'mz', val: function(r) { return r.mz; }, fmt: function(r) { return r.mz != null ? r.mz.toFixed(4) : ''; }},
-                {key: 'adduct', val: function(r) { return r.adduct_label || r.adduct || ''; }, fmt: function(r) { return r.adduct_label || r.adduct || ''; }},
-                {key: 'formula', val: function(r) { return r.formula || ''; }, fmt: function(r) { return r.formula || ''; }},
-                {key: 'neutral_mass', val: function(r) { return r.neutral_mass; }, fmt: function(r) { return r.neutral_mass != null ? r.neutral_mass.toFixed(4) : ''; }},
-                {key: 'mz_theo', val: function(r) { return r.mz_theo; }, fmt: function(r) { return r.mz_theo != null ? r.mz_theo.toFixed(4) : ''; }},
-                {key: 'delta_ppm', val: function(r) { return r.delta_ppm; }, fmt: function(r) { return r.delta_ppm != null ? r.delta_ppm.toFixed(2) : ''; }},
-                {key: 'delta_mda', val: function(r) { return r.delta_mda; }, fmt: function(r) { return r.delta_mda != null ? r.delta_mda.toFixed(3) : ''; }},
-                {key: 'hc', val: function(r) { return r.hc; }, fmt: function(r) { return r.hc != null ? r.hc.toFixed(2) : ''; }},
-                {key: 'rdbe', val: function(r) { return r.rdbe; }, fmt: function(r) { return r.rdbe != null ? r.rdbe.toFixed(1) : ''; }},
-                {key: 'rms', val: function(r) { return r.rms; }, fmt: function(r) { return r.rms != null ? `${r.rms.toFixed(1)} %` : ''; }}
-            ];
+            const formulaColumns = [{
+                key: 'polarity',
+                val: function(r) {
+                    return r.polarity || '';
+                },
+                fmt: function(r) {
+                    return r.polarity || '';
+                },
+                render: function(td, r) {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge bg-secondary';
+                    badge.textContent = r.polarity || '';
+                    td.append(badge);
+                }
+            }, {
+                key: 'mz',
+                val: function(r) {
+                    return r.mz;
+                },
+                fmt: function(r) {
+                    return r.mz != null ? r.mz.toFixed(4) : '';
+                }
+            }, {
+                key: 'adduct',
+                val: function(r) {
+                    return r.adduct_label || r.adduct || '';
+                },
+                fmt: function(r) {
+                    return r.adduct_label || r.adduct || '';
+                }
+            }, {
+                key: 'formula',
+                val: function(r) {
+                    return r.formula || '';
+                },
+                fmt: function(r) {
+                    return r.formula || '';
+                }
+            }, {
+                key: 'neutral_mass',
+                val: function(r) {
+                    return r.neutral_mass;
+                },
+                fmt: function(r) {
+                    return r.neutral_mass != null ? r.neutral_mass.toFixed(4) : '';
+                }
+            }, {
+                key: 'mz_theo',
+                val: function(r) {
+                    return r.mz_theo;
+                },
+                fmt: function(r) {
+                    return r.mz_theo != null ? r.mz_theo.toFixed(4) : '';
+                }
+            }, {
+                key: 'delta_ppm',
+                val: function(r) {
+                    return r.delta_ppm;
+                },
+                fmt: function(r) {
+                    return r.delta_ppm != null ? r.delta_ppm.toFixed(2) : '';
+                }
+            }, {
+                key: 'delta_mda',
+                val: function(r) {
+                    return r.delta_mda;
+                },
+                fmt: function(r) {
+                    return r.delta_mda != null ? r.delta_mda.toFixed(3) : '';
+                }
+            }, {
+                key: 'hc',
+                val: function(r) {
+                    return r.hc;
+                },
+                fmt: function(r) {
+                    return r.hc != null ? r.hc.toFixed(2) : '';
+                }
+            }, {
+                key: 'rdbe',
+                val: function(r) {
+                    return r.rdbe;
+                },
+                fmt: function(r) {
+                    return r.rdbe != null ? r.rdbe.toFixed(1) : '';
+                }
+            }, {
+                key: 'rms',
+                val: function(r) {
+                    return r.rms;
+                },
+                fmt: function(r) {
+                    return r.rms != null ? `${r.rms.toFixed(1)} %` : '';
+                }
+            }];
 
             function compareFormulaRows(a, b, colIdx) {
                 const va = formulaColumns[colIdx].val(a);
@@ -598,7 +765,9 @@
                 document.querySelectorAll('#formulas-table thead th.sortable').forEach(function(th) {
                     const icon = th.querySelector('.sort-icon');
                     if (!icon) return;
-                    const idx = formulaColumns.findIndex(function(c) { return c.key === th.getAttribute('data-col'); });
+                    const idx = formulaColumns.findIndex(function(c) {
+                        return c.key === th.getAttribute('data-col');
+                    });
                     icon.className = 'fas sort-icon ' + (idx === formulasSortCol ? (formulasSortAsc ? 'fa-sort-up' : 'fa-sort-down') : '');
                 });
             }
@@ -617,24 +786,26 @@
                     const tr = document.createElement('tr');
                     formulaColumns.forEach(function(c) {
                         const td = document.createElement('td');
-						if (c.render) {
-							c.render(td, r);
-						} else {
-							td.textContent = c.fmt(r);
-						}
+                        if (c.render) {
+                            c.render(td, r);
+                        } else {
+                            td.textContent = c.fmt(r);
+                        }
                         tr.append(td);
                     });
                     formulasBody.append(tr);
                 });
                 formulasWrap.style.display = 'block';
-				noFormulasEl.textContent = msgNoFormulas;
+                noFormulasEl.textContent = msgNoFormulas;
                 noFormulasEl.style.display = sorted.length ? 'none' : 'block';
                 updateFormulasSortIcons();
             }
 
             document.querySelectorAll('#formulas-table thead th.sortable').forEach(function(th) {
                 th.addEventListener('click', function() {
-                    const idx = formulaColumns.findIndex(function(c) { return c.key === th.getAttribute('data-col'); });
+                    const idx = formulaColumns.findIndex(function(c) {
+                        return c.key === th.getAttribute('data-col');
+                    });
                     if (idx < 0) return;
                     if (formulasSortCol === idx) {
                         formulasSortAsc = !formulasSortAsc;
@@ -654,7 +825,10 @@
             }
 
             function finishFormulasPolling() {
-                if (formulasTimer) { clearTimeout(formulasTimer); formulasTimer = null; }
+                if (formulasTimer) {
+                    clearTimeout(formulasTimer);
+                    formulasTimer = null;
+                }
                 btnFormulas.disabled = false;
                 btnFormulas.innerHTML = btnFormulasLabel;
             }
@@ -671,7 +845,9 @@
                             showFormulasError(data.error);
                             finishFormulasPolling();
                         } else {
-                            formulasTimer = setTimeout(function() { pollFormulasTask(taskId, attempts + 1); }, 2000);
+                            formulasTimer = setTimeout(function() {
+                                pollFormulasTask(taskId, attempts + 1);
+                            }, 2000);
                         }
                     })
                     .catch(function(err) {
@@ -683,17 +859,22 @@
 
             btnFormulas.addEventListener('click', function() {
                 btnFormulas.disabled = true;
-                if (formulasTimer) { clearTimeout(formulasTimer); formulasTimer = null; }
+                if (formulasTimer) {
+                    clearTimeout(formulasTimer);
+                    formulasTimer = null;
+                }
                 formulasBody.textContent = '';
                 formulasWrap.style.display = 'block';
                 noFormulasEl.textContent = msgComputing;
                 noFormulasEl.style.display = 'block';
                 btnFormulas.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + msgComputing;
                 fetchJSON(formulasUrl, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(collectFormulaParams())
-                })
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(collectFormulaParams())
+                    })
                     .then(function(result) {
                         if (!result.ok || !result.data || !result.data.task_id) {
                             throw new Error('Formula task not started');
@@ -706,29 +887,33 @@
                         finishFormulasPolling();
                     });
             });
-			
-			// Afficher au chargement les formules déjà persistées en base
-			fetchJSON(formulasUrl)
-				.then(function(result) {
-					const rows = result.ok && result.data ? result.data.results : null;
-					if (rows && rows.length) {
-						renderFormulaRows(rows);
-					}
-				})
-				.catch(function(err) { console.error(err); });
-				
-			// Paramètres de détermination de formule brute
-			function collectFormulaParams() {
-				const tol = parseFloat(document.getElementById('formula-tolerance').value);
-				const minF = document.getElementById('formula-min').value.trim();
-				const maxF = document.getElementById('formula-max').value.trim();
-				return {
-					tolerance_ppm: (isNaN(tol) || tol <= 0) ? 5 : tol,
-					rules: Array.from(document.querySelectorAll('.formula-rule:checked')).map(function(cb) { return cb.value; }),
-					min_formula: minF || null,
-					max_formula: maxF || null
-				};
-			}
+
+            // Afficher au chargement les formules déjà persistées en base
+            fetchJSON(formulasUrl)
+                .then(function(result) {
+                    const rows = result.ok && result.data ? result.data.results : null;
+                    if (rows && rows.length) {
+                        renderFormulaRows(rows);
+                    }
+                })
+                .catch(function(err) {
+                    console.error(err);
+                });
+
+            // Paramètres de détermination de formule brute
+            function collectFormulaParams() {
+                const tol = parseFloat(document.getElementById('formula-tolerance').value);
+                const minF = document.getElementById('formula-min').value.trim();
+                const maxF = document.getElementById('formula-max').value.trim();
+                return {
+                    tolerance_ppm: (isNaN(tol) || tol <= 0) ? 5 : tol,
+                    rules: Array.from(document.querySelectorAll('.formula-rule:checked')).map(function(cb) {
+                        return cb.value;
+                    }),
+                    min_formula: minF || null,
+                    max_formula: maxF || null
+                };
+            }
         });
     </script>
 {% endblock %}

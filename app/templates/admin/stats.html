@@ -28,19 +28,20 @@
                             <label for="type" class="form-label"><i class="fas fa-tag"></i> {{ _("Type:") }}</label>
                             <select id="type" name="type" class="form-select">
                                 <option value="">{{ _("All types") }}</option>
-								{% if 'ms' in config['SERVICES'] %}
-                                <option value="ms"
-                                        {% if type_filter == 'ms' %}selected{% endif %}>{{ _("Mass spectrometry") }}</option>
-								{% endif %}
-								{% if 'nmr' in config['SERVICES'] %}
-                                <option value="nmr"
-                                        {% if type_filter == 'nmr' %}selected{% endif %}>{{ _("NMR") }}</option>
-								{% endif %}
+                                {% if "ms" in config["SERVICES"] %}
+                                    <option value="ms"
+                                            {% if type_filter == 'ms' %}selected{% endif %}>{{ _("Mass spectrometry") }}</option>
+                                {% endif %}
+                                {% if "nmr" in config["SERVICES"] %}
+                                    <option value="nmr"
+                                            {% if type_filter == 'nmr' %}selected{% endif %}>{{ _("NMR") }}</option>
+                                {% endif %}
                             </select>
                         </div>
 
                         <div class="col-md-auto">
-                            <label for="start" class="form-label"><i class="fas fa-calendar-day"></i> {{ _("Start date:") }}</label>
+                            <label for="start"
+                                   class="form-label"><i class="fas fa-calendar-day"></i> {{ _("Start date:") }}</label>
                             <input type="date"
                                    id="start"
                                    name="start"
@@ -49,7 +50,8 @@
                         </div>
 
                         <div class="col-md-auto">
-                            <label for="end" class="form-label"><i class="fas fa-calendar-day"></i> {{ _("End date:") }}</label>
+                            <label for="end"
+                                   class="form-label"><i class="fas fa-calendar-day"></i> {{ _("End date:") }}</label>
                             <input type="date"
                                    id="end"
                                    name="end"
@@ -58,21 +60,22 @@
                         </div>
 
                         <div class="col-md-auto">
-                            <label for="group_by" class="form-label"><i class="fas fa-layer-group"></i> {{ _("Group by:") }}</label>
+                            <label for="group_by"
+                                   class="form-label"><i class="fas fa-layer-group"></i> {{ _("Group by:") }}</label>
                             <select id="group_by" name="group_by" class="form-select">
-								<option value="none"
-										{% if group_by == 'none' %}selected{% endif %}>{{ _("No grouping") }}</option>
-								<option value="month"
-										{% if group_by == 'month' %}selected{% endif %}>{{ _("Month") }}</option>
-								<option value="team"
-										{% if group_by == 'team' %}selected{% endif %}>{{ _("Team") }}</option>
-								<option value="user"
-										{% if group_by == 'user' %}selected{% endif %}>{{ _("User") }}</option>
-								<option value="team_month"
-										{% if group_by == 'team_month' %}selected{% endif %}>{{ _("Team / Month") }}</option>
-								<option value="user_month"
-										{% if group_by == 'user_month' %}selected{% endif %}>{{ _("User / Month") }}</option>
-							</select>
+                                <option value="none"
+                                        {% if group_by == 'none' %}selected{% endif %}>{{ _("No grouping") }}</option>
+                                <option value="month"
+                                        {% if group_by == 'month' %}selected{% endif %}>{{ _("Month") }}</option>
+                                <option value="team"
+                                        {% if group_by == 'team' %}selected{% endif %}>{{ _("Team") }}</option>
+                                <option value="user"
+                                        {% if group_by == 'user' %}selected{% endif %}>{{ _("User") }}</option>
+                                <option value="team_month"
+                                        {% if group_by == 'team_month' %}selected{% endif %}>{{ _("Team / Month") }}</option>
+                                <option value="user_month"
+                                        {% if group_by == 'user_month' %}selected{% endif %}>{{ _("User / Month") }}</option>
+                            </select>
                         </div>
 
                         <div class="col-md-auto d-flex gap-2">
@@ -105,55 +108,55 @@
                 <h3 class="h5 mb-0">
                     <i class="fas fa-table"></i> {{ _("Completed analyses") }}
                     {% if start_filter or end_filter %}
-                        ({{ start_filter or '...' }} &rarr; {{ end_filter or '...' }})
+                        ({{ start_filter or '...' }} → {{ end_filter or '...' }})
                     {% endif %}
                 </h3>
                 <span class="badge bg-success fs-6">{{ ngettext('%(num)s analysis', '%(num)s analyses', total) }}</span>
             </div>
             <div class="card-body">
-				<div class="row g-4 mb-4">
-					<div class="{% if total %}col-lg-7{% else %}col-12{% endif %}">
-						{% if rows %}
-							<div class="table-responsive">
-								<table class="table table-striped table-hover align-middle mb-0">
-									<thead class="table-dark">
-										<tr>
-											{% for column in columns %}<th>{{ column }}</th>{% endfor %}
-											<th class="text-end">{{ _("Completed analyses") }}</th>
-										</tr>
-									</thead>
-									<tbody>
-										{% for row in rows %}
-											<tr>
-												{% for value in row[:-1] %}<td>{{ value }}</td>{% endfor %}
-												<td class="text-end">{{ row[-1] }}</td>
-											</tr>
-										{% endfor %}
-									</tbody>
-									<tfoot class="table-dark">
-										<tr>
-											{% for column in columns %}<th></th>{% endfor %}
-											<th class="text-end">{{ total }}</th>
-										</tr>
-									</tfoot>
-								</table>
-							</div>
-						{% else %}
-							<div class="text-center py-4">
-								<i class="fas fa-inbox fa-3x text-muted mb-3"></i>
-								<h3 class="h5">{{ _("No sample found") }}</h3>
-								<p class="text-muted mb-0">{{ _("No sample matches your search criteria.") }}</p>
-							</div>
-						{% endif %}
-					</div>
-					{% if total %}
-						<div class="col-lg-5">
-							<div class="card-body">
-								<div id="stats-pie-chart" style="width: 100%; height: 400px;"></div>
-							</div>
-						</div>
-					{% endif %}
-				</div>
+                <div class="row g-4 mb-4">
+                    <div class="{% if total %}col-lg-7{% else %}col-12{% endif %}">
+                        {% if rows %}
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover align-middle mb-0">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            {% for column in columns %}<th>{{ column }}</th>{% endfor %}
+                                            <th class="text-end">{{ _("Completed analyses") }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for row in rows %}
+                                            <tr>
+                                                {% for value in row[:-1] %}<td>{{ value }}</td>{% endfor %}
+                                                <td class="text-end">{{ row[-1] }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                    <tfoot class="table-dark">
+                                        <tr>
+                                            {% for column in columns %}<th></th>{% endfor %}
+                                            <th class="text-end">{{ total }}</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <h3 class="h5">{{ _("No sample found") }}</h3>
+                                <p class="text-muted mb-0">{{ _("No sample matches your search criteria.") }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% if total %}
+                        <div class="col-lg-5">
+                            <div class="card-body">
+                                <div id="stats-pie-chart" style="width: 100%; height: 400px;"></div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
@@ -178,8 +181,13 @@
 
             const chart = echarts.init(chartEl);
             chart.setOption({
-                tooltip: { trigger: 'item' },
-                legend: { orient: 'vertical', left: 'left' },
+                tooltip: {
+                    trigger: 'item'
+                },
+                legend: {
+                    orient: 'vertical',
+                    left: 'left'
+                },
                 series: [{
                     name: {{ _('Completed analyses') | tojson }},
                     type: 'pie',
@@ -194,7 +202,9 @@
                     }
                 }]
             });
-            window.addEventListener('resize', function() { chart.resize(); });
+            window.addEventListener('resize', function() {
+                chart.resize();
+            });
         });
     </script>
 {% endblock %}
