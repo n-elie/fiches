@@ -54,7 +54,7 @@
                     <div class="card-body">
                         <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
                         <div class="display-6 fw-bold">{{ analysed_samples }}</div>
-                        <div class="text-muted">{{ ngettext('Analysed', 'Analysed', completed_samples) }}</div>
+                        <div class="text-muted">{{ ngettext('Analysed', 'Analysed', analysed_samples) }}</div>
                     </div>
                 </div>
             </div>
@@ -190,7 +190,7 @@
                 </a>
 				<a href="{{ url_for("admin.sample_stats") }}"
 				   class="btn btn-outline-primary">
-					<i class="fas fa-chart-pie"></i> {{ _("Completed samples statistics") }}
+					<i class="fas fa-chart-pie"></i> {{ _("Analysed samples statistics") }}
 				</a>
             </div>
         </div>
