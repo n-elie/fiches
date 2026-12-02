@@ -17,10 +17,10 @@ class SampleStatus(Enum):
     cancelled = "cancelled"
     
 STATUS_NAMES = {
-    "pending": "En attente",
-    "analysing": "En cours d'analyse",
-    "analysed": "Analysé",
-    "cancelled": "Annulé"
+    "pending": "Pending",
+    "analysing": "Analysing",
+    "analysed": "Analysed",
+    "cancelled": "Cancelled"
 }
 
 class User(db.Model, UserMixin):
@@ -106,7 +106,7 @@ class Sample(db.Model):
         return self.status == SampleStatus.analysed
         
     def get_status_name(self):
-        return STATUS_NAMES.get(self.status.name, _('Unknown'))
+        return _(STATUS_NAMES.get(self.status.name, 'Unknown'))
         
     def get_html_formula(self):
         return html_formula(self.formula)
