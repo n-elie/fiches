@@ -347,7 +347,7 @@ def validate_sample_list():
         return jsonify({'error': _('No pending sample found')}), 404
 
     for sample in samples:
-        sample.status = SampleStatus.analysing
+        sample.set_status(SampleStatus.analysing)
     db.session.commit()
 
     return jsonify({
@@ -367,7 +367,7 @@ def update_sample_status(sample_id):
     new_status = request.form.get('status')
   
     if new_status in SampleStatus:
-        sample.status = new_status
+        sample.set_status(new_status)
         db.session.commit()
         flash(_('Status updated successfully'), 'success')
     else:
@@ -551,7 +551,7 @@ def cleanup_orphans():
 
 def _stats_filters():
     """Lit et nettoie les filtres communs (page de stats + exports) :
-    type d'analyse, période [start, end] sur updated_at, dimensions de regroupement."""
+    type d'analyse, période [start, end] sur analysed_at, dimensions de regroupement."""
     filters = {
         'type': request.args.get('type', ''),
         'start': request.args.get('start', ''),
@@ -571,17 +571,17 @@ def _stats_filters():
     return filters
 
 def _completed_conditions(filters):
-    """Conditions sur les échantillons 'analysed' entre deux dates (updated_at)."""
+    """Conditions sur les échantillons 'analysed' entre deux dates (analysed_at)."""
     conditions = [
         Sample.status == SampleStatus.analysed,
-        Sample.updated_at.isnot(None),
+        Sample.analysed_at.isnot(None),
     ]
     if filters['type']:
         conditions.append(Sample.analysis_type == filters['type'])
     if filters['start']:
-        conditions.append(Sample.updated_at >= datetime.combine(filters['start'], datetime.min.time()))
+        conditions.append(Sample.analysed_at >= datetime.combine(filters['start'], datetime.min.time()))
     if filters['end']:
-        conditions.append(Sample.updated_at <= datetime.combine(filters['end'], datetime.max.time()))
+        conditions.append(Sample.analysed_at <= datetime.combine(filters['end'], datetime.max.time()))
     return conditions
 
 def _grouped_completed_counts(filters):
@@ -601,8 +601,8 @@ def _grouped_completed_counts(filters):
     selects, group_bys, orders = [], [], []
     for col in columns:
         if col == 'month':
-            selects += [db.func.extract('year', Sample.updated_at).label('y'),
-                        db.func.extract('month', Sample.updated_at).label('m')]
+            selects += [db.func.extract('year', Sample.analysed_at).label('y'),
+                        db.func.extract('month', Sample.analysed_at).label('m')]
             group_bys += ['y', 'm']
             orders += ['y', 'm']
         elif col == 'team':

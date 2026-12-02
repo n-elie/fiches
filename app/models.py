@@ -83,6 +83,7 @@ class Sample(db.Model):
     notes = db.Column(db.String(500), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    analysed_at = db.Column(db.DateTime, nullable=True)  # Date de passage au statut 'analysed'
 
     # Clé étrangère vers l'utilisateur
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -110,6 +111,14 @@ class Sample(db.Model):
         
     def get_html_formula(self):
         return html_formula(self.formula)
+        
+    def set_status(self, new_status):
+        """Change le statut ; renseigne analysed_at lors du passage à 'analysed'."""
+        if isinstance(new_status, str):
+            new_status = SampleStatus(new_status)
+        self.status = new_status
+        if new_status == SampleStatus.analysed:
+            self.analysed_at = datetime.utcnow()
         
 class MSSample(Sample):
     """Héritage pour les échantillons MS"""

@@ -123,7 +123,7 @@ def download_spectra(self):
                 mzml.setOptions(opts)
                 mzml.store(mzml_file, exp)
                 
-                sample.status = SampleStatus.analysed
+                sample.set_status(SampleStatus.analysed)
             except (requests.exceptions.ConnectTimeout, urllib3.exceptions.MaxRetryError) as e:
                 log_error(e, f"Connection to UNIFI server failed during download spectra for {sanitize_log(sample.reference)}")
                 continue
