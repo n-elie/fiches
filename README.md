@@ -195,7 +195,24 @@ Then start the processes (they pick up config.toml automatically):
 	
 ```bash
 celery -A run_celery worker --loglevel=info
-celery -A run_celery beat --loglevel=info    # downloads UNIFI spectra every hour
+celery -A run_celery beat --loglevel=info    # downloads UNIFI spectra + sends notification mails every hour
+```
+
+Beat also runs `app.tasks.notify_analysed.notify_analysed_samples` every hour:
+it emails each user the samples that became `analysed` since the last email sent
+(`users.last_analysis_notification`). Mails are only sent when at least one
+sample changed status since the previous run, and only if `[mail] enabled = true`
+in `config.toml` (SMTP settings in the same section; disabled by default):
+
+```toml
+[mail]
+enabled = true
+host = "smtp.example.com"
+port = 587
+use_tls = true
+username = ""
+password = ""
+from_addr = "noreply@example.com"
 ```
 
 ## Optional services (MS / NMR)

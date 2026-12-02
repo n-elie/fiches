@@ -40,6 +40,8 @@ class User(db.Model, UserMixin):
     last_login = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_ldap = db.Column(db.Boolean, default=True)  # True=LDAP, False=local
+    last_analysis_notification = db.Column(db.DateTime, nullable=True)  # Dernier mail de notif "analysed" envoyé
+    language = db.Column(db.String(5), nullable=True)  # Langue préférée (fr/en), null = défaut
 
     # Relation avec les échantillons
     samples = db.relationship('Sample', backref='user', lazy=True)

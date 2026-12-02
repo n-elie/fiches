@@ -80,6 +80,7 @@ class Config:
         self._init_services_config()
         self._init_unifi_config()
         self._init_celery_config()
+        self._init_mail_config()
 
     def _load_config(self, config_path: Path):
         """Charge le fichier TOML"""
@@ -234,6 +235,18 @@ class Config:
         else:
             db = int(self._config.get('app', {}).get('ratelimit_db', 2))
             self.RATELIMIT_STORAGE_URI = url(db)
+            
+    def _init_mail_config(self):
+        """Initialise la configuration d'envoi de mails (notifications, stdlib smtplib)"""
+
+        mail_config = self._config.get('mail', {})
+        self.MAIL_ENABLED = mail_config.get('enabled', False)
+        self.MAIL_HOST = mail_config.get('host', 'localhost')
+        self.MAIL_PORT = int(mail_config.get('port', 587))
+        self.MAIL_USE_TLS = mail_config.get('use_tls', True)
+        self.MAIL_USERNAME = mail_config.get('username', '')
+        self.MAIL_PASSWORD = mail_config.get('password', '')
+        self.MAIL_FROM = mail_config.get('from_addr', 'noreply@example.com')
 
 # Instanciation de la configuration (sera utilisée par Flask)
 config = Config()

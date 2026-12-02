@@ -4,7 +4,7 @@ import logging
 from logging.handlers import RotatingFileHandler
 import secrets
 
-from flask import Flask, render_template, request, session, flash, redirect, url_for, g
+from flask import Flask, render_template, request, session, flash, redirect, url_for, g, has_request_context
 from flask_babel import Babel, lazy_gettext as _l
 from flask_login import LoginManager
 from flask_migrate import Migrate
@@ -28,10 +28,13 @@ csrf = CSRFProtect()
 babel = Babel()
 limiter = Limiter(key_func=get_remote_address)
 
-SUPPORTED_LOCALES = ['fr', 'en']
-DEFAULT_LOCALE = 'fr'
+SUPPORTED_LOCALES = ['en', 'fr']
+DEFAULT_LOCALE = 'en'
 
 def get_locale():
+    # Hors requête (tâches Celery, scripts) : locale par défaut
+    if not has_request_context():
+        return DEFAULT_LOCALE
     # 1. Choix explicite de l'utilisateur (stocké en session)
     lang = session.get('lang')
     if lang in SUPPORTED_LOCALES:

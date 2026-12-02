@@ -160,3 +160,12 @@ ssl = false            # true -> rediss:// (TLS), recommandé si Redis est dista
 broker_db = 0          # file des tâches (broker)
 backend_db = 1         # résultats des tâches (backend)
 # broker_url / result_backend : URLs complètes prioritaires si renseignées
+
+[mail]
+enabled = false
+host = "smtp.example.com"
+port = 587
+use_tls = true
+username = ""
+password = ""
+from_addr = "noreply@example.com"

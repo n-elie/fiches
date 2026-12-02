@@ -33,6 +33,11 @@ def init_celery(app):
             'task': 'app.tasks.cleanup.cleanup_orphan_files_task',
             'schedule': 604800,  # 7 days
         },
+        # Notify users by mail when their samples became 'analysed' (every hour)
+        'notify_analysed_samples': {
+            'task': 'app.tasks.notify_analysed.notify_analysed_samples',
+            'schedule': 60,
+        },
     }
     
     return celery

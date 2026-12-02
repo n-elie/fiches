@@ -28,7 +28,9 @@ def _user_rate_key():
 def set_language(lang):
     if lang in current_app.config['BABEL_SUPPORTED_LOCALES']:
         session['lang'] = lang
-        
+        if current_user.is_authenticated:
+            current_user.language = lang
+            db.session.commit()
     return safe_redirect_back('main.index')
 
 def allowed_file(filename):

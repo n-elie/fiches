@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-12-02 09:27+0100\n"
-"PO-Revision-Date: 2026-12-02 15:54+0100\n"
+"PO-Revision-Date: 2026-12-02 18:46+0100\n"
 "Last-Translator: \n"
 "Language-Team: fr <LL@li.org>\n"
 "Language: fr\n"
@@ -1722,3 +1722,13 @@ msgstr "Spectre de masse - %(ref)s"
 #: app/templates/ms/sample_spectrum.html
 msgid "Click to enlarge"
 msgstr "Cliquez pour agrandir"
+
+#: app/tasks/notify_analysed.py
+msgid "New analysed sample"
+msgid_plural "New analysed samples"
+msgstr[0] "Nouvel échantillon analysé"
+msgstr[1] "Nouveaux échantillons analysés"
+
+#: app/tasks/notify_analysed.py
+msgid "%(count)s of your samples have been analysed:"
+msgstr "%(count)s de vos échantillons ont été analysés :"
