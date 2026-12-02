@@ -7,34 +7,43 @@ Flask web application for managing chemical analysis requests from two departmen
 
 ```
 fiches/
-├── run.py                     # Flask entry point: app = create_app()
-├── run_celery.py              # Celery entry point (creates the Flask app and exposes `celery`)
-├── babel.cfg                  # Translation extraction (pybabel)
-├── config.toml.example        # Configuration template → copy to config.toml (ignored by git)
-├── requirements.txt           # Python dependencies
-├── package.json               # Bootstrap CSS compilation (SASS)
-├── messages.pot               # Source translation catalog (generated, ignored by Git)
-├── migrations/                # Alembic migrations (Flask-Migrate): env.py, alembic.ini, versions/
+├── run.py                       # Flask entry point: app = create_app()
+├── run_celery.py                # Celery entry point (creates the Flask app and exposes `celery`)
+├── babel.cfg                    # Translation extraction (pybabel)
+├── config.toml.example          # Configuration template → copy to config.toml
+├── djlint.toml                  # Linter configuration
+├── requirements.txt             # Python dependencies
+├── package.json                 # Bootstrap CSS compilation (SASS)
+├── migrations/                  # Alembic migrations (Flask-Migrate): env.py, alembic.ini, versions/
 └── app/
-    ├── __init__.py            # Factory create_app() + Flask-Babel initialization (default: fr)
-    ├── config.py              # Configuration loaded from config.toml
-    ├── models.py              # User, Sample / MSSample / NMRSample, Analysis, statuses
-    ├── auth.py                # LDAP authentication (local accounts supported)
-    ├── routes/                # Blueprints: main, ms, nmr, auth, admin
-    ├── templates/             # Jinja: base.html, partials/, admin/, ms/, nmr/
+    ├── __init__.py              # Factory create_app() + Flask-Babel initialization (default: fr)
+    ├── config.py                # Configuration loaded from config.toml
+    ├── models.py                # User, Sample / MSSample / NMRSample, Analysis, statuses
+    ├── auth.py                  # LDAP authentication (local accounts supported)
+    ├── routes/                  # Blueprints: main, ms, nmr, auth, admin
+    ├── templates/               # Jinja: base.html, partials/, admin/, ms/, nmr/
     ├── static/
-    │   ├── css/               # style.css + bootstrap.custom.min.css (compiled, ignored by Git)
-    │   ├── js/                # script.js + locally hosted libraries (jQuery, Bootstrap, ECharts…)
-    │   ├── images/            # logo, favicon, banner
-    │   ├── data/              # samples.xlsx: batch import template
-    │   └── scss/              # Bootstrap theme SCSS source
-    ├── tasks/                 # Celery: celery_app.py (beat: UNIFI spectra every hour),
-    │                          # process_samples.py, download_spectra.py
+    │   ├── css/                 # style.css + bootstrap.custom.min.css (compiled, ignored by Git)
+    │   ├── js/                  # script.js + locally hosted libraries (jQuery, Bootstrap, ECharts…)
+    │   ├── images/              # logo, favicon, banner
+    │   ├── data/                # samples.xlsx: batch import template
+    │   └── scss/                # Bootstrap theme SCSS source
+    │   └── webfonts/            # Font Awesome web fonts
+    ├── tasks/                   # Celery: celery_app.py (beat: UNIFI spectra every hour),
+    │   ├── download_spectra.py  # Retrieve spectra from UNIFI system
+    │   ├── compute_formulas.py  # Compute formulas from MS exact mass
+    │   └── clean_up.py          # Remove orphan files
     ├── utils/
-    │   ├── mol.py             # chemical formulas, SMILES, mass
-    │   ├── pdf_utils.py       # PDF analysis sheets (2 A5 copies on A4, QR code)
-    │   └── data_processing/   # UNIFI API + spectrum conversion (OpenMS/mspy)
-    └── translations/fr/LC_MESSAGES/messages.po   # French translations (the compiled .mo file is ignored by git)
+    │   ├── adducts.py           # MS adducts definition
+	│   ├── check_data.py        # Check user input data (references and formulas)
+	│   ├── errors.py            # Prevent log injection
+    │   ├── mol.py               # chemical formulas, SMILES, mass
+	│   ├── peak_annotation.py   # Annotate MS peaks from exact mass
+	│   ├── peak_composition.py  # Compute formulas from MS exact mass
+	│   ├── urls.py              # Protect redirection to referrer
+    │   ├── pdf/                 # PDF generation with Weasyprint (analysis sheet and MS report)
+    │   └── data_processing/     # UNIFI API + spectrum conversion (OpenMS)
+    └── translations             # Translations
 ```
 
 ## Features
@@ -187,6 +196,24 @@ Then start the processes (they pick up config.toml automatically):
 ```bash
 celery -A run_celery worker --loglevel=info
 celery -A run_celery beat --loglevel=info    # downloads UNIFI spectra every hour
+```
+
+## Optional services (MS / NMR)
+
+The two analysis services are **optional and independent**: a service is enabled
+if and only if its section exists in `config.toml` under `[services]`
+(`app.config['SERVICES']` is built from these sections in `app/config.py`).
+
+```toml
+[services.ms]      # mass spectrometry enabled; omit the whole section to disable MS
+name = "HMRS service"
+responsible = "Someone"
+phone = "1234"
+
+[services.nmr]     # NMR enabled; omit the whole section to disable NMR
+name = "NMR Service"
+responsible = "Otherone"
+phone = "5678"
 ```
 	
 ## Internationalization (i18n)
