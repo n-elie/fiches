@@ -9,24 +9,9 @@ from flask_babel import gettext as _, ngettext, force_locale
 
 from ..models import db, User, Sample
 from ..utils.errors import sanitize_log
+from ..utils.mails import send_mail
 
 logger = logging.getLogger(__name__)
-
-
-def _send_mail(to_addr: str, subject: str, body: str):
-    """Envoie un mail via le serveur SMTP configuré ([mail] dans config.toml)."""
-    cfg = current_app.config
-    msg = EmailMessage()
-    msg['From'] = cfg['MAIL_FROM']
-    msg['To'] = to_addr
-    msg['Subject'] = subject
-    msg.set_content(body)
-    with smtplib.SMTP(cfg['MAIL_HOST'], cfg['MAIL_PORT'], timeout=30) as smtp:
-        if cfg['MAIL_USE_TLS']:
-            smtp.starttls()
-        if cfg['MAIL_USERNAME']:
-            smtp.login(cfg['MAIL_USERNAME'], cfg['MAIL_PASSWORD'])
-        smtp.send_message(msg)
 
 
 @shared_task
@@ -65,7 +50,7 @@ def notify_analysed_samples():
             body = _('%(count)s of your samples have been analysed:') % {'count': count} + "\n\n" + lines + "\n"
 
         try:
-            _send_mail(user.email, subject, body)
+            send_mail(user.email, subject, body)
             user.last_analysis_notification = now
             sent += 1
         except Exception as e:
