@@ -19,6 +19,7 @@ from flask_babel import gettext as _, format_datetime
 from weasyprint import HTML
 
 from ..mol import html_formula, mol_to_img, mol_from_smiles
+from ..i18n import cfg_text
 
 try:
     import qrcode
@@ -92,9 +93,9 @@ def build_sheet_context(sample, services=None, base_url=None) -> dict:
 
     context = {
         "sample": sample,
-        "service_name": service_infos.get("name"),
+        "service_name": cfg_text(service_infos["name"]) if service_infos.get("name") else None,
         "phone": service_infos.get("phone"),
-        "responsible": service_infos.get("responsible"),
+        "responsible": cfg_text(service_infos["responsible"]) if service_infos.get("responsible") else None,
         "team": sample.team or _("Not specified"),
         "reference": sample.reference or "N/A",
         "quantity": f"{sample.quantity} mg" if sample.quantity else "N/A",
@@ -118,21 +119,29 @@ def build_sheet_context(sample, services=None, base_url=None) -> dict:
         context["structure_data_uri"] = molecule_image_data_uri(sample.smiles)
 
     if sample.analysis_type == "nmr":
+        stabilities_cfg = service_infos.get("stabilities", {})
         stability_map = {0: _("Unknown"), 1: _("Stable"), 2: _("Unstable"), 3: _("Very stable")}
+        stability = None
+        if sample.stability is not None:
+            raw = stabilities_cfg.get(str(sample.stability), stabilities_cfg.get(sample.stability))
+            stability = cfg_text(raw) if raw is not None else stability_map.get(sample.stability)
         experiments = sample.experiments.split(", ") if sample.experiments else []
         if sample.other_experiment:
             experiments.append(sample.other_experiment)
+        solvents_cfg = service_infos.get("solvents", {})
         context["nmr"] = {
-            "stability": stability_map.get(sample.stability, _("Not specified")),
-            "solvent": sample.solvent or _("Not specified"),
+            "stability": stability or _("Not specified"),
+            "solvent": cfg_text(solvents_cfg.get(sample.solvent, sample.solvent)) if sample.solvent else _("Not specified"),
             "frequency": f"{sample.frequency} MHz" if sample.frequency else "N/A",
             "experiments": ", ".join(experiments) if experiments else _("None"),
         }
         context["mass_label"] = _("Mass")
         context["mass_text"] = str(round(sample.mass)) if sample.mass else "N/A"
     elif sample.analysis_type == "ms":
-        solvents = sample.solvents.split(", ") if sample.solvents else []
-        if sample.other_solvent:
+        solvents_cfg = service_infos.get('solvents', {})
+        solvents = [cfg_text(solvents_cfg.get(code, code))
+            for code in (sample.solvents.split(', ') if sample.solvents else [])]
+        if getattr(sample, 'other_solvent', None):
             solvents.append(sample.other_solvent)
         context["ms"] = {
             "solvents": ", ".join(solvents) if solvents else _("None"),

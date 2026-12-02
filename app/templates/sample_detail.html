@@ -198,7 +198,7 @@
                                 </div>
                                 <div>
                                     <div class="text-muted small">{{ _("Solvent") }}</div>
-                                    <div class="fw-semibold">{{ _(solvent) if solvent else '-' }}</div>
+                                    <div class="fw-semibold">{{ cfg_text(solvent) if solvent else '-' }}</div>
                                 </div>
                             </div>
                         </div>
@@ -220,7 +220,7 @@
                                 </div>
                                 <div>
                                     <div class="text-muted small">{{ _("Stability") }}</div>
-                                    <div class="fw-semibold">{{ _(stability) if stability else '-' }}</div>
+                                    <div class="fw-semibold">{{ cfg_text(stability) if stability else '-' }}</div>
                                 </div>
                             </div>
                         </div>
@@ -271,7 +271,7 @@
                                         {% endif %}
                                         {% for code, solv in solvents.items() %}
                                             {% if code in sample_solvents_list %}
-                                                <span class="experiment-tag">{{ _(solv) | safe }}</span>
+                                                <span class="experiment-tag">{{ cfg_text(solv) | safe }}</span>
                                             {% endif %}
                                         {% endfor %}
                                         {% if sample.other_solvent %}

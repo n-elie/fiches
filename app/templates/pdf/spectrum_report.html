@@ -80,7 +80,7 @@
         <tr><td class="label">{{ _('Quantity') }}</td><td class="value">{{ quantity }}</td></tr>
         <tr><td class="label">{{ _('Formula') }}</td><td class="value">{{ formula_html | safe }}</td></tr>
         <tr><td class="label">{{ _('Exact mass') }}</td><td class="value">{{ mass_text }}</td></tr>
-        <tr><td class="label">{{ _('Solvents') }}</td><td class="value">{{ solvents }}</td></tr>
+        <tr><td class="label">{{ _('Solvents') }}</td><td class="value">{{ solvents | safe }}</td></tr>
         <tr><td class="label">{{ _('Notes') }}</td><td class="value">{{ notes }}</td></tr>
         <tr><td class="label">{{ _('Creation date') }}</td><td class="value">{{ created_at }}</td></tr>
     </table>

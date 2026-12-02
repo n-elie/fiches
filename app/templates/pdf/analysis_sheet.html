@@ -84,7 +84,7 @@
         {% elif ctx.ms %}
         <h3>{{ _('MS INFORMATION') }}</h3>
         <table>
-            <tr><td class="label">{{ _('Solvents') }}</td><td class="value">{{ ctx.ms.solvents }}</td></tr>
+            <tr><td class="label">{{ _('Solvents') }}</td><td class="value">{{ ctx.ms.solvents | safe }}</td></tr>
         </table>
         {% endif %}
 

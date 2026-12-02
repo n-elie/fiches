@@ -175,7 +175,7 @@ def sample_edit(sample_id):
         other_experiment_name = request.form.get('other_experiment_name')
         
         # Validation : vérifier que toutes les expériences sont valides pour cette fréquence
-        valid_experiments = EXPERIMENTS_BY_FREQUENCY.get(frequency, [])
+        valid_experiments = nmr_config['experiments_by_frequency'].get(frequency, [])
         for exp in experiments:
             if exp not in valid_experiments:
                 flash(_('The experiment "%(exp)s" is not available at %(freq)s MHz', exp=exp, freq=frequency), 'error')

@@ -206,21 +206,78 @@ if and only if its section exists in `config.toml` under `[services]`
 
 ```toml
 [services.ms]      # mass spectrometry enabled; omit the whole section to disable MS
-name = "HMRS service"
+name = "Service HRMS"
 responsible = "Someone"
 phone = "1234"
 
 [services.nmr]     # NMR enabled; omit the whole section to disable NMR
-name = "NMR Service"
+name = "Service RMN"
 responsible = "Otherone"
 phone = "5678"
 ```
-	
+
+When a service is enabled, its `[services.<type>.solvents]` (and for NMR
+`stabilities`, `experiments_by_frequency`) sub-tables provide the choices
+offered in the submission forms; built-in defaults are used when they are omitted.
+
+In `app/__init__.py`, `create_app()` registers the corresponding blueprint only
+when the key is present in `app.config['SERVICES']`:
+
+```python
+if 'ms' in app.config['SERVICES']:
+    app.register_blueprint(ms_bp)    # /ms/... routes
+if 'nmr' in app.config['SERVICES']:
+    app.register_blueprint(nmr_bp)   # /nmr/... routes
+```
+
+Consequences when a service is disabled:
+
+* its routes (`/ms/...` or `/nmr/...`) return **404**;
+* the navbar only shows the enabled services ("New" and "My Samples" menus;
+  the "New" menu disappears entirely when no service is configured);
+* sample lists only link to detail/edit/spectrum pages of enabled services.
+
+The rest of the site (authentication, sample list, admin dashboard, statistics,
+exports) works unchanged with one, both, or no service. Existing samples of a
+disabled service remain visible in the lists but without links to the disabled
+blueprint.
+
+### Localized labels in config.toml
+
+The display strings coming from `config.toml` (`name`, `responsible` of each
+service, and the `solvents` / `stabilities` labels) are **user-editable**, so
+they cannot rely on the `.po` catalog. Each of them can therefore be defined
+either as a plain string or as a per-language table using dotted TOML keys —
+the displayed version is the one of the session language (fallback: `default`,
+then the first defined language):
+
+```toml
+[services.ms]
+name.en = "Mass Spectrometry Service"
+name.fr = "Service de spectrométrie de masse"
+responsible = "Someone"
+
+[services.ms.solvents.MeOH]
+en = "Methanol"
+fr = "Méthanol"
+
+[services.nmr.stabilities]
+1.en = "Stable"
+1.fr = "Stable"
+```
+
+This is resolved at render time by `cfg_text()` (`app/utils/i18n.py`), exposed
+to templates as the `cfg_text` Jinja global and used by the PDF generators
+(`app/utils/pdf/analysis_sheet.py`, `app/utils/pdf/spectrum_report.py`). A plain
+string value is still passed through gettext, so the built-in defaults from
+`app/config.py` can additionally be translated in the `.po` catalog.
+
 ## Internationalization (i18n)
 
 - Default language: **English** (`BABEL_DEFAULT_LOCALE = ‘en’` in `app/__init__.py`); falls back to the `Accept-Language` header; user can choose EN/FR in the navbar (`/set-language/<lang>`, stored in the session).
 - Source strings in English (`msgid`); French translation file: `app/translations/fr/LC_MESSAGES/messages.po`.
 - Templates: `{{ _(‘...’) }}`, `{{ ngettext(‘singular’, ‘plural’, n) }}`, `{{ value   datetimeformat }}`; Python: `from flask_babel import gettext as _`; client-side JS: `window.I18N` injected into `base.html`.
+- Config-provided labels (service names, solvents, stabilities): localized directly in `config.toml` via per-language dotted keys — see *Localized labels in config.toml* above (`cfg_text`).
 - After modifying the strings:
 
 ```bash

@@ -30,7 +30,7 @@
                                name="solvents"
                                value="{{ code }}"
                                {% if sample and code in sample_solvents_list %}checked{% endif %}>
-                        <label class="form-check-label" for="solvent_{{ loop.index }}">{{ _(solvent) | safe }}</label>
+                        <label class="form-check-label" for="solvent_{{ loop.index }}">{{ cfg_text(solvent) | safe }}</label>
                     </div>
                 {% endfor %}
                 <div class="checkbox-item form-check">

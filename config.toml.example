@@ -58,31 +58,57 @@ per_page = 20
 [users]
 per_page = 20
 
-# -----------------------------------------------------------------------------
+ -----------------------------------------------------------------------------
 # Services d'analyse
+#
+# Chaque service est optionnel : omettez toute la section [services.ms] ou
+# [services.nmr] pour désactiver le service correspondant (voir README).
+#
+# Traductions des libellés de configuration : toute valeur de name /
+# responsible / solvants / stabilities peut être soit une simple chaîne
+# (affichée telle quelle, ou traduite via le catalogue .po si elle y figure),
+# soit une table par langue grâce aux clés en pointillés TOML. La version
+# affichée est celle de la langue de la session (repli sur "default" puis sur
+# la première langue définie). Exemple :
+#
+#   [services.ms]
+#   name.en = "Mass Spectrometry Service"
+#   name.fr = "Service de spectrométrie de masse"
+#   [services.ms.solvents.MeOH]
+#   en = "Methanol"
+#   fr = "Méthanol"
 # -----------------------------------------------------------------------------
 [services.ms]
-name = "Service HRMS"
+name.en = "Mass Spectrometry Service"
+name.fr = "Service de spectrométrie de masse"
 responsible = "Someone"
 phone = "1234"
 
 [services.ms.solvents]
 CH2Cl2 = "CH<sub>2</sub>Cl<sub>2</sub>"
-MeOH = "Methanol"
-ACN = "Acétonitrile"
+MeOH.en = "Methanol"
+MeOH.fr = "Méthanol"
+ACN.en = "Acetonitrile"
+ACN.fr = "Acétonitrile"
 H2O = "H<sub>2</sub>O"
 
 [services.nmr]
-name = "Service RMN"
+name.en = "NMR Service"
+name.fr = "Service RMN"
 responsible = "Otherone"
 phone = "5678"
 
 [services.nmr.solvents]
-"" = "Non précisé"
-AcOHd4 = "Acide Acétique-d4"
-ACEd6 = "Acétone-d6"
-ACNd3 = "Acétonitrile-d3"
-PhHd6 = "Benzène-d6"
+"".en = "Not specified"
+"".fr = "Non précisé"
+AcOHd4.en = "Acetic Acid-d4"
+AcOHd4.fr = "Acide acétique-d4"
+ACEd6.en = "Acetone-d6"
+ACEd6.fr = "Acétone-d6"
+ACNd3.en = "Acetonitrile-d3"
+ACNd3.fr = "Acétonitrile-d3"
+PhHd6.en = "Benzene-d6"
+PhHd6.fr = "Benzène-d6"
 CDCl3 = "CDCl3"
 CD2Cl2 = "CD2Cl2"
 Cyd12 = "Cyclohexane-d12"
@@ -94,15 +120,20 @@ EtOHd6 = "Ethanol-d6"
 MeOHd4 = "Methanol-d4"
 pyd5 = "Pyridine-d5"
 THDd8 = "THF-d8"
-PhMed8 = "Toluène-d8"
+PhMed8.en = "Toluene-d8"
+PhMed8.fr = "Toluène-d8"
 TFAd = "TFA-d"
-TFEd3 = "Trifluoroéthanol-d3"
+TFEd3.en = "Trifluoroethanol-d3"
+TFEd3.fr = "Trifluoroéthanol-d3"
 
 [services.nmr.stabilities]
-0 = "Inconnue"
+0.en = "Unknown"
+0.fr = "Inconnue"
 1 = "Stable"
-2 = "Instable"
-3 = "Très stable"
+2.en = "Unstable"
+2.fr = "Instable"
+3.en = "Very stable"
+3.fr = "Très stable"
 
 [services.nmr.experiments_by_frequency]
 "500" = ["1H", "COSY", "HSQC", "HMQC", "HMBC", "NOESY", "ROESY", "HMQC-ND", "13C", "DEPT135", "DEPT90", "DEPT45", "P31", "P31-CPD"]

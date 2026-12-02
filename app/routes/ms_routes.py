@@ -764,7 +764,7 @@ def import_samples_preview():
     if file.filename == '':
         return jsonify({'error': _('Please select a file')}), 400
 
-        # Lecture et validation du fichier (commun avec l'import réel)
+    # Lecture et validation du fichier (commun avec l'import réel)
     try:
         rows, errors = _parse_import_file(file)
     except ValueError as e:

@@ -13,7 +13,7 @@
             <select id="stability" name="stability" class="form-select" required>
                 {% for code, stability in stabilities.items() %}
                     <option value="{{ code }}"
-                            {% if sample and sample.stability == code %}selected{% endif %}>{{ _(stability) }}</option>
+                            {% if sample and sample.stability == code %}selected{% endif %}>{{ cfg_text(stability) }}</option>
                 {% endfor %}
             </select>
             <span class="help-text">{{ _("Select the sample stability") }}</span>
@@ -24,7 +24,7 @@
             <select id="solvent" name="solvent" class="form-select">
                 {% for code, solvent in solvents.items() %}
                     <option value="{{ code }}"
-                            {% if sample and sample.solvent == code %}selected{% endif %}>{{ _(solvent) }}</option>
+                            {% if sample and sample.solvent == code %}selected{% endif %}>{{ cfg_text(solvent) }}</option>
                 {% endfor %}
             </select>
             <span class="help-text">{{ _("Select the solvent used to prepare the sample") }}</span>
@@ -59,7 +59,7 @@
     {{ super() }}
     <script nonce="{{ csp_nonce }}">
         document.addEventListener('DOMContentLoaded', function() {
-            const experimentsByFrequency = {{ experiments_by_frequency|tojson|safe }};
+            const experimentsByFrequency = {{ experiments_by_frequency | tojson | safe }};
             {% if sample %}
             const sampleExperiments = {{ sample.experiments | tojson }}.split(', ')
                 .map(e => e.trim())

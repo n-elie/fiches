@@ -19,6 +19,7 @@ from .config import config
 from .models import db
 from .auth import dap_auth
 from .utils.errors import sanitize_log
+from .utils.i18n import cfg_text
 
 # Initialiser Flask-Login au niveau du module
 login_manager = LoginManager()
@@ -58,6 +59,8 @@ def create_app():
     app = Flask(__name__,
                template_folder=template_folder,
                static_folder=static_folder)
+
+    app.jinja_env.globals['cfg_text'] = cfg_text  # libellés localisés de config.toml
 
     app.config.from_object(config)
     app.config['BABEL_DEFAULT_LOCALE'] = DEFAULT_LOCALE

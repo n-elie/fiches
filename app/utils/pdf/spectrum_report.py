@@ -13,11 +13,12 @@ import io
 from datetime import datetime
 from xml.sax.saxutils import escape
 
-from flask import render_template
+from flask import render_template, current_app
 from flask_babel import gettext as _, format_datetime
 from weasyprint import HTML
 
 from ..mol import html_formula
+from ..i18n import cfg_text
 from .analysis_sheet import logo_data_uri
 
 
@@ -166,7 +167,9 @@ def build_spectrum_context(sample, annotations, formulas, spectra, base_url=None
     profile_pos = _normalize_profile(pos.get('profile'))
     profile_neg = _normalize_profile(neg.get('profile'))
 
-    solvents = sample.solvents.split(', ') if sample.solvents else []
+    solvents_cfg = current_app.config['SERVICES'].get('ms', {}).get('solvents', {})
+    solvents = [cfg_text(solvents_cfg.get(code, code))
+    for code in (sample.solvents.split(', ') if sample.solvents else [])]
     if getattr(sample, 'other_solvent', None):
         solvents.append(sample.other_solvent)
 
