@@ -41,9 +41,11 @@ def download_spectra(self):
 
     if not r.set(LOCK_KEY, '1', nx=True, ex=3600):
         logger.info("Task already running, execution of this task will be ignored.")
-        return {'status': 'skipped'}
+        return {'status': 'skipped', 'reason': 'task already running'}
     try:
-        unifi_config = current_app.config['UNIFI']
+        data_source_config = current_app.config['SERVICES']['ms']['data_source']
+        if data_source_config['type'] != 'unifi':
+            return {'status': 'skipped', 'reason': f'Data Source unsupported: {data_source_config["type"]}'}
     
         stmt = db.select(Sample) \
             .where(Sample.status == SampleStatus.analysing) \
@@ -55,10 +57,25 @@ def download_spectra(self):
             logger.warning("No MS samples in analysing status found.")
             return {'status': 'success'}
         else:
-            logger.info(f"{total} MS samples in analysing status found.")
+            logger.info(f"{total} MS sample(s) in analysing status found.")
+       
+        api = UNIFIAPI(data_source_config['server'], certificate=data_source_config['certificate'])
         
-        api = UNIFIAPI(unifi_config['server'], certificate=unifi_config['certificate'])
-        for sample in samples:
+        # Check that samples have results
+        try:
+            api.connect(data_source_config['username'], data_source_config['password'])
+            data_folder = api.get_folder_by_path(data_source_config['data_folder'])
+            uuids = {str(sample.uuid): sample for sample in samples}
+            print(uuids)
+            all_sample_items = [(item.description, item) for item in data_folder.items() if item.type == "SampleResult" and item.description in uuids]
+            if not all_sample_items:
+                logger.info(f"No spectra found for the requested uuids.")
+                return {'status': 'skipped', 'reason': 'No spectra found for the requested uuids.'}
+        except (requests.exceptions.ConnectTimeout, urllib3.exceptions.MaxRetryError) as e:
+            log_error(e, "Connection to UNIFI server failed during spectra checking.")
+            return {'status': 'failed', 'reason': 'Connection to UNIFI server failed during spectra checking.'}
+        
+        for sample in uuids.values():
             mzml_folder = os.path.join(current_app.config['UPLOAD_FOLDER'], sample.analysis_type, 'spectra')
             os.makedirs(mzml_folder, exist_ok=True)
             mzml_file = os.path.join(mzml_folder, f'{sample.id}.mzML')
@@ -67,11 +84,9 @@ def download_spectra(self):
                 logger.info(f"Skipped spectra downloading for {sanitize_log(sample.reference)} as mzML file already exists.")
                 continue
             try:
-                api.connect(unifi_config['username'], unifi_config['password'])
+                api.connect(data_source_config['username'], data_source_config['password'])
             
-                data_folder = api.get_folder_by_path(unifi_config['data_folder'])
-                    
-                sample_items = [item for item in data_folder.items() if item.type == "SampleResult" and item.name == sample.reference]
+                sample_items = [item for uuid, item in all_sample_items if uuid == str(sample.uuid)]
                 
                 if not sample_items:
                     logger.warning(f"No sample item found for sample reference: {sanitize_log(sample.reference)}.")
@@ -97,16 +112,27 @@ def download_spectra(self):
                     data_exp = download_spectra_to_openms(specinfos['DDA TOF MS'])
                     
                     # Centroid and Lock mass correct spectra
-                    data_corrected_centroid_exp, data_corrected_profile_exp = centroid_and_lock_mass_correct(data_exp, lock_exp)
+                    data_corrected_centroid_exp, data_corrected_profile_exp = centroid_and_lock_mass_correct(
+                        data_exp, lock_exp,
+                        lockmass_formula = data_source_config['lockmass']['formula'],
+                        tol_ppm = data_source_config['lockmass']['tolerance'],
+                        signal_to_noise = data_source_config['centroid']['signal_to_noise']
+                    )
                     
                     # Average spectra
-                    average_centroid_spec = average_spectrum(data_corrected_centroid_exp, rt_range=RTRange(0.1, 0.3))
-                    average_profile_spec = average_spectrum(data_corrected_profile_exp, rt_range=RTRange(0.1, 0.3))
+                    rt_range = RTRange(data_source_config['rt_range']['min'], data_source_config['rt_range']['max'])
+                    average_centroid_spec = average_spectrum(data_corrected_centroid_exp, rt_range=rt_range)
+                    average_profile_spec = average_spectrum(data_corrected_profile_exp, rt_range=rt_range)
                     
                     # Filter peaks below threshold, deisotope and remove uncharge peaks
-                    average_centroid_spec = filter_centroid_peaks(average_centroid_spec)
+                    average_centroid_spec = filter_centroid_peaks(
+                        average_centroid_spec,
+                        abs_threshold = data_source_config['centroid']['threshold']['absolute'],
+                        rel_threshold = data_source_config['centroid']['threshold']['relative']
+                    )
 
-                    spectra[ionisation_mode] = {'centroid': average_centroid_spec, 'profile': downsample_profile(average_profile_spec)}
+                    spectra[ionisation_mode] = {'centroid': average_centroid_spec,
+                                                'profile': downsample_profile(average_profile_spec, max_points=data_source_config['profile']['max_points'])}
 
                     if {'+', '-'} <= spectra.keys():
                         break
@@ -125,7 +151,7 @@ def download_spectra(self):
                 
                 sample.set_status(SampleStatus.analysed)
             except (requests.exceptions.ConnectTimeout, urllib3.exceptions.MaxRetryError) as e:
-                log_error(e, f"Connection to UNIFI server failed during download spectra for {sanitize_log(sample.reference)}")
+                log_error(e, f"Connection to UNIFI server failed during spectra downloading for {sanitize_log(sample.reference)}")
                 continue
             
             try:

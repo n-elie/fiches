@@ -45,18 +45,12 @@ ratelimit_enabled = true                           # false pour désactiver en d
 behind_proxy = false
 
 # -----------------------------------------------------------------------------
-# Liste d'échantillons
+# Pagination
 # -----------------------------------------------------------------------------
 
-[samples]
-per_page = 20
-
-# -----------------------------------------------------------------------------
-# Liste d'utilisateurs
-# -----------------------------------------------------------------------------
-
-[users]
-per_page = 20
+[pagination]
+samples = 20
+users = 20
 
  -----------------------------------------------------------------------------
 # Services d'analyse
@@ -91,6 +85,30 @@ MeOH.fr = "Méthanol"
 ACN.en = "Acetonitrile"
 ACN.fr = "Acétonitrile"
 H2O = "H<sub>2</sub>O"
+
+[services.ms.data_source]
+type = "unifi"
+server = "localhost"
+username = "user"
+password = ""
+data_folder = "root"
+certificate = "some-file.perm"
+
+[services.ms.data_source.lockmass]
+formula = "C28H37N5O7"  # Leucine Enkephaline
+tolerance = 20  # ppm
+
+[services.ms.data_source.centroid]
+signal_to_noise = 1.0
+threshold.absolute = 1e4
+threshold.relative = 0.01
+
+[services.ms.data_source.profile]
+max_points = 10_000
+
+[services.ms.data_source.rt_range]
+min = 0.1  # minutes
+max = 0.3  # minutes
 
 [services.nmr]
 name.en = "NMR Service"
@@ -139,15 +157,6 @@ TFEd3.fr = "Trifluoroéthanol-d3"
 "500" = ["1H", "COSY", "HSQC", "HMQC", "HMBC", "NOESY", "ROESY", "HMQC-ND", "13C", "DEPT135", "DEPT90", "DEPT45", "P31", "P31-CPD"]
 "700" = ["1H", "COSY", "HSQC", "HMBC", "NOESY", "ROESY", "13C", "DEPT135", "TOCSY", "HSQC 15N", "HMBC 15N"]
 
-# -----------------------------------------------------------------------------
-# Configuration UNIFI (pour récupérer les données)
-# -----------------------------------------------------------------------------
-[unifi]
-server = "localhost"
-username = "user"
-password = ""
-data_folder = "root"
-certificate = "some-file.perm"
 
 # -----------------------------------------------------------------------------
 # Configuration Celery (pour les taches lourdes)
@@ -161,6 +170,9 @@ broker_db = 0          # file des tâches (broker)
 backend_db = 1         # résultats des tâches (backend)
 # broker_url / result_backend : URLs complètes prioritaires si renseignées
 
+# -----------------------------------------------------------------------------
+# Configuration Celery (pour les taches lourdes)
+# -----------------------------------------------------------------------------
 [mail]
 enabled = false
 host = "smtp.example.com"

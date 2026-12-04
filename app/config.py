@@ -23,6 +23,33 @@ DEFAULT_MS_SOLVENTS = {
     'H2O': "H<sub>2</sub>O"
 }
 
+DEFAULT_MS_DATA_SOURCE = {
+    'type': 'unifi',
+    'server': 'localhost',
+    'username': 'username',
+    'password': 'password',
+    'data_folder': 'root',
+    'certificate': None,
+    'lockmass': {
+        'formula': "C28H37N5O7", # LeuEnk
+        'tolerance': 20 # ppm
+    },
+    'centroid': {
+        'signal_to_noise': 1.0,
+        'threshold': {
+            'absolute': 1e4,
+            'relative': 0.01
+        }
+    },
+    'profile': {
+        'max_points': 10_000,
+    },
+    'rt_range': {
+        'min': 0.1,
+        'max': 0.3
+    }
+}
+
 DEFAULT_NMR_SOLVENTS = {
     "": "Not specified",
     "AcOHd4": "Acetic acid-d4",
@@ -75,10 +102,7 @@ class Config:
         self._init_db_config()
         self._init_ldap_config()
         self._init_app_config()
-        self._init_samples_config()
-        self._init_users_config()
         self._init_services_config()
-        self._init_unifi_config()
         self._init_celery_config()
         self._init_mail_config()
 
@@ -158,18 +182,9 @@ class Config:
         self.RATELIMIT_STORAGE_URI = app_config.get('ratelimit_storage') or None  # URL complète explicite, résolue plus bas
         self.RATELIMIT_ENABLED = app_config.get('ratelimit_enabled', not self.DEBUG)
         self.BEHIND_PROXY = app_config.get('behind_proxy', False)
-        
-    def _init_samples_config(self):
-        """Initialise la configuration pour la liste d'échantillons"""
-        
-        samples_config = self._config.get('samples', {})
-        self.SAMPLES_PER_PAGE = samples_config.get('per_page', 10)
-    
-    def _init_users_config(self):
-        """Initialise la configuration pour la liste d'utilisateurs"""
-        
-        users_config = self._config.get('users', {})
-        self.USERS_PER_PAGE = users_config.get('per_page', 10)
+
+        self.SAMPLES_PER_PAGE = app_config.get('samples_per_page', 10)
+        self.USERS_PER_PAGE = app_config.get('users_per_page', 10)
 
     def _init_services_config(self):
         """Initialise la configuration des services"""
@@ -184,28 +199,17 @@ class Config:
             }
             if service_key == 'ms':
                 self.SERVICES['ms']['solvents'] = service_data.get('solvents', DEFAULT_MS_SOLVENTS)
+                self.SERVICES['ms']['data_source'] = service_data.get('data_source', DEFAULT_MS_DATA_SOURCE)
+                certificate = self.SERVICES['ms']['data_source']['certificate']
+                if certificate:
+                    self.SERVICES['ms']['data_source']['certificate'] = os.path.join(
+                        os.path.dirname(__file__),
+                        certificate,
+                    )
             elif service_key == 'nmr':
                 self.SERVICES['nmr']['solvents'] = service_data.get('solvents', DEFAULT_NMR_SOLVENTS)
                 self.SERVICES['nmr']['stabilities'] = service_data.get('stabilities', DEFAULT_NMR_STABILITIES)
                 self.SERVICES['nmr']['experiments_by_frequency'] = service_data.get('experiments_by_frequency', DEFAULT_NMR_EXPERIMENTS_BY_FREQUENCY)
-
-    def _init_unifi_config(self):
-        """Initialise la configuration unifi"""
-        
-        unifi_config = self._config.get('unifi', {})
-        self.UNIFI = {
-            'server': unifi_config.get('server', 'localhost'),
-            'username': unifi_config.get('username', 'username'),
-            'password': unifi_config.get('password', 'password'),
-            'data_folder': unifi_config.get('data_folder', 'root')
-        }
-        
-        certificate = unifi_config.get('certificate')
-        if certificate:
-            self.UNIFI['certificate'] = os.path.join(
-                os.path.dirname(__file__),
-                certificate,
-            )
             
     def _init_celery_config(self):
         """Initialise la configuration celery"""

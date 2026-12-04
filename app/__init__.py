@@ -63,8 +63,6 @@ def create_app():
                template_folder=template_folder,
                static_folder=static_folder)
 
-    app.jinja_env.globals['cfg_text'] = cfg_text  # libellés localisés de config.toml
-
     app.config.from_object(config)
     app.config['BABEL_DEFAULT_LOCALE'] = DEFAULT_LOCALE
     app.config['BABEL_SUPPORTED_LOCALES'] = SUPPORTED_LOCALES
@@ -76,6 +74,7 @@ def create_app():
     csrf.init_app(app)
     babel.init_app(app, locale_selector=get_locale)
     app.jinja_env.globals['get_locale'] = get_locale
+    app.jinja_env.globals['cfg_text'] = cfg_text  # libellés localisés de config.toml
     if not app.config.get('RATELIMIT_STORAGE_URI'):
         app.config['RATELIMIT_STORAGE_URI'] = app.config['CELERY_BROKER_URL']
     limiter.init_app(app)

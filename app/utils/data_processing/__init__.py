@@ -10,8 +10,8 @@ from pyopenms.Constants import PROTON_MASS_U
 
 from .unifiapi import Spectrum, SpectrumInfos, UNIFIAPI
 
-LOCKSPRAY_FORMULA = "C28H37N5O7"
-MAX_RAW_POINTS = 10000  # plafond de points affichés pour le spectre brut (profilé) en fond
+DEFAULT_LOCKSPRAY_FORMULA = "C28H37N5O7"
+DEFAULT_MAX_RAW_POINTS = 10000  # plafond de points affichés pour le spectre brut (profilé) en fond
 TRACE_NAME_RE = re.compile(r"[0-9:\s]*([A-Za-z\s]+)(\([\d\-]+\)[0-9A-Z\+\-])?")
 
 @dataclass
@@ -120,6 +120,7 @@ def centroid_experiment(exp: oms.MSExperiment, signal_to_noise: float = 1.0) -> 
     return picker.pickExperiment(exp, True)
 
 def centroid_and_lock_mass_correct(analyte_exp: oms.MSExperiment, lockmass_exp: oms.MSExperiment,
+                                   lockmass_formula: str = DEFAULT_LOCKSPRAY_FORMULA,
                                    ionisation_mode: str = None, tol_ppm: float = 20.0,
                                    signal_to_noise: float = 1.0) -> tuple[oms.MSExperiment, oms.MSExperiment]:
     '''Centroid both experiments, then recalibrate the analyte spectra using the lock spray
@@ -143,7 +144,7 @@ def centroid_and_lock_mass_correct(analyte_exp: oms.MSExperiment, lockmass_exp: 
         polarity = analyte_exp.getSpectra()[0].getInstrumentSettings().getPolarity()
         ionisation_mode = '+' if polarity == oms.IonSource.Polarity.POSITIVE else '-'
     z = 1 if ionisation_mode == '+' else -1
-    th_mz = oms.EmpiricalFormula(LOCKSPRAY_FORMULA).getMonoWeight() + z * PROTON_MASS_U
+    th_mz = oms.EmpiricalFormula(lockmass_formula).getMonoWeight() + z * PROTON_MASS_U
 
     lockmass_cent = centroid_experiment(lockmass_exp, signal_to_noise)
     analyte_cent = centroid_experiment(analyte_exp, signal_to_noise)
@@ -192,7 +193,7 @@ def filter_centroid_peaks(spectrum: oms.MSSpecctrum, abs_threshold: int=1e4, rel
         number_of_final_peaks=5000,
         min_charge=1,
         max_charge=3,
-        keep_only_deisotoped=False,
+        keep_only_deisotoped=True,
         min_isopeaks=2,
         max_isopeaks=10,
         make_single_charged=True,
@@ -212,7 +213,7 @@ def filter_centroid_peaks(spectrum: oms.MSSpecctrum, abs_threshold: int=1e4, rel
     
     return spectrum
 
-def downsample_profile(spectrum: oms.MSSpectrum, max_points=MAX_RAW_POINTS):
+def downsample_profile(spectrum: oms.MSSpectrum, max_points=DEFAULT_MAX_RAW_POINTS):
     """Limite le nombre de points d'un spectre profilé (intensité max par bac de m/z) pour alléger l'affichage."""
 
     x, y = spectrum.get_peaks()

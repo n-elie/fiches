@@ -35,7 +35,7 @@ def init_celery(app):
         # Check if there is spectra to download every hour
         'downlad_spectra': {
             'task': 'app.tasks.download_spectra.download_spectra',
-            'schedule': 3600,
+            'schedule': 60,
         },
         # Remove orphan files (structures, spectra mzML/json) once per week
         'cleanup_orphan_files': {
@@ -45,7 +45,7 @@ def init_celery(app):
         # Notify users by mail when their samples became 'analysed' (every hour)
         'notify_analysed_samples': {
             'task': 'app.tasks.notify_analysed.notify_analysed_samples',
-            'schedule': 60,
+            'schedule': 3600,
         },
     }
     

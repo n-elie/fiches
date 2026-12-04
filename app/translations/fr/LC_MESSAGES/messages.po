@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 09:27+0100\n"
-"PO-Revision-Date: 2026-12-02 18:46+0100\n"
+"POT-Creation-Date: 2026-12-03 15:19+0100\n"
+"PO-Revision-Date: 2026-12-03 16:54+0100\n"
 "Last-Translator: \n"
 "Language-Team: fr <LL@li.org>\n"
 "Language: fr\n"
@@ -19,19 +19,15 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 "X-Generator: Poedit 3.10\n"
 
-#: app/__init__.py:90
+#: app/__init__.py:95
 msgid "Please log in to access this page"
 msgstr "Veuillez vous connecter pour accéder à cette page"
 
-#: app/__init__.py:128
+#: app/__init__.py:133
 msgid "Too many login attempts. Please wait a minute and try again."
 msgstr ""
 "Nombre de tentatives de connexion dépassé. Veuillez patienter une minute, puis "
 "réessayer."
-
-#: app/models.py:109 app/utils/pdf/analysis_sheet.py:121
-msgid "Unknown"
-msgstr "Inconnu"
 
 #: app/routes/admin_routes.py:34
 msgid "Access restricted to administrators."
@@ -42,12 +38,12 @@ msgid "Invalid sample ID"
 msgstr "ID d'échantillon invalide"
 
 #: app/routes/admin_routes.py:306 app/routes/admin_routes.py:337
-#: app/routes/main_routes.py:186 app/routes/main_routes.py:271
+#: app/routes/main_routes.py:189 app/routes/main_routes.py:274
 msgid "No sample selected"
 msgstr "Aucun échantillon sélectionné"
 
-#: app/routes/admin_routes.py:313 app/routes/main_routes.py:200
-#: app/routes/main_routes.py:286 app/templates/admin/stats.html:140
+#: app/routes/admin_routes.py:313 app/routes/main_routes.py:203
+#: app/routes/main_routes.py:289 app/templates/admin/stats.html:147
 #: app/templates/samples.html:315
 msgid "No sample found"
 msgstr "Aucun échantillon trouvé"
@@ -127,8 +123,8 @@ msgid "No team"
 msgstr "Sans équipe"
 
 #: app/routes/admin_routes.py:664 app/routes/admin_routes.py:666
-#: app/templates/admin/stats.html:102 app/templates/admin/stats.html:118
-#: app/templates/admin/stats.html:180
+#: app/templates/admin/stats.html:109 app/templates/admin/stats.html:125
+#: app/templates/admin/stats.html:192
 msgid "Completed analyses"
 msgstr "Analyses terminées"
 
@@ -144,52 +140,53 @@ msgstr "Nom d'utilisateur ou mot de passe incorrect"
 msgid "You have been logged out successfully"
 msgstr "Vous avez été déconnecté avec succès"
 
-#: app/routes/main_routes.py:129
+#: app/routes/main_routes.py:132
 #, python-format
 msgid "%(ref)s: access denied"
 msgstr "%(ref)s : accès non autorisé"
 
-#: app/routes/main_routes.py:134
+#: app/routes/main_routes.py:137
 #, python-format
 msgid "%(ref)s: only pending samples can be deleted"
 msgstr "%(ref)s : seuls les échantillons en attente peuvent être supprimés"
 
-#: app/routes/main_routes.py:145
+#: app/routes/main_routes.py:148
 #, python-format
 msgid "%(ref)s: file deletion error"
 msgstr "%(ref)s : erreur de suppression du fichier"
 
-#: app/routes/main_routes.py:155
+#: app/routes/main_routes.py:158
 #, python-format
 msgid "%(ref)s: database deletion error"
 msgstr "%(ref)s : erreur de suppression en base"
 
-#: app/routes/main_routes.py:161
+#: app/routes/main_routes.py:164
 #, python-format
 msgid "%(num)s sample deleted successfully"
 msgid_plural "%(num)s samples deleted successfully"
 msgstr[0] "%(num)s échantillon supprimé avec succès"
 msgstr[1] "%(num)s échantillons supprimés avec succès"
 
-#: app/routes/main_routes.py:191 app/routes/main_routes.py:276
+#: app/routes/main_routes.py:194 app/routes/main_routes.py:279
 msgid "No valid sample selected"
 msgstr "Aucun échantillon valide sélectionné"
 
-#: app/routes/main_routes.py:219 app/routes/main_routes.py:234
-#: app/routes/ms_routes.py:175 app/routes/ms_routes.py:188 app/routes/ms_routes.py:213
-#: app/routes/ms_routes.py:254 app/routes/ms_routes.py:276 app/routes/ms_routes.py:320
-#: app/routes/ms_routes.py:400 app/routes/ms_routes.py:420 app/routes/ms_routes.py:446
-#: app/routes/ms_routes.py:504 app/routes/nmr_routes.py:117
-#: app/routes/nmr_routes.py:132 app/routes/nmr_routes.py:161
+#: app/routes/main_routes.py:222 app/routes/main_routes.py:237
+#: app/routes/main_routes.py:337 app/routes/ms_routes.py:175
+#: app/routes/ms_routes.py:188 app/routes/ms_routes.py:213 app/routes/ms_routes.py:254
+#: app/routes/ms_routes.py:276 app/routes/ms_routes.py:320 app/routes/ms_routes.py:400
+#: app/routes/ms_routes.py:420 app/routes/ms_routes.py:446 app/routes/ms_routes.py:504
+#: app/routes/nmr_routes.py:117 app/routes/nmr_routes.py:132
+#: app/routes/nmr_routes.py:161
 msgid "Access denied"
 msgstr "Accès non autorisé"
 
-#: app/routes/main_routes.py:257 app/routes/main_routes.py:319
+#: app/routes/main_routes.py:260 app/routes/main_routes.py:322
 #: app/routes/ms_routes.py:488
 msgid "Error while generating the PDF."
 msgstr "Erreur lors de la génération du PDF."
 
-#: app/routes/main_routes.py:292
+#: app/routes/main_routes.py:295
 #, python-format
 msgid "Access denied for sample %(ref)s"
 msgstr "Accès non autorisé pour l'échantillon %(ref)s"
@@ -378,6 +375,17 @@ msgstr "L'expérience \"%(exp)s\" n'est pas disponible à %(freq)s MHz"
 msgid "Please select at least one experiment"
 msgstr "Veuillez sélectionner au moins une expérience"
 
+#: app/tasks/notify_analysed.py:45
+msgid "New analysed sample"
+msgid_plural "New analysed samples"
+msgstr[0] "Nouvel échantillon analysé"
+msgstr[1] "Nouveaux échantillons analysés"
+
+#: app/tasks/notify_analysed.py:50
+#, python-format
+msgid "%(count)s of your samples have been analysed:"
+msgstr "%(count)s de vos échantillons ont été analysés :"
+
 #: app/templates/404.html:3
 msgid "404 - Page not found"
 msgstr "404 - Page non trouvée"
@@ -395,8 +403,9 @@ msgid "Back to home"
 msgstr "Retour à l'accueil"
 
 #: app/templates/404.html:21 app/templates/base.html:68
-#: app/templates/ms/sample_spectrum.html:57 app/templates/sample_detail.html:27
-#: app/templates/samples.html:3 app/templates/samples.html:51
+#: app/templates/ms/sample_spectrum.html:84 app/templates/sample_detail.html:27
+#: app/templates/sample_submit.html:137 app/templates/samples.html:3
+#: app/templates/samples.html:51
 msgid "My Samples"
 msgstr "Mes Échantillons"
 
@@ -429,7 +438,7 @@ msgstr "Nouveau"
 msgid "Mass Spectrometry"
 msgstr "Spectrométrie de Masse"
 
-#: app/templates/admin/stats.html:34 app/templates/base.html:55
+#: app/templates/admin/stats.html:37 app/templates/base.html:55
 #: app/templates/base.html:91 app/templates/samples.html:71
 msgid "NMR"
 msgstr "RMN"
@@ -443,7 +452,7 @@ msgid "Admin"
 msgstr "Admin"
 
 #: app/templates/admin/sample_list.html:10 app/templates/admin/stats.html:10
-#: app/templates/base.html:109 app/templates/ms/sample_spectrum.html:47
+#: app/templates/base.html:109 app/templates/ms/sample_spectrum.html:74
 #: app/templates/sample_detail.html:11 app/templates/samples.html:21
 msgid "Dashboard"
 msgstr "Tableau de bord"
@@ -473,7 +482,7 @@ msgid "Login in"
 msgstr "Connexion"
 
 #: app/templates/base.html:198 app/templates/ms/import_samples.html:78
-#: app/templates/ms/sample_spectrum.html:365
+#: app/templates/ms/sample_spectrum.html:514
 msgid "Close"
 msgstr "Fermer"
 
@@ -481,7 +490,7 @@ msgstr "Fermer"
 msgid "The file is too large. Maximum allowed size is 16 MB."
 msgstr "Le fichier est trop volumineux. La taille maximale autorisée est de 16 Mo."
 
-#: app/templates/index.html:3 app/templates/ms/sample_spectrum.html:54
+#: app/templates/index.html:3 app/templates/ms/sample_spectrum.html:81
 #: app/templates/sample_detail.html:24 app/templates/samples.html:31
 msgid "Home"
 msgstr "Accueil"
@@ -528,7 +537,7 @@ msgstr "Se souvenir de moi"
 msgid "Having trouble logging in? Contact the system administrator."
 msgstr "Problème de connexion ? Contactez l'administrateur système."
 
-#: app/templates/ms/sample_spectrum.html:50 app/templates/sample_detail.html:14
+#: app/templates/ms/sample_spectrum.html:77 app/templates/sample_detail.html:14
 #: app/templates/samples.html:24 app/templates/samples.html:34
 msgid "Samples"
 msgstr "Échantillons"
@@ -547,7 +556,7 @@ msgstr "Statut"
 msgid "Update"
 msgstr "Mettre à jour"
 
-#: app/templates/pdf/analysis_sheet.html:56 app/templates/sample_detail.html:84
+#: app/templates/pdf/analysis_sheet.html:138 app/templates/sample_detail.html:84
 msgid "Analysis sheet"
 msgstr "Fiche d'analyse"
 
@@ -561,14 +570,14 @@ msgstr "Informations principales"
 
 #: app/templates/admin/dashboard.html:82 app/templates/admin/sample_list.html:96
 #: app/templates/admin/sample_list.html:169 app/templates/ms/import_samples.html:88
-#: app/templates/ms/import_success.html:22 app/templates/pdf/analysis_sheet.html:62
-#: app/templates/pdf/spectrum_report.html:79 app/templates/sample_detail.html:112
+#: app/templates/ms/import_success.html:22 app/templates/pdf/analysis_sheet.html:148
+#: app/templates/pdf/spectrum_report.html:141 app/templates/sample_detail.html:112
 msgid "Reference"
 msgstr "Référence"
 
 #: app/templates/admin/sample_list.html:98 app/templates/ms/import_success.html:23
-#: app/templates/pdf/analysis_sheet.html:63 app/templates/pdf/spectrum_report.html:80
-#: app/templates/sample_detail.html:123
+#: app/templates/pdf/analysis_sheet.html:152
+#: app/templates/pdf/spectrum_report.html:145 app/templates/sample_detail.html:123
 msgid "Quantity"
 msgstr "Quantité"
 
@@ -581,9 +590,9 @@ msgid "Updated on"
 msgstr "Mis à jour le"
 
 #: app/templates/admin/dashboard.html:138 app/templates/admin/sample_list.html:94
-#: app/templates/admin/stats.html:64 app/templates/partials/_user_info.html:31
-#: app/templates/partials/_user_info.html:63 app/templates/pdf/analysis_sheet.html:61
-#: app/templates/pdf/spectrum_report.html:78 app/templates/sample_detail.html:157
+#: app/templates/admin/stats.html:71 app/templates/partials/_user_info.html:31
+#: app/templates/partials/_user_info.html:63 app/templates/pdf/analysis_sheet.html:144
+#: app/templates/pdf/spectrum_report.html:137 app/templates/sample_detail.html:157
 msgid "Team"
 msgid_plural "Teams"
 msgstr[0] "Équipe"
@@ -598,15 +607,15 @@ msgid "NMR settings"
 msgstr "Paramètres RMN"
 
 #: app/templates/ms/import_samples.html:90 app/templates/nmr/sample_submit.html:23
-#: app/templates/pdf/analysis_sheet.html:80 app/templates/sample_detail.html:200
+#: app/templates/pdf/analysis_sheet.html:187 app/templates/sample_detail.html:200
 msgid "Solvent"
 msgstr "Solvant"
 
-#: app/templates/pdf/analysis_sheet.html:81 app/templates/sample_detail.html:211
+#: app/templates/pdf/analysis_sheet.html:191 app/templates/sample_detail.html:211
 msgid "Frequency"
 msgstr "Fréquence"
 
-#: app/templates/nmr/sample_submit.html:12 app/templates/pdf/analysis_sheet.html:79
+#: app/templates/nmr/sample_submit.html:12 app/templates/pdf/analysis_sheet.html:183
 #: app/templates/sample_detail.html:222
 msgid "Stability"
 msgstr "Stabilité"
@@ -619,40 +628,146 @@ msgstr "Expériences demandées"
 msgid "Mass Spectrometry settings"
 msgstr "Paramètres Spectrométrie de Masse"
 
-#: app/templates/pdf/analysis_sheet.html:87 app/templates/pdf/spectrum_report.html:83
-#: app/templates/sample_detail.html:263
+#: app/templates/pdf/analysis_sheet.html:203
+#: app/templates/pdf/spectrum_report.html:157 app/templates/sample_detail.html:263
 msgid "Solvents"
 msgstr "Solvants"
 
-#: app/templates/pdf/analysis_sheet.html:94 app/templates/sample_detail.html:293
+#: app/templates/ms/sample_spectrum.html:104 app/templates/ms/sample_spectrum.html:154
+#: app/templates/ms/sample_spectrum.html:163 app/templates/pdf/analysis_sheet.html:214
+#: app/templates/sample_detail.html:293 app/templates/sample_detail.html:300
+#: app/templates/sample_submit.html:73
 msgid "Chemical structure"
 msgstr "Structure chimique"
 
-#: app/templates/sample_detail.html:304
+#: app/templates/ms/sample_spectrum.html:173 app/templates/sample_detail.html:311
+#: app/templates/sample_submit.html:86
 msgid "Molecular formula"
 msgstr "Formule brute"
 
-#: app/templates/pdf/spectrum_report.html:82 app/templates/sample_detail.html:318
-#: app/utils/pdf/analysis_sheet.py:140
+#: app/templates/ms/sample_spectrum.html:179
+#: app/templates/pdf/spectrum_report.html:153 app/templates/sample_detail.html:325
+#: app/utils/pdf/analysis_sheet.py:153
 msgid "Exact mass"
 msgstr "Masse exacte"
 
-#: app/templates/sample_detail.html:347
+#: app/templates/sample_detail.html:354
 msgid "Chemical structure file"
 msgstr "Fichier de structure chimique"
 
-#: app/templates/sample_detail.html:351 app/templates/samples.html:200
+#: app/templates/sample_detail.html:358 app/templates/samples.html:200
 msgid "Download file"
 msgstr "Télécharger le fichier"
 
-#: app/templates/sample_detail.html:352
+#: app/templates/sample_detail.html:359
 msgid "Download"
 msgstr "Télécharger"
 
-#: app/templates/ms/import_samples.html:94 app/templates/pdf/analysis_sheet.html:64
-#: app/templates/pdf/spectrum_report.html:84 app/templates/sample_detail.html:366
+#: app/templates/ms/import_samples.html:94 app/templates/pdf/analysis_sheet.html:156
+#: app/templates/pdf/spectrum_report.html:161 app/templates/sample_detail.html:373
+#: app/templates/sample_submit.html:104
 msgid "Notes"
 msgstr "Notes"
+
+#: app/templates/admin/create_user.html:9 app/templates/admin/users.html:125
+#: app/templates/sample_submit.html:3 app/templates/samples.html:188
+msgid "Edit"
+msgstr "Éditer"
+
+#: app/templates/sample_submit.html:3
+msgid "New Analysis"
+msgstr "Nouvelle analyse"
+
+#: app/templates/sample_submit.html:10
+msgid "Edit sample"
+msgstr "Éditer l'échantillon"
+
+#: app/templates/sample_submit.html:12
+msgid "Sample Submission"
+msgstr "Dépôt d'échantillons"
+
+#: app/templates/sample_submit.html:17
+msgid "Edit the sample details"
+msgstr "Éditer les détails de l'échantillon"
+
+#: app/templates/sample_submit.html:19
+msgid "Fill in the form below to submit a new sample for analysis."
+msgstr ""
+"Remplissez le formulaire suivant pour déposer un nouvel échantillon pour analyse."
+
+#: app/templates/sample_submit.html:34
+msgid "Sample information"
+msgstr "Informations de l'échantillon"
+
+#: app/templates/sample_submit.html:39
+msgid "Sample reference"
+msgstr "Référence de l'échantillon"
+
+#: app/templates/sample_submit.html:47
+msgid "Unique reference to identify your sample"
+msgstr "Référence unique pour identifier votre échantillon"
+
+#: app/templates/sample_submit.html:52
+msgid "Deposited quantity (mg)"
+msgstr "Quantité déposée (mg)"
+
+#: app/templates/sample_submit.html:63
+msgid "Amount deposited in the tube (in mg)"
+msgstr "Quantité déposée dans le tube (en mg)"
+
+#: app/templates/sample_submit.html:77
+msgid "Structure file"
+msgstr "Fichier de structure"
+
+#: app/templates/sample_submit.html:77
+msgid "leave empty to keep the current one"
+msgstr "laissez vide pour conserver le mot de passe actuel."
+
+#: app/templates/ms/import_samples.html:47 app/templates/sample_submit.html:83
+msgid "Accepted formats:"
+msgstr "Formats acceptés :"
+
+#: app/templates/sample_submit.html:83 app/templates/sample_submit.html:93
+msgid "optional"
+msgstr "optionnel"
+
+#: app/templates/sample_submit.html:93
+msgid "Chemical formula of the sample"
+msgstr "Formule chimique de l'échantillon"
+
+#: app/templates/sample_submit.html:101
+msgid "Additional information"
+msgstr "Informations supplémentaires"
+
+#: app/templates/sample_submit.html:110
+msgid "Add notes or comments about the sample..."
+msgstr "Ajoutez des notes à propos de l'échantillon..."
+
+#: app/templates/sample_submit.html:111
+#, python-format
+msgid "Enter information useful for the operator (max. %(maxlen)s characters)"
+msgstr "Entrez des informations utiles pour l'opérateur (max. %(maxlen)s caractères)"
+
+#: app/templates/admin/create_user.html:136 app/templates/ms/sample_spectrum.html:530
+#: app/templates/sample_submit.html:119
+msgid "Save"
+msgstr "Sauvegarder"
+
+#: app/templates/admin/create_analysis.html:57
+#: app/templates/admin/create_user.html:143 app/templates/ms/import_samples.html:58
+#: app/templates/ms/import_samples.html:103 app/templates/sample_submit.html:124
+msgid "Cancel"
+msgstr "Annuler"
+
+#: app/templates/sample_submit.html:129
+msgid "Submit"
+msgstr "Soumettre"
+
+#: app/templates/admin/sample_list.html:57 app/templates/admin/stats.html:87
+#: app/templates/admin/users.html:63 app/templates/sample_submit.html:132
+#: app/templates/samples.html:119
+msgid "Reset"
+msgstr "Réinitialiser"
 
 #: app/templates/samples.html:53
 msgid "List of all your samples submitted for analysis"
@@ -672,7 +787,7 @@ msgstr "Type :"
 msgid "All types"
 msgstr "Tous les types"
 
-#: app/templates/admin/stats.html:32 app/templates/samples.html:69
+#: app/templates/admin/stats.html:33 app/templates/samples.html:69
 msgid "Mass spectrometry"
 msgstr "Spectrométrie de masse"
 
@@ -701,22 +816,17 @@ msgstr "Référence :"
 msgid "Search..."
 msgstr "Rechercher..."
 
-#: app/templates/admin/stats.html:76 app/templates/admin/users.html:59
+#: app/templates/admin/stats.html:83 app/templates/admin/users.html:59
 #: app/templates/samples.html:115
 msgid "Filter"
 msgstr "Filtrer"
 
-#: app/templates/admin/sample_list.html:57 app/templates/admin/stats.html:80
-#: app/templates/admin/users.html:63 app/templates/samples.html:119
-msgid "Reset"
-msgstr "Réinitialiser"
-
-#: app/templates/ms/sample_spectrum.html:219 app/templates/samples.html:136
+#: app/templates/ms/sample_spectrum.html:364 app/templates/samples.html:136
 msgid "Select all"
 msgstr "Sélectionner tout"
 
 #: app/templates/admin/dashboard.html:27 app/templates/admin/dashboard.html:83
-#: app/templates/admin/sample_list.html:95 app/templates/admin/stats.html:66
+#: app/templates/admin/sample_list.html:95 app/templates/admin/stats.html:73
 #: app/templates/admin/users.html:34 app/templates/admin/users.html:104
 #: app/templates/samples.html:141
 msgid "User"
@@ -725,9 +835,9 @@ msgstr[0] "Utilisateur"
 msgstr[1] "Utilisateurs"
 
 #: app/templates/admin/sample_list.html:97 app/templates/ms/import_samples.html:91
-#: app/templates/ms/sample_spectrum.html:182 app/templates/pdf/analysis_sheet.html:70
-#: app/templates/pdf/spectrum_report.html:81
-#: app/templates/pdf/spectrum_report.html:146 app/templates/samples.html:143
+#: app/templates/ms/sample_spectrum.html:325 app/templates/pdf/analysis_sheet.html:168
+#: app/templates/pdf/spectrum_report.html:149
+#: app/templates/pdf/spectrum_report.html:228 app/templates/samples.html:143
 msgid "Formula"
 msgstr "Formule"
 
@@ -739,14 +849,9 @@ msgstr "Seuls les échantillons 'pending' peuvent être supprimés"
 msgid "View results"
 msgstr "Voir les résultats"
 
-#: app/templates/samples.html:181
+#: app/templates/ms/sample_spectrum.html:187 app/templates/samples.html:181
 msgid "View details"
 msgstr "Voir les détails"
-
-#: app/templates/admin/create_user.html:9 app/templates/admin/users.html:125
-#: app/templates/samples.html:188
-msgid "Edit"
-msgstr "Éditer"
 
 #: app/templates/samples.html:194
 msgid "Generate PDF"
@@ -787,7 +892,7 @@ msgstr "Pagination des échantillons"
 msgid "Showing"
 msgstr "Affichage de"
 
-#: app/templates/admin/sample_list.html:469 app/templates/admin/sample_list.html:470
+#: app/templates/admin/sample_list.html:477 app/templates/admin/sample_list.html:478
 #: app/templates/samples.html:309
 msgid "sample"
 msgid_plural "samples"
@@ -798,7 +903,7 @@ msgstr[1] "échantillons"
 msgid "total"
 msgstr "total"
 
-#: app/templates/admin/stats.html:141 app/templates/samples.html:316
+#: app/templates/admin/stats.html:148 app/templates/samples.html:316
 msgid "No sample matches your search criteria."
 msgstr "Aucun échantillon ne correspond à vos critères de recherche."
 
@@ -881,12 +986,6 @@ msgstr "Détails de l'analyse, observations, etc."
 #: app/templates/admin/create_analysis.html:53
 msgid "Create analysis"
 msgstr "Créer l'Analysis"
-
-#: app/templates/admin/create_analysis.html:57
-#: app/templates/admin/create_user.html:143 app/templates/ms/import_samples.html:58
-#: app/templates/ms/import_samples.html:103
-msgid "Cancel"
-msgstr "Annuler"
 
 #: app/templates/admin/create_user.html:9 app/templates/admin/create_user.html:14
 msgid "Add a new user"
@@ -991,10 +1090,6 @@ msgstr "Administrateur"
 msgid "Check this box to grant administrator privileges"
 msgstr "Cochez pour accorder les droits d'administrateur"
 
-#: app/templates/admin/create_user.html:136 app/templates/ms/sample_spectrum.html:379
-msgid "Save"
-msgstr "Sauvegarder"
-
 #: app/templates/admin/create_user.html:138
 msgid "Add user"
 msgstr "Créer l'utilisateur"
@@ -1062,11 +1157,11 @@ msgstr "Supprimer les fichiers orphelins"
 msgid "Data export"
 msgstr "Export des données"
 
-#: app/templates/admin/dashboard.html:182 app/templates/admin/stats.html:91
+#: app/templates/admin/dashboard.html:182 app/templates/admin/stats.html:98
 msgid "Export as CSV"
 msgstr "Exporter en CSV"
 
-#: app/templates/admin/dashboard.html:185 app/templates/admin/stats.html:95
+#: app/templates/admin/dashboard.html:185 app/templates/admin/stats.html:102
 msgid "Export as Excel"
 msgstr "Exporter en Excel"
 
@@ -1144,7 +1239,7 @@ msgstr "Aucun échantillon dans la liste. Utilisez le bouton « Ajouter »."
 msgid "UUID"
 msgstr "UUID"
 
-#: app/templates/admin/sample_list.html:180 app/templates/admin/sample_list.html:557
+#: app/templates/admin/sample_list.html:180 app/templates/admin/sample_list.html:569
 msgid "Copy"
 msgstr "Copier"
 
@@ -1158,39 +1253,38 @@ msgid_plural "MS pending samples"
 msgstr[0] "échantillon MS en attente"
 msgstr[1] "échantillons MS en attente"
 
-#: app/templates/admin/sample_list.html:345
+#: app/templates/admin/sample_list.html:347
 msgid "Added"
 msgstr "Ajouté"
 
-#: app/templates/admin/sample_list.html:346
+#: app/templates/admin/sample_list.html:348
 msgid "Add"
 msgstr "Ajouter"
 
-#: app/templates/admin/sample_list.html:385
+#: app/templates/admin/sample_list.html:391
 msgid "Move"
 msgstr "Déplacer"
 
-#: app/templates/admin/sample_list.html:399
+#: app/templates/admin/sample_list.html:405
 msgid "Remove from list"
 msgstr "Retirer de la liste"
 
-#: app/templates/admin/sample_list.html:480
+#: app/templates/admin/sample_list.html:490
 #, python-brace-format
 msgid "Mark the {num_samples} sample(s) from sample list as “Analysing“?"
 msgstr ""
-"Marquer les {num_samples} échantillon(s) de la sample list comme « En cours "
-"d'analyse » ?"
+"Marquer les {num_samples} échantillon(s) de la sample list comme « En analyse » ?"
 
-#: app/templates/admin/sample_list.html:498
+#: app/templates/admin/sample_list.html:508
 msgid "Validation error"
 msgstr "Erreur de validation"
 
-#: app/templates/admin/sample_list.html:529
+#: app/templates/admin/sample_list.html:539
 #, python-brace-format
 msgid "{updated} sample(s) marked as “Analysing“."
-msgstr "{updated} échantillon(s) marqué(s) comme « En cours d'analyse »."
+msgstr "{updated} échantillon(s) marqué(s) comme « En analyse »."
 
-#: app/templates/admin/sample_list.html:555
+#: app/templates/admin/sample_list.html:567
 msgid "Copied"
 msgstr "Copié"
 
@@ -1222,42 +1316,42 @@ msgstr ""
 msgid "Filter statistics"
 msgstr "Filtrer les statistiques"
 
-#: app/templates/admin/stats.html:39
+#: app/templates/admin/stats.html:44
 msgid "Start date:"
 msgstr "Date de début :"
 
-#: app/templates/admin/stats.html:48
+#: app/templates/admin/stats.html:54
 msgid "End date:"
 msgstr "Date de fin :"
 
-#: app/templates/admin/stats.html:57
+#: app/templates/admin/stats.html:64
 msgid "Group by:"
 msgstr "Regrouper par :"
 
-#: app/templates/admin/stats.html:60
+#: app/templates/admin/stats.html:67
 msgid "No grouping"
 msgstr "Aucun regroupement"
 
-#: app/templates/admin/stats.html:62
+#: app/templates/admin/stats.html:69
 msgid "Month"
 msgstr "Mois"
 
-#: app/templates/admin/stats.html:68
+#: app/templates/admin/stats.html:75
 msgid "Team / Month"
 msgstr "Équipe / Mois"
 
-#: app/templates/admin/stats.html:70
+#: app/templates/admin/stats.html:77
 msgid "User / Month"
 msgstr "Utilisateur / Mois"
 
-#: app/templates/admin/stats.html:107
+#: app/templates/admin/stats.html:114
 #, python-format
 msgid "%(num)s analysis"
 msgid_plural "%(num)s analyses"
 msgstr[0] "%(num)s analyse"
 msgstr[1] "%(num)s analyses"
 
-#: app/templates/admin/stats.html:167
+#: app/templates/admin/stats.html:174
 msgid "Total"
 msgstr "Total"
 
@@ -1361,10 +1455,6 @@ msgstr "Paramètres d'import"
 msgid "Excel File"
 msgstr "Fichier Excel"
 
-#: app/templates/ms/import_samples.html:47
-msgid "Accepted formats:"
-msgstr "Formats acceptés :"
-
 #: app/templates/ms/import_samples.html:54
 msgid "Import"
 msgstr "Importer"
@@ -1377,7 +1467,7 @@ msgstr "Aperçu de l'import"
 msgid "Quantity (mg)"
 msgstr "Quantité (mg)"
 
-#: app/templates/ms/import_samples.html:92 app/utils/pdf/analysis_sheet.py:131
+#: app/templates/ms/import_samples.html:92 app/utils/pdf/analysis_sheet.py:142
 msgid "Mass"
 msgstr "Masse"
 
@@ -1435,118 +1525,124 @@ msgid "You will receive an email notification when the analyses are complete."
 msgstr ""
 "Vous recevrez une notification par email lorsque les analyses seront terminées."
 
-#: app/templates/ms/sample_spectrum.html:73 app/templates/pdf/spectrum_report.html:89
+#: app/templates/ms/sample_spectrum.html:117
+#: app/templates/pdf/spectrum_report.html:171
 msgid "Positive mode"
 msgstr "Mode positif"
 
-#: app/templates/ms/sample_spectrum.html:76 app/templates/ms/sample_spectrum.html:90
-#: app/templates/pdf/spectrum_report.html:92
-#: app/templates/pdf/spectrum_report.html:104
+#: app/templates/ms/sample_spectrum.html:120 app/templates/ms/sample_spectrum.html:134
+#: app/templates/pdf/spectrum_report.html:174
+#: app/templates/pdf/spectrum_report.html:186
 msgid "Total ion current"
 msgstr "Courant d'ions total"
 
-#: app/templates/ms/sample_spectrum.html:82 app/templates/ms/sample_spectrum.html:96
-#: app/templates/pdf/spectrum_report.html:96
-#: app/templates/pdf/spectrum_report.html:108
+#: app/templates/ms/sample_spectrum.html:126 app/templates/ms/sample_spectrum.html:140
+#: app/templates/pdf/spectrum_report.html:178
+#: app/templates/pdf/spectrum_report.html:190
 msgid "No data available for this polarity."
 msgstr "Aucune donnée n'est disponible pour cette polarité."
 
-#: app/templates/ms/sample_spectrum.html:87 app/templates/pdf/spectrum_report.html:101
+#: app/templates/ms/sample_spectrum.html:131
+#: app/templates/pdf/spectrum_report.html:183
 msgid "Negative mode"
 msgstr "Mode négatif"
 
-#: app/templates/ms/sample_spectrum.html:104
+#: app/templates/ms/sample_spectrum.html:168
+msgid "Click to enlarge"
+msgstr "Cliquez pour agrandir"
+
+#: app/templates/ms/sample_spectrum.html:197
 msgid "Adduct assignment"
 msgstr "Attribution d'adduits"
 
-#: app/templates/ms/sample_spectrum.html:107
+#: app/templates/ms/sample_spectrum.html:200
 msgid "Click a peak: a window opens next to it to assign an adduct."
 msgstr "Cliquez sur un pic : une fenêtre s'ouvre à côté pour lui attribuer un adduit."
 
-#: app/templates/ms/sample_spectrum.html:109
+#: app/templates/ms/sample_spectrum.html:202
 msgid "Saved annotations"
 msgstr "Sauver les annotations"
 
-#: app/templates/ms/sample_spectrum.html:111
-#: app/templates/pdf/spectrum_report.html:135
+#: app/templates/ms/sample_spectrum.html:205
+#: app/templates/pdf/spectrum_report.html:217
 msgid "No annotation yet."
 msgstr "Aucune annotation."
 
-#: app/templates/ms/sample_spectrum.html:122
+#: app/templates/ms/sample_spectrum.html:217
 msgid "Tolerance (ppm)"
 msgstr "Tolérance (ppm)"
 
-#: app/templates/ms/sample_spectrum.html:126
+#: app/templates/ms/sample_spectrum.html:227
 msgid "Rules"
 msgstr "Règles"
 
-#: app/templates/ms/sample_spectrum.html:138
+#: app/templates/ms/sample_spectrum.html:257
 msgid "Heteroatoms"
 msgstr "Hétéroatomes"
 
-#: app/templates/ms/sample_spectrum.html:146
+#: app/templates/ms/sample_spectrum.html:276
 msgid "LEWIS/SENIOR"
 msgstr "LEWIS/SENIOR"
 
-#: app/templates/ms/sample_spectrum.html:151
+#: app/templates/ms/sample_spectrum.html:281
 msgid "Min formula"
 msgstr "Formule min"
 
-#: app/templates/ms/sample_spectrum.html:155
+#: app/templates/ms/sample_spectrum.html:289
 msgid "Max formula"
 msgstr "Formule max"
 
-#: app/templates/ms/sample_spectrum.html:166
+#: app/templates/ms/sample_spectrum.html:306
 msgid "Determine brute formulas of annotated peaks"
 msgstr "Déterminer les formules brutes des pics annotés"
 
-#: app/templates/ms/sample_spectrum.html:169
+#: app/templates/ms/sample_spectrum.html:310
 msgid "Export PDF"
 msgstr "Exporter en PDF"
 
-#: app/templates/ms/sample_spectrum.html:179
-#: app/templates/pdf/spectrum_report.html:117
-#: app/templates/pdf/spectrum_report.html:143
+#: app/templates/ms/sample_spectrum.html:322
+#: app/templates/pdf/spectrum_report.html:199
+#: app/templates/pdf/spectrum_report.html:225
 msgid "Polarity"
 msgstr "Polarité"
 
-#: app/templates/ms/sample_spectrum.html:181
-#: app/templates/pdf/spectrum_report.html:119
-#: app/templates/pdf/spectrum_report.html:145
+#: app/templates/ms/sample_spectrum.html:324
+#: app/templates/pdf/spectrum_report.html:201
+#: app/templates/pdf/spectrum_report.html:227
 msgid "Adduct"
 msgstr "Adduit"
 
-#: app/templates/ms/sample_spectrum.html:194 app/templates/ms/sample_spectrum.html:483
-#: app/templates/pdf/spectrum_report.html:177
+#: app/templates/ms/sample_spectrum.html:340 app/templates/ms/sample_spectrum.html:647
+#: app/templates/pdf/spectrum_report.html:259
 msgid "No formula found."
 msgstr "Aucune formule trouvée."
 
-#: app/templates/ms/sample_spectrum.html:217
+#: app/templates/ms/sample_spectrum.html:362
 #, python-format
 msgid "Relative intensity (%%)"
 msgstr "Intensité relative (%%)"
 
-#: app/templates/ms/sample_spectrum.html:218
+#: app/templates/ms/sample_spectrum.html:363
 msgid "Restore zoom"
 msgstr "Restaurer le zoom"
 
-#: app/templates/ms/sample_spectrum.html:220
+#: app/templates/ms/sample_spectrum.html:365
 msgid "Clear selection"
 msgstr "Effacer la sélection"
 
-#: app/templates/ms/sample_spectrum.html:221
+#: app/templates/ms/sample_spectrum.html:366
 msgid "Show/hide centroided peaks"
 msgstr "Afficher/masquer les pics centroidés"
 
-#: app/templates/ms/sample_spectrum.html:328
+#: app/templates/ms/sample_spectrum.html:473
 msgid "Remove"
 msgstr "Supprimer"
 
-#: app/templates/ms/sample_spectrum.html:481
+#: app/templates/ms/sample_spectrum.html:645
 msgid "Computing formulas..."
 msgstr "Calcul des formules en cours..."
 
-#: app/templates/ms/sample_spectrum.html:482
+#: app/templates/ms/sample_spectrum.html:646
 msgid "Formula computation failed."
 msgstr "Échec du calcul des formules."
 
@@ -1563,24 +1659,24 @@ msgstr ""
 msgid "Solvent used"
 msgstr "Solvant utilisé"
 
-#: app/templates/ms/sample_submit.html:42 app/templates/nmr/sample_submit.html:117
+#: app/templates/ms/sample_submit.html:43 app/templates/nmr/sample_submit.html:117
 #: app/templates/nmr/sample_submit.html:123
 msgid "Other"
 msgstr "Autre"
 
-#: app/templates/ms/sample_submit.html:47
+#: app/templates/ms/sample_submit.html:48
 msgid "Specify..."
 msgstr "Précisez..."
 
-#: app/templates/ms/sample_submit.html:51
+#: app/templates/ms/sample_submit.html:52
 msgid "Solvents used for sample preparation"
 msgstr "Solvants utilisés pour la préparation d'échantillon"
 
-#: app/templates/ms/sample_submit.html:92 app/templates/nmr/sample_submit.html:167
+#: app/templates/ms/sample_submit.html:93 app/templates/nmr/sample_submit.html:167
 msgid "Please check at least one box"
 msgstr "Veuillez cocher au moins une case"
 
-#: app/templates/ms/sample_submit.html:101
+#: app/templates/ms/sample_submit.html:102
 msgid "Please specify the solvent"
 msgstr "Veuillez préciser le solvant"
 
@@ -1620,115 +1716,107 @@ msgstr "Adresse Email"
 msgid "Select the team associated with this analysis"
 msgstr "Sélectionnez l'équipe associée à cette analyse"
 
-#: app/templates/pdf/analysis_sheet.html:54
+#: app/templates/pdf/analysis_sheet.html:136
 msgid "Phone"
 msgstr "Poste"
 
-#: app/templates/pdf/analysis_sheet.html:56
+#: app/templates/pdf/analysis_sheet.html:138
 msgid "Sheet to keep"
 msgstr "Fiche à conserver"
 
-#: app/templates/pdf/analysis_sheet.html:59 app/templates/pdf/spectrum_report.html:76
+#: app/templates/pdf/analysis_sheet.html:141
+#: app/templates/pdf/spectrum_report.html:134
 msgid "MAIN INFORMATION"
 msgstr "INFORMATIONS PRINCIPALES"
 
-#: app/templates/pdf/analysis_sheet.html:65 app/templates/pdf/spectrum_report.html:85
+#: app/templates/pdf/analysis_sheet.html:160
+#: app/templates/pdf/spectrum_report.html:165
 msgid "Creation date"
 msgstr "Date de création"
 
-#: app/templates/pdf/analysis_sheet.html:68
+#: app/templates/pdf/analysis_sheet.html:165
 msgid "STRUCTURAL INFORMATION"
 msgstr "INFORMATIONS STRUCTURALES"
 
-#: app/templates/pdf/analysis_sheet.html:77
+#: app/templates/pdf/analysis_sheet.html:180
 msgid "NMR INFORMATION"
 msgstr "INFORMATIONS RMN"
 
-#: app/templates/pdf/analysis_sheet.html:82
+#: app/templates/pdf/analysis_sheet.html:195
 msgid "Experiments"
 msgstr "Expériences"
 
-#: app/templates/pdf/analysis_sheet.html:85
+#: app/templates/pdf/analysis_sheet.html:200
 msgid "MS INFORMATION"
 msgstr "INFORMATIONS MS"
 
-#: app/templates/pdf/analysis_sheet.html:92
+#: app/templates/pdf/analysis_sheet.html:210
 msgid "CHEMICAL STRUCTURE"
 msgstr "STRUCTURE CHIMIQUE"
 
-#: app/templates/pdf/analysis_sheet.html:96
+#: app/templates/pdf/analysis_sheet.html:216
 msgid "Structure: unable to load the structure"
 msgstr "Structure : impossible de charger la structure"
 
-#: app/templates/pdf/analysis_sheet.html:100
-#: app/templates/pdf/spectrum_report.html:180
+#: app/templates/pdf/analysis_sheet.html:220
+#: app/templates/pdf/spectrum_report.html:262
 #, python-format
 msgid "Generated on %(date)s"
 msgstr "Généré le %(date)s"
 
-#: app/templates/pdf/spectrum_report.html:72
+#: app/templates/pdf/spectrum_report.html:130
 msgid "Mass spectrum export"
 msgstr "Export du spectre de masse"
 
-#: app/templates/pdf/spectrum_report.html:112
+#: app/templates/pdf/spectrum_report.html:194
 msgid "Annotations"
 msgstr "Annotations"
 
-#: app/templates/pdf/spectrum_report.html:138
+#: app/templates/pdf/spectrum_report.html:220
 msgid "Brute formulas of annotated peaks"
 msgstr "Formules brutes des pics annotés"
 
-#: app/utils/pdf/analysis_sheet.py:98 app/utils/pdf/analysis_sheet.py:126
-#: app/utils/pdf/analysis_sheet.py:127 app/utils/pdf/spectrum_report.py:176
+#: app/utils/pdf/analysis_sheet.py:103 app/utils/pdf/analysis_sheet.py:137
+#: app/utils/pdf/analysis_sheet.py:138 app/utils/pdf/spectrum_report.py:179
 msgid "Not specified"
 msgstr "Non précisé"
 
-#: app/utils/pdf/analysis_sheet.py:101 app/utils/pdf/analysis_sheet.py:129
-#: app/utils/pdf/analysis_sheet.py:138 app/utils/pdf/spectrum_report.py:181
-#: app/utils/pdf/spectrum_report.py:182
+#: app/utils/pdf/analysis_sheet.py:106 app/utils/pdf/analysis_sheet.py:140
+#: app/utils/pdf/analysis_sheet.py:151 app/utils/pdf/spectrum_report.py:184
+#: app/utils/pdf/spectrum_report.py:185
 msgid "None"
 msgstr "Aucun(e)"
 
-#: app/utils/pdf/analysis_sheet.py:121
+#: app/utils/pdf/analysis_sheet.py:127
+msgid "Unknown"
+msgstr "Inconnu"
+
+#: app/utils/pdf/analysis_sheet.py:127
 msgid "Stable"
 msgstr "Stable"
 
-#: app/utils/pdf/analysis_sheet.py:121
+#: app/utils/pdf/analysis_sheet.py:127
 msgid "Unstable"
 msgstr "Instable"
 
-#: app/utils/pdf/analysis_sheet.py:121
+#: app/utils/pdf/analysis_sheet.py:127
 msgid "Very stable"
 msgstr "Très stable"
 
-#: app/utils/pdf/analysis_sheet.py:165
+#: app/utils/pdf/analysis_sheet.py:178
 #, python-format
 msgid "Analysis sheet - %(ref)s"
 msgstr "Fiche de dépôt - %(ref)s"
 
-#: app/utils/pdf/analysis_sheet.py:165
+#: app/utils/pdf/analysis_sheet.py:178
 msgid "Analysis sheets"
 msgstr "Fiches de dépôt"
 
-#: app/utils/pdf/spectrum_report.py:120
+#: app/utils/pdf/spectrum_report.py:121
 msgid "Relative intensity"
 msgstr "Intensité relative"
 
-#: app/utils/pdf/spectrum_report.py:174
+#: app/utils/pdf/spectrum_report.py:177
 #, python-format
 msgid "Mass spectrum - %(ref)s"
 msgstr "Spectre de masse - %(ref)s"
-
-#: app/templates/ms/sample_spectrum.html
-msgid "Click to enlarge"
-msgstr "Cliquez pour agrandir"
-
-#: app/tasks/notify_analysed.py
-msgid "New analysed sample"
-msgid_plural "New analysed samples"
-msgstr[0] "Nouvel échantillon analysé"
-msgstr[1] "Nouveaux échantillons analysés"
-
-#: app/tasks/notify_analysed.py
-msgid "%(count)s of your samples have been analysed:"
-msgstr "%(count)s de vos échantillons ont été analysés :"
