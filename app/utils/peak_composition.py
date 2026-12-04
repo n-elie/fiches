@@ -78,16 +78,13 @@ def hill_notation(counts: dict[str, int]):
 def default_max_counts(mass: float) -> dict:
     '''Bornes de comptage élémentaire selon la masse (règle 1 des Seven Golden Rules).'''
     if mass < 500:
-        caps = {'C': 40, 'H': 80, 'N': 20, 'O': 20, 'P': 10, 'S': 10, 'F': 20, 'Cl': 10, 'Br': 5, 'Si': 10}
+        caps = {'C': 40, 'H': 80, 'N': 20, 'O': 20}
     elif mass < 1000:
-        caps = {'C': 80, 'H': 130, 'N': 30, 'O': 30, 'P': 10, 'S': 15, 'F': 40, 'Cl': 15, 'Br': 10, 'Si': 15}
+        caps = {'C': 80, 'H': 130, 'N': 30, 'O': 30}
     elif mass < 2000:
-        caps = {'C': 160, 'H': 250, 'N': 40, 'O': 70, 'P': 10, 'S': 15, 'F': 50, 'Cl': 15, 'Br': 10, 'Si': 15}
+        caps = {'C': 160, 'H': 250, 'N': 40, 'O': 70}
     else:
-        caps = {'C': 180, 'H': 300, 'N': 60, 'O': 90, 'P': 10, 'S': 10, 'F': 20, 'Cl': 15, 'Br': 10, 'Si': 15}
-    caps.update({
-        'I': min(1, int(mass // 127)),
-    })
+        caps = {'C': 180, 'H': 300, 'N': 60, 'O': 90}
     return caps
 
 def _element_arrays(max_counts: dict, min_counts: dict = None):
@@ -331,7 +328,7 @@ def golden_rules_filter(counts: dict, target_mass: float, tol_ppm: float = 5.0,
     if abs(delta_ppm) > tol_ppm:
         return None
     return {
-        'formula': ef.toString(),
+        'formula': formula_str,
         'neutral_mass': exact,
         'delta_ppm': delta_ppm,
         'delta_mda': delta_da * 1000,
@@ -399,7 +396,7 @@ def possible_formulas(mass: float, tolerance_ppm: float = 5.0, max_counts: dict 
             float(hc_range[0]), float(hc_range[1]), float(rdbe_range[0]), float(rdbe_range[1]),
             int(max_nops), mask)
         results.append({
-            'formula': ef.toString(),
+            'formula': formula_str,
             'neutral_mass': exact,
             'delta_ppm': delta_ppm,
             'delta_mda': delta_da * 1000,
