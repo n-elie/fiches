@@ -93,6 +93,11 @@
             tr {
                 page-break-inside: avoid;
             }
+			
+			tr.formula-match {
+				background-color: rgba(255, 193, 7, 0.30);
+				font-weight: 600;
+			}
 
             .spectrum-block {
                 page-break-inside: avoid;
@@ -238,7 +243,7 @@
                 </thead>
                 <tbody>
                     {% for r in formulas %}
-                        <tr>
+                        <tr{% if r.formula == sample.formula%} class="formula-match"{% endif %}>
                             <td>{{ r.polarity }}</td>
                             <td>{{ '%.4f'|format(r.mz) if r.mz is not none else '' }}</td>
                             <td>{{ r.adduct_label }}</td>

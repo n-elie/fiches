@@ -642,6 +642,7 @@
 
             // ---------- Formules brutes des pics annotés (calcul asynchrone via Celery) ----------
 
+			const sampleFormula = {{ (sample.formula or '') | tojson }};
             const formulasUrl = {{ url_for('ms.spectrum_formulas', sample_id=sample.id) | tojson }};
             const formulasStatusUrl = {{ url_for('ms.spectrum_formulas_status', sample_id=sample.id, task_id='TASK_ID') | tojson }};
             const msgComputing = {{ _('Computing formulas...') | tojson }};
@@ -795,6 +796,12 @@
                         }
                         tr.append(td);
                     });
+					
+					// Met en avant la formule de l'échantillon
+					if (sampleFormula && r.formula === sampleFormula) {
+						tr.classList.add('formula-match');
+						tr.title = {{ _('Formula of the sample') | tojson }};
+					}
                     formulasBody.append(tr);
                 });
                 formulasWrap.style.display = 'block';

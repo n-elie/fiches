@@ -287,3 +287,11 @@ textarea:disabled,
     max-width: 120px;
     cursor: zoom-in;
 }
+
+/* Mise en surbrillance de la ligne contenant la formule brute attendue */
+#formulas-table tbody tr.formula-match > td {
+    background-color: rgba(255, 193, 7, 0.35);   /* surbrillance */
+}
+#formulas-table tbody tr.formula-match {
+    font-weight: 600;
+}
