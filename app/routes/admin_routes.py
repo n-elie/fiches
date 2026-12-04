@@ -375,6 +375,39 @@ def update_sample_status(sample_id):
 
     return safe_redirect_back('admin.dashboard')
     
+@admin_bp.route('/samples/batch-status', methods=['POST'])
+@login_required
+def batch_update_status():
+    """Modifier en lot le statut des échantillons sélectionnés (admin uniquement,
+    garanti par le before_request require_admin du blueprint)."""
+
+    raw_ids = request.form.get('sample_ids', '')
+    new_status = request.form.get('status', '')
+    if new_status not in SampleStatus:
+        flash(_('Invalid status'), 'error')
+        return redirect(url_for('main.user_samples'))
+
+    sample_ids = [int(sid.strip()) for sid in raw_ids.split(',') if sid.strip()]
+    if not sample_ids:
+        flash(_('No sample selected'), 'error')
+        return redirect(url_for('main.user_samples'))
+
+    samples = db.session.scalars(
+        db.select(Sample).where(Sample.id.in_(sample_ids))
+    ).all()
+    if not samples:
+        flash(_('No sample found'), 'error')
+        return redirect(url_for('main.user_samples'))
+
+    for sample in samples:
+        sample.set_status(new_status)
+    db.session.commit()
+
+    count = len(samples)
+    flash(ngettext('%(num)s sample status updated', '%(num)s sample statuses updated', count)
+          % {'num': count}, 'success')
+    return redirect(url_for('main.user_samples'))
+    
 @admin_bp.route('/users/create', methods=['GET', 'POST'])
 @login_required
 def create_user():

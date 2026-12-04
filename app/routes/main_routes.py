@@ -154,7 +154,7 @@ def _delete_samples(samples):
             deleted_count += 1
         except Exception as e:
             db.session.rollback()
-            log_error(e, f"Suppression échantillon {sample.id}")
+            log_error(e, f"Sample suppression failed {sample.id}")
             errors.append(_('%(ref)s: database deletion error', ref=sample.reference))
             continue
 
@@ -208,7 +208,7 @@ def batch_delete_samples():
         return redirection
 
     return redirect(url_for('main.user_samples'))
-
+    
 @main_bp.route('/download/<filename>')
 @login_required
 @limiter.limit(lambda: current_app.config['PDF_RATE_LIMIT'], key_func=_user_rate_key)

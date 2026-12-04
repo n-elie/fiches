@@ -154,7 +154,7 @@
                                     <input type="checkbox"
                                            value="{{ sample.id }}"
                                            class="sample-checkbox form-check-input"
-                                           {% if sample.status.name != 'pending' %}disabled title="{{ _("Only pending samples can be deleted") }}"{% endif %}>
+                                           {% if sample.status.name != 'pending' and not user.is_admin %}disabled title="{{ _("Only pending samples can be deleted") }}"{% endif %}>
                                 </td>
                                 {% if sample_type is none %}<td>{{ sample.get_type() }}</td>{% endif %}
                                 {% if user.is_admin and users is defined %}<td>{{ sample.user.full_name }}</td>{% endif %}
@@ -234,7 +234,25 @@
                             </button>
                             <input type="hidden" name="sample_ids" id="selected-sample-ids-pdf">
                         </form>
-
+						
+						{% if user.is_admin %}
+							<div class="vr"></div>
+							<form method="post"
+								  action="{{ url_for("admin.batch_update_status") }}"
+								  class="batch-form d-flex flex-wrap gap-2 align-items-center">
+								<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+								<select name="status" class="form-select form-select-sm" style="width: auto;">
+									{% for name, label in status_names.items() %}
+										<option value="{{ name }}">{{ _(label) }}</option>
+									{% endfor %}
+								</select>
+								<button type="submit" class="btn btn-warning" disabled id="batch-status-btn">
+									<i class="fas fa-tag"></i> {{ _("Update status") }}
+								</button>
+								<input type="hidden" name="sample_ids" id="selected-sample-ids-status">
+							</form>
+						{% endif %}
+						
                         <form method="post"
                               action="{{ url_for("main.batch_delete_samples") }}"
                               data-confirm="{{ _("Are you sure you want to delete these samples? This action is irreversible.") }}"
@@ -326,7 +344,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             const selectAllCheckbox = document.getElementById('select-all');
             const sampleCheckboxes = document.querySelectorAll('.sample-checkbox:not([disabled])');
-            const batchButtons = document.querySelectorAll('#batch-delete-btn, #batch-export-btn, #batch-pdf-btn');
+            const batchButtons = document.querySelectorAll('#batch-delete-btn, #batch-export-btn, #batch-pdf-btn, #batch-status-btn');
 
             function updateBatchActions() {
                 const selectedIds = Array.from(sampleCheckboxes)
