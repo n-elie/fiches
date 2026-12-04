@@ -199,7 +199,7 @@ def build_spectrum_context(sample, annotations, formulas, spectra, base_url=None
         'svg_neg': _spectrum_svg(profile_neg, neg_ann, line_color='#cb4335', id_prefix='spec-neg'),
         'tic_neg': neg.get('tic'),
         'annotations': annotations,
-        'formulas': [dict(r, formula_display=_wrap_formula("C17H29BrNO5C17H29BrNO5C17H29BrNO5")) for r in (formulas or [])],
+        'formulas': [dict(r, formula_display=_wrap_formula(r.get('formula'))) for r in (formulas or [])],
         'generated_on': format_datetime(datetime.now()),
     }
 
