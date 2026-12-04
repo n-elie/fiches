@@ -68,9 +68,6 @@
                     <button type="button" class="btn btn-primary" id="add-selected-btn" disabled>
                         <i class="fas fa-cart-plus"></i> {{ _("Add selection") }} (<span id="selected-count">0</span>)
                     </button>
-                    <button type="button" class="btn btn-primary" id="show-list-btn" disabled>
-                        <i class="fas fa-list-ol"></i> {{ _("Create Sample List") }}
-                    </button>
                     <button type="button"
                             class="btn btn-outline-danger btn-sm ms-auto"
                             id="clear-list-btn"
@@ -129,6 +126,10 @@
                         <p class="text-muted small">
                             <i class="fas fa-grip-vertical"></i> {{ _("Drag and drop the samples to reorder the list.") }}
                         </p>
+						
+						<button type="button" class="btn btn-primary" id="show-list-btn" disabled>
+							<i class="fas fa-list-ol"></i> {{ _("Create Sample List") }}
+						</button>
 
                         <p id="empty-list-message" class="text-muted text-center mt-2">
                             {{ _("No samples in the list. Use the “Add” button.") }}
