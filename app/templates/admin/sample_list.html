@@ -221,6 +221,35 @@
             let popupSamples = [];
             let hasCopied = false;
             let draggedItem = null;
+			
+			// Shift + clic : sélectionne toute la plage entre la dernière case cliquée et celle-ci
+            let lastResultChecked = null;
+            resultsBody.addEventListener('click', function(e) {
+                const cb = e.target.closest('.result-checkbox');
+                if (!cb || cb.disabled) {
+                    return;
+                }
+                if (e.shiftKey && lastResultChecked !== null && lastResultChecked !== cb) {
+                    const boxes = Array.from(resultsBody.querySelectorAll('.result-checkbox:not([disabled])'));
+                    const from = Math.min(boxes.indexOf(lastResultChecked), boxes.indexOf(cb));
+                    const to = Math.max(boxes.indexOf(lastResultChecked), boxes.indexOf(cb));
+                    for (let i = from; i <= to; i++) {
+                        boxes[i].checked = lastResultChecked.checked;
+                    }
+                    updateBulkAddState();
+                }
+                lastResultChecked = cb;
+            });
+			
+			// (sans sélectionner le texte du tableau : le mousedown shifté est bloqué)
+            const samplesTable = document.querySelector('.table-responsive table');
+            if (samplesTable) {
+                samplesTable.addEventListener('mousedown', function(e) {
+                    if (e.shiftKey) {
+                        e.preventDefault();
+                    }
+                });
+            }
 
             function toggle(el, show) {
                 el.style.display = show ? '' : 'none';

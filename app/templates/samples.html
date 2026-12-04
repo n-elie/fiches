@@ -357,6 +357,34 @@
             sampleCheckboxes.forEach(function(cb) {
                 cb.addEventListener('change', updateBatchActions);
             });
+			
+            // Shift + clic : sélectionne toute la plage entre la dernière case cliquée et celle-ci
+            let lastChecked = null;
+            sampleCheckboxes.forEach(function(cb) {
+                cb.addEventListener('change', updateBatchActions);
+                cb.addEventListener('click', function(e) {
+                    if (e.shiftKey && lastChecked !== null && lastChecked !== cb) {
+                        const boxes = Array.from(sampleCheckboxes);
+                        const from = Math.min(boxes.indexOf(lastChecked), boxes.indexOf(cb));
+                        const to = Math.max(boxes.indexOf(lastChecked), boxes.indexOf(cb));
+                        for (let i = from; i <= to; i++) {
+                            boxes[i].checked = lastChecked.checked;
+                        }
+                        updateBatchActions();
+                    }
+                    lastChecked = cb;
+                });
+            });
+			
+            // (sans sélectionner le texte du tableau : le mousedown shifté est bloqué)
+            const samplesTable = document.querySelector('.table-responsive table');
+            if (samplesTable) {
+                samplesTable.addEventListener('mousedown', function(e) {
+                    if (e.shiftKey) {
+                        e.preventDefault();
+                    }
+                });
+            }
         });
     </script>
 {% endblock %}
