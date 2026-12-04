@@ -17,10 +17,10 @@ class SampleStatus(Enum):
     cancelled = "cancelled"
     
 STATUS_NAMES = {
-    "pending": "Pending",
-    "analysing": "Analysing",
-    "analysed": "Analysed",
-    "cancelled": "Cancelled"
+    "pending": _("Pending"),
+    "analysing": _("Analysing"),
+    "analysed": _("Analysed"),
+    "cancelled": _("Cancelled")
 }
 
 class User(db.Model, UserMixin):
