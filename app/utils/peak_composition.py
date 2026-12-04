@@ -199,6 +199,8 @@ def _enumerate_filtered_parallel(mass, masses, valences, hetero_max, tol_da, cap
         counts0 = np.zeros(n, dtype=np.int64)
         rem = float(mass)
         for j, k in enumerate(task):
+            if k < mins[j]:
+                return []
             counts0[j] = k
             rem -= k * masses[j]
         if rem < -tol_da:
