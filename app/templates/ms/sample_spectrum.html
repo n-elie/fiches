@@ -43,6 +43,19 @@
             max-height: 60vh;
             overflow-y: auto;
         }
+		
+		/* largeur fixe : une formule trop longue est coupée dans sa cellule, le tableau ne déborde pas */
+		#formulas-wrap {
+			overflow-x: hidden;
+		}
+		#formulas-table {
+			table-layout: fixed;
+		}
+		#formulas-table th,
+		#formulas-table td {
+			overflow-wrap: anywhere;
+			word-break: break-all;
+		}
 
         #formulas-table thead th.sortable {
             cursor: pointer;
@@ -319,6 +332,19 @@
                      class="table-responsive mt-2"
                      style="display: none">
                     <table class="table table-sm table-striped mb-0" id="formulas-table">
+						<colgroup>
+                            <col style="width: 7%">
+                            <col style="width: 8%">
+                            <col style="width: 10%">
+                            <col style="width: 25%">
+                            <col style="width: 9%">
+                            <col style="width: 9%">
+                            <col style="width: 8%">
+                            <col style="width: 8%">
+                            <col style="width: 6%">
+                            <col style="width: 5%">
+                            <col style="width: 5%">
+                        </colgroup>
                         <thead class="table-dark">
                             <tr>
                                 {{ sortable_th('polarity', _('Polarity')) }}

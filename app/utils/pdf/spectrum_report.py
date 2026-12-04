@@ -12,6 +12,7 @@ WeasyPrint intègre directement le SVG inline, aucune image externe n'est néces
 import io
 from datetime import datetime
 from xml.sax.saxutils import escape
+import re
 
 from flask import render_template, current_app
 from flask_babel import gettext as _, format_datetime
@@ -19,7 +20,7 @@ from weasyprint import HTML
 
 from ..mol import html_formula
 from ..i18n import cfg_text
-from .analysis_sheet import logo_data_uri
+from .analysis_sheet import logo_data_uri, molecule_image_data_uri
 
 
 def _normalize_profile(peaks):
@@ -143,6 +144,12 @@ def _spectrum_svg(peaks, annotations, width=760, height=230, line_color='#2c7fb8
     return ''.join(parts)
 
 
+def _wrap_formula(f):
+    """Insère un espace de largeur nulle (U+200B) après chaque token (élément + compteur)
+    pour permettre la césure des formules longues dans le PDF WeasyPrint."""
+    return re.sub(r'([A-Z][a-z]?\d*)', lambda m: m.group(1) + '\u200b', f) if f else f
+    
+
 def build_spectrum_context(sample, annotations, formulas, spectra, base_url=None) -> dict:
     """
     Prépare le contexte du template PDF d'export spectre : infos échantillon,
@@ -184,6 +191,7 @@ def build_spectrum_context(sample, annotations, formulas, spectra, base_url=None
         'solvents': ', '.join(solvents) if solvents else _('None'),
         'notes': sample.notes or _('None'),
         'created_at': format_datetime(sample.created_at) if sample.created_at else 'N/A',
+        'structure_data_uri': molecule_image_data_uri(sample.smiles) if sample.smiles else None,
         'has_pos': bool(profile_pos),
         'svg_pos': _spectrum_svg(profile_pos, pos_ann, line_color='#2c7fb8', id_prefix='spec-pos'),
         'tic_pos': pos.get('tic'),
@@ -191,7 +199,7 @@ def build_spectrum_context(sample, annotations, formulas, spectra, base_url=None
         'svg_neg': _spectrum_svg(profile_neg, neg_ann, line_color='#cb4335', id_prefix='spec-neg'),
         'tic_neg': neg.get('tic'),
         'annotations': annotations,
-        'formulas': formulas or [],
+        'formulas': [dict(r, formula_display=_wrap_formula("C17H29BrNO5C17H29BrNO5C17H29BrNO5")) for r in (formulas or [])],
         'generated_on': format_datetime(datetime.now()),
     }
 

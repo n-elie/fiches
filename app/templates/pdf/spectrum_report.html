@@ -32,6 +32,29 @@
             .logo {
                 height: 12mm;
             }
+			
+			.main-info {
+				display: flex;
+				gap: 4mm;
+				align-items: flex-start;
+			}
+
+			.main-info .info-table {
+				flex: 1 1 auto;
+				width: 137mm; 
+				min-width: 0;
+				margin-bottom: 0;
+			}
+			
+			.structure-box {
+				flex: 0 0 auto;
+			}
+
+			.structure-box img {
+				width: 45mm;
+				border: 0.3mm solid #bdc3c7;
+				background: #fff;
+			}
 
             h1 {
                 font-size: 14pt;
@@ -98,6 +121,11 @@
 				background-color: rgba(255, 193, 7, 0.30);
 				font-weight: 600;
 			}
+			
+			table.formulas-table { table-layout: fixed; width: 100%; }
+			table.formulas-table th { white-space: normal; }
+			table.formulas-table th,
+			table.formulas-table td { overflow-wrap: break-word; word-break: break-all; }
 
             .spectrum-block {
                 page-break-inside: avoid;
@@ -137,40 +165,47 @@
         </div>
 
         <h2>{{ _("MAIN INFORMATION") }}</h2>
-        <table>
-            <tr>
-                <td class="label">{{ _("Team") }}</td>
-                <td class="value">{{ team }}</td>
-            </tr>
-            <tr>
-                <td class="label">{{ _("Reference") }}</td>
-                <td class="value">{{ reference }}</td>
-            </tr>
-            <tr>
-                <td class="label">{{ _("Quantity") }}</td>
-                <td class="value">{{ quantity }}</td>
-            </tr>
-            <tr>
-                <td class="label">{{ _("Formula") }}</td>
-                <td class="value">{{ formula_html | safe }}</td>
-            </tr>
-            <tr>
-                <td class="label">{{ _("Exact mass") }}</td>
-                <td class="value">{{ mass_text }}</td>
-            </tr>
-            <tr>
-                <td class="label">{{ _("Solvents") }}</td>
-                <td class="value">{{ solvents | safe }}</td>
-            </tr>
-            <tr>
-                <td class="label">{{ _("Notes") }}</td>
-                <td class="value">{{ notes }}</td>
-            </tr>
-            <tr>
-                <td class="label">{{ _("Creation date") }}</td>
-                <td class="value">{{ created_at }}</td>
-            </tr>
-        </table>
+        <div class="main-info">
+			<table class="info-table">
+				<tr>
+					<td class="label">{{ _("Team") }}</td>
+					<td class="value">{{ team }}</td>
+				</tr>
+				<tr>
+					<td class="label">{{ _("Reference") }}</td>
+					<td class="value">{{ reference }}</td>
+				</tr>
+				<tr>
+					<td class="label">{{ _("Quantity") }}</td>
+					<td class="value">{{ quantity }}</td>
+				</tr>
+				<tr>
+					<td class="label">{{ _("Formula") }}</td>
+					<td class="value">{{ formula_html | safe }}</td>
+				</tr>
+				<tr>
+					<td class="label">{{ _("Exact mass") }}</td>
+					<td class="value">{{ mass_text }}</td>
+				</tr>
+				<tr>
+					<td class="label">{{ _("Solvents") }}</td>
+					<td class="value">{{ solvents | safe }}</td>
+				</tr>
+				<tr>
+					<td class="label">{{ _("Notes") }}</td>
+					<td class="value">{{ notes }}</td>
+				</tr>
+				<tr>
+					<td class="label">{{ _("Creation date") }}</td>
+					<td class="value">{{ created_at }}</td>
+				</tr>
+			</table>
+			{% if structure_data_uri %}
+				<div class="structure-box">
+					<img src="{{ structure_data_uri }}" alt="{{ _('Chemical structure') }}">
+				</div>
+			{% endif %}
+		</div>
 
         <div class="spectrum-block">
             <h2>{{ _("Positive mode") }}</h2>
@@ -225,9 +260,23 @@
         <h2>{{ _("Brute formulas of annotated peaks") }}</h2>
         {% if formulas %}
             <table>
+				<colgroup>
+                    <col style="width: 6%">
+                    <col style="width: 9%">
+                    <col style="width: 10%">
+                    <col style="width: 24%">
+                    <col style="width: 9%">
+                    <col style="width: 9%">
+                    <col style="width: 9%">
+                    <col style="width: 6%">
+                    <col style="width: 6%">
+                    <col style="width: 5%">
+                    <col style="width: 4%">
+                    <col style="width: 3%">
+                </colgroup>
                 <thead>
                     <tr>
-                        <th>{{ _("Polarity") }}</th>
+                        <th>{{ _("Pol.") }}</th>
                         <th><i>m/z</i></th>
                         <th>{{ _("Adduct") }}</th>
                         <th>{{ _("Formula") }}</th>
@@ -247,7 +296,7 @@
                             <td>{{ r.polarity }}</td>
                             <td>{{ '%.4f'|format(r.mz) if r.mz is not none else '' }}</td>
                             <td>{{ r.adduct_label }}</td>
-                            <td>{{ r.formula }}</td>
+                            <td>{{ r.formula_display or r.formula }}</td>
                             <td>{{ '%.4f'|format(r.neutral_mass) if r.neutral_mass is not none else '' }}</td>
                             <td>{{ '%.4f'|format(r.mz_exp) if r.mz_exp is not none else '' }}</td>
                             <td>{{ '%.4f'|format(r.mz_theo) if r.mz_theo is not none else '' }}</td>
