@@ -22,7 +22,7 @@ from ..utils.check_data import is_valid_reference, is_valid_formula
 from ..utils.errors import log_error, report_error
 from ..utils.adducts import ADDUCTS, find_adduct, neutral_mass
 from ..utils.data_processing import load_mzml_spectra
-from ..utils.peak_composition import FORMULA_RULES
+from ..utils.peak_composition import FORMULA_RULES, parse_formula_counts, hill_notation, default_max_counts
 from ..utils.pdf.spectrum_report import create_spectrum_pdf
 from .. import limiter
 
@@ -233,6 +233,13 @@ def sample_spectrum(sample_id):
         logger.error(f"MzML file {mzml_file} doest not exist.")
         flash(_('The spectrum file doest not exist.'), 'error')
         return redirect(url_for('main.index'))
+        
+    if sample.formula:
+        composition = parse_formula_counts(sample.formula)
+        composition.update(default_max_counts(sample.mass))
+        max_formula = hill_notation(composition)
+        composition.update({'C': 1, 'H': 1, 'N': 0, 'O': 0})
+        min_formula = hill_notation(composition)
 
     return render_template('ms/sample_spectrum.html',
                            sample=sample,
@@ -243,6 +250,8 @@ def sample_spectrum(sample_id):
                            spectrum_neg_raw=spectra['-']['profile'],
                            tic_pos=spectra['+']['tic'],
                            tic_neg=spectra['-']['tic'],
+                           min_formula=min_formula,
+                           max_formula=max_formula,
                            adducts=ADDUCTS)
 
 @ms_bp.route('/sample/<int:sample_id>/spectrum/annotations')
