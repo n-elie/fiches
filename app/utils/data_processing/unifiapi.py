@@ -70,6 +70,89 @@ class CheckDataTypeMixin:
                 pass
                 #print(f.type, isinstance(f.type, ForwardRef))
 
+class UNIFIAPI:
+    def __init__(self, address, secret = "secret", certificate = None):
+        self.session = requests.Session()
+        self.session.verify =  certificate if certificate else True
+        self.base_address = f"https://{address}:48505/unifi/v1/"
+        self.token_address = f"https://{address}:48333/connect/token"
+        self.client_id = "resourceownerclient"
+        self.client_secret = secret
+        self.scope = "webapi"
+        self._token = None
+
+    def connect(self, username: str, password: str):
+        data = {
+            'grant_type': 'password',
+            'username': username,
+            'password': password,
+            'client_secret': self.client_secret,
+            'client_id': self.client_id
+        }
+        response = self.session.post(self.token_address, data)
+
+        # Got the response, check it is okay
+        if response.ok:
+            contents = response.json()
+            self._token = contents.get('access_token')
+            #print('Login sucessfull')
+        else:
+            raise ValueError('Authentication error, Response: ', response.status_code, ' ', response.reason, ' Text: ', response.text )
+
+    def call(self, request_url: str, stream:bool=False):
+        header = {'Authorization': 'Bearer ' + self._token}
+        if stream:
+            header['Accept'] = 'application/octet-stream'
+
+        url = self.base_address + request_url
+        if stream:
+            with self.session.get(url, headers=header, stream = True) as response:
+                result = b''
+                for n, chunk in enumerate(response.iter_content(chunk_size=1024*1024), start=1):
+                    result += chunk
+        else:
+            response = self.session.get(url, headers=header)
+
+            if not response.ok:                    
+                raise ValueError('Response: ', response.status_code, ' ', response.reason)
+
+            result = response.json()
+            result.pop('@odata.context', None)
+            result.pop('@odata.type', None)
+        
+        return result
+
+    def get_folders(self):
+        results = self.call('folders')
+        return [Folder(self, **r) for r in results.get('value', [])]
+
+    def get_folder_by_id(self, folder_id: str):
+        result = self.call(f'folders({folder_id})')
+        result.pop('@odata.context')
+        return Folder(self, **result)
+
+    def get_folder_by_path(self, path: str):
+        for folder in self.get_folders():
+            if folder.path == path:
+                return folder
+
+    def get_item_by_id(self, item_id: str):
+        result = self.call(f'items({item_id})')
+        return Item(self, **result)
+
+    def get_analysis_by_id(self, analysis_id: str):
+        result = self.call(f'analyses({analysis_id})')
+        return Analysis(self, **result)
+
+    def get_sampledata_by_id(self, sample_data_id: str):
+        result = self.call(f'sampledata({sample_data_id})')
+        return SampleData(self, **result)
+
+    def get_sampleresult_by_id(self, sample_result_id: str):
+        result = self.call(f'sampleresults({sample_result_id})')
+        return SampleResult(self, **result)
+
+
 #  'AnalysisMethod',
 #  'Report',
 #  'ReportTemplate',
@@ -338,85 +421,3 @@ class SpectrumInfos(CheckDataTypeMixin):
                 r.pop('@odata.type', None)
                 data.append(Spectrum(**r))
             return data
-        
-class UNIFIAPI:
-    def __init__(self, address, secret = "secret", certificate = None):
-        self.session = requests.Session()
-        self.session.verify =  certificate if certificate else True
-        self.base_address = f"https://{address}:48505/unifi/v1/"
-        self.token_address = f"https://{address}:48333/connect/token"
-        self.client_id = "resourceownerclient"
-        self.client_secret = secret
-        self.scope = "webapi"
-        self._token = None
-
-    def connect(self, username: str, password: str):
-        data = {
-            'grant_type': 'password',
-            'username': username,
-            'password': password,
-            'client_secret': self.client_secret,
-            'client_id': self.client_id
-        }
-        response = self.session.post(self.token_address, data)
-
-        # Got the response, check it is okay
-        if response.ok:
-            contents = response.json()
-            self._token = contents.get('access_token')
-            #print('Login sucessfull')
-        else:
-            raise ValueError('Authentication error, Response: ', response.status_code, ' ', response.reason, ' Text: ', response.text )
-
-    def call(self, request_url: str, stream:bool=False):
-        header = {'Authorization': 'Bearer ' + self._token}
-        if stream:
-            header['Accept'] = 'application/octet-stream'
-
-        url = self.base_address + request_url
-        if stream:
-            with self.session.get(url, headers=header, stream = True) as response:
-                result = b''
-                for n, chunk in enumerate(response.iter_content(chunk_size=1024*1024), start=1):
-                    result += chunk
-        else:
-            response = self.session.get(url, headers=header)
-
-            if not response.ok:                    
-                raise ValueError('Response: ', response.status_code, ' ', response.reason)
-
-            result = response.json()
-            result.pop('@odata.context', None)
-            result.pop('@odata.type', None)
-        
-        return result
-
-    def get_folders(self):
-        results = self.call('folders')
-        return [Folder(self, **r) for r in results.get('value', [])]
-
-    def get_folder_by_id(self, folder_id: str):
-        result = self.call(f'folders({folder_id})')
-        result.pop('@odata.context')
-        return Folder(self, **result)
-
-    def get_folder_by_path(self, path: str):
-        for folder in self.get_folders():
-            if folder.path == path:
-                return folder
-
-    def get_item_by_id(self, item_id: str):
-        result = self.call(f'items({item_id})')
-        return Item(self, **result)
-
-    def get_analysis_by_id(self, analysis_id: str):
-        result = self.call(f'analyses({analysis_id})')
-        return Analysis(self, **result)
-
-    def get_sampledata_by_id(self, sample_data_id: str):
-        result = self.call(f'sampledata({sample_data_id})')
-        return SampleData(self, **result)
-
-    def get_sampleresult_by_id(self, sample_result_id: str):
-        result = self.call(f'sampleresults({sample_result_id})')
-        return SampleResult(self, **result)

@@ -28,7 +28,7 @@ def download_spectra_to_openms(channel: SpectrumInfos) -> oms.MSExperiment:
         channel: SpectrumInfos object relative to where the spectra were extracted
         
     Returns:
-        oms.Experiment containing the downloaded spectra
+        oms.MSExperiment containing the downloaded spectra
     '''
     
     spectra = channel.data(stream=True)
@@ -74,7 +74,7 @@ def download_spectra_to_openms(channel: SpectrumInfos) -> oms.MSExperiment:
     exp.updateRanges()
     return exp
 
-def average_spectrum(exp: oms.Experiment, rt_range: RTRange = None) -> oms.MSSpectrum:
+def average_spectrum(exp: oms.MSExperiment, rt_range: RTRange = None) -> oms.MSSpectrum:
     '''Compute the average spectrum from all the spectra inside the experiment or a subset
     if an Retention Time range is provided.
     
@@ -172,7 +172,7 @@ def centroid_and_lock_mass_correct(analyte_exp: oms.MSExperiment, lockmass_exp: 
     ic.applyTransformation(analyte_profile, [1], trafo)
     return analyte_cent, analyte_profile    
 
-def filter_centroid_peaks(spectrum: oms.MSSpecctrum, abs_threshold: int=1e4, rel_threshold:float=.01):
+def filter_centroid_peaks(spectrum: oms.MSSpectrum, abs_threshold: int=1e4, rel_threshold:float=.01):
     """
     Remove peaks below theshold, deisotope and remove uncharged ions
     """
