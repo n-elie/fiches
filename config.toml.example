@@ -23,7 +23,7 @@ bind_dn = "cn=admin,dc=example,dc=com"
 bind_password = ""
 user_search_base = "ou=users,dc=example,dc=com"
 user_attributes = ["cn", "mail", "uid", "ou"]
-team_attribute = "icsnEquipeNum"
+team_attribute = ""
 
 # -----------------------------------------------------------------------------
 # Application Flask
@@ -36,6 +36,7 @@ max_content_length = 16777216        # Taille max des uploads (16 Mo en octets)
 port = 5000                            # Port de l'application
 debug = false                           # Mode debug
 admin_users = ["admin"]               # Utilisateurs administrateurs
+logo = 'logo.png'    # Logo (dans static/images)
 login_rate_limit = "5 per minute"                  # Limite de tentatives sur /login
 formulas_rate_limit = "3 per minute"               # Limite de tentatives pour /ms/sample/<sample_id>/spectrum/formulas
 pdf_rate_limit = "5 per minute"                    # Limite de tentatives pour la génération de PDFs
@@ -43,14 +44,8 @@ ratelimit_db = 2     # DB 2 dédiée au rate limiting (même Redis, même passwo
 # ratelimit_storage = "redis://:<password-échappé>@localhost:6379/2"  # alternative : URL complète explicite
 ratelimit_enabled = true                           # false pour désactiver en dev
 behind_proxy = false
-
-# -----------------------------------------------------------------------------
-# Pagination
-# -----------------------------------------------------------------------------
-
-[pagination]
-samples = 20
-users = 20
+samples_per_page = 20
+user_per_page = 20
 
  -----------------------------------------------------------------------------
 # Services d'analyse
