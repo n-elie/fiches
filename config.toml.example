@@ -35,6 +35,10 @@ allowed_extensions = ["cdx", "cdxml", "mol", "sdf"]  # Extensions autorisées
 max_content_length = 16777216        # Taille max des uploads (16 Mo en octets)
 port = 5000                            # Port de l'application
 debug = false                           # Mode debug
+# Cookies de session "Secure" (implique HTTPS). Mettre false UNIQUEMENT si le
+# site est servi en HTTP pur (intranet interne sans TLS) :
+# session_cookie_secure = false
+# remember_cookie_secure = false        # par défaut = session_cookie_secure
 admin_users = ["admin"]               # Utilisateurs administrateurs
 logo = 'logo.png'    # Logo (dans static/images)
 login_rate_limit = "5 per minute"                  # Limite de tentatives sur /login

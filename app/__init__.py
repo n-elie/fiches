@@ -157,7 +157,12 @@ def create_app():
             "style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data:"
         )
-        resp.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
+        # HSTS uniquement sur une connexion chiffrée : en HTTP pur les
+        # navigateurs l'ignorent de toute façon, et ne pas l'envoyer en clair
+        # évite de "verrouiller" en HTTPS des clients qui auraient un jour
+        # accédé au site via TLS.
+        if request.is_secure:
+            resp.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
         return resp
 
     return app
