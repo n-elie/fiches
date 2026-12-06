@@ -95,7 +95,6 @@ class Config:
         self._load_config(config_path)
         
         # Prevent click-jacking
-        self.SESSION_COOKIE_SECURE = True
         self.SESSION_COOKIE_SAMESITE = 'Lax'
 
         # Initialiser les propriétés
@@ -160,6 +159,14 @@ class Config:
         if not key or key == 'your-secret-key-here':
             raise RuntimeError("Set a strong, random secret_key in config.toml")
         self.SECRET_KEY = key
+        
+        # Cookies "Secure" par défaut : le navigateur n'envoie alors le cookie de
+        # session que sur HTTPS. Passer à false UNIQUEMENT pour un déploiement
+        # interne servi en HTTP pur (sans TLS).
+        self.SESSION_COOKIE_SECURE = bool(app_config.get('session_cookie_secure', True))
+        self.REMEMBER_COOKIE_SECURE = bool(
+            app_config.get('remember_cookie_secure', self.SESSION_COOKIE_SECURE)
+        )
         
         self.UPLOAD_FOLDER = os.path.join(
             os.path.dirname(__file__),
