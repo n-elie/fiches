@@ -247,7 +247,7 @@
                                                checked>
                                         <label class="form-check-label small"
                                                for="rule-hc"
-                                               title="Keep only formulas with an H/C ratio in [0.1, 3.0] range">H/C</label>
+                                               title="{{ _('Keep only formulas with an H/C ratio in [0.1, 3.0] range') }}">H/C</label>
                                     </div>
                                     <div class="form-check form-check-inline mb-0">
                                         <input class="form-check-input formula-rule"
@@ -257,7 +257,7 @@
                                                checked>
                                         <label class="form-check-label small"
                                                for="rule-nops-c"
-                                               title="Keep only formulas with X/C ratios following these rules N/C<=4, O/C<=3, P/C<=2, S/C<=3">NOPS/C</label>
+                                               title="{{ _('Keep only formulas with X/C ratios following these rules N/C<=4, O/C<=3, P/C<=2, S/C<=3') }}">NOPS/C</label>
                                     </div>
                                     <div class="form-check form-check-inline mb-0">
                                         <input class="form-check-input formula-rule"
@@ -267,26 +267,27 @@
                                                checked>
                                         <label class="form-check-label small"
                                                for="rule-nops"
-                                               title="Keep only formulas with less than 20 heteroatoms">{{ _("Heteroatoms") }}</label>
+                                               title="{{ _('Keep only formulas with less than 20 heteroatoms') }}">{{ _("Heteroatoms") }}</label>
                                     </div>
                                     <div class="form-check form-check-inline mb-0">
                                         <input class="form-check-input formula-rule"
                                                type="checkbox"
                                                id="rule-rdbe"
-                                               title="Keep only formulas with an Rings and Double Bond Equivalents (RDBE) in [-1, 40] range"
                                                value="rdbe"
                                                checked>
-                                        <label class="form-check-label small" for="rule-rdbe">RDBE</label>
+                                        <label class="form-check-label small"
+											   for="rule-rdbe"
+											   title="{{ _('Keep only formulas with an Rings and Double Bond Equivalent (RDBE) in [-1, 40] range') }}">{{ _("RDBE") }}</label>
                                     </div>
                                     <div class="form-check form-check-inline mb-0">
                                         <input class="form-check-input formula-rule"
                                                type="checkbox"
                                                id="rule-integer-rdbe"
-                                               title="Keep only formulas with an integer RDBE"
                                                value="integer_rdbe"
                                                checked>
                                         <label class="form-check-label small"
-                                               for="rule-integer-rdbe">{{ _("LEWIS/SENIOR") }}</label>
+                                               for="rule-integer-rdbe"
+											   title="{{ _('Keep only formulas with an integer RDBE') }}">{{ _("LEWIS/SENIOR") }}</label>
                                     </div>
                                 </div>
                             </div>
@@ -316,7 +317,7 @@
                                                value="estimate-counts">
                                         <label class="form-check-label small"
                                                for="estimate-counts"
-                                               title="Estimate Cl, Br and S counts based on isotopic ratios">{{ _("Estimate Cl, Br and S counts") }}</label>
+                                               title="{{ _('Estimate Cl, Br and S counts based on isotopic ratios') }}">{{ _("Estimate Cl, Br and S counts") }}</label>
                                     </div>
 							</div>
                         </div>
