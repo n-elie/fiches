@@ -66,7 +66,6 @@ def download_spectra(self):
             api.connect(data_source_config['username'], data_source_config['password'])
             data_folder = api.get_folder_by_path(data_source_config['data_folder'])
             uuids = {str(sample.uuid): sample for sample in samples}
-            print(uuids)
             all_sample_items = [(item.description, item) for item in data_folder.items() if item.type == "SampleResult" and item.description in uuids]
             if not all_sample_items:
                 logger.info(f"No spectra found for the requested uuids.")
