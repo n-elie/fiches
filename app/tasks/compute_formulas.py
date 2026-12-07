@@ -69,6 +69,7 @@ def compute_spectrum_formulas(self, sample_id, params=None):
                                               tolerance=params.get('tolerance_ppm', 5),
                                               tolerance_unit='ppm',
                                               rules=params.get('rules'),
+                                              estimate_counts=params.get('estimate_counts', False),
                                               min_formula=params.get('min_formula'),
                                               max_formula=params.get('max_formula')):
                 db.session.add(PeakFormula(

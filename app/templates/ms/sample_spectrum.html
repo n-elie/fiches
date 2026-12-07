@@ -308,6 +308,17 @@
 									   value="{{ max_formula }}"
                                        style="width: 11rem">
                             </div>
+							<div>
+								<div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               id="estimate-counts"
+                                               value="estimate-counts">
+                                        <label class="form-check-label small"
+                                               for="estimate-counts"
+                                               title="Estimate Cl, Br and S counts based on isotopic ratios">{{ _("Estimate Cl, Br and S counts") }}</label>
+                                    </div>
+							</div>
                         </div>
                     </div>
                 </div>
@@ -940,11 +951,13 @@
                 const tol = parseFloat(document.getElementById('formula-tolerance').value);
                 const minF = document.getElementById('formula-min').value.trim();
                 const maxF = document.getElementById('formula-max').value.trim();
+				const estimate = document.getElementById('estimate-counts').checked;
                 return {
                     tolerance_ppm: (isNaN(tol) || tol <= 0) ? 5 : tol,
                     rules: Array.from(document.querySelectorAll('.formula-rule:checked')).map(function(cb) {
                         return cb.value;
                     }),
+					estimate_counts: estimate,
                     min_formula: minF || null,
                     max_formula: maxF || null
                 };

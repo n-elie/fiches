@@ -382,7 +382,10 @@ def _formula_task_params(payload):
         rules = [r for r in rules if r in FORMULA_RULES]
     else:
         return None
-    params = {'tolerance_ppm': tol, 'rules': rules, 'min_formula': None, 'max_formula': None}
+    estimate_counts = bool(payload.get('estimate_counts', False))
+    params = {'tolerance_ppm': tol, 'rules': rules,
+              'estimate_counts': estimate_counts,
+              'min_formula': None, 'max_formula': None}
     for key in ('min_formula', 'max_formula'):
         val = payload.get(key)
         if val is None:

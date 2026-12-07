@@ -570,26 +570,23 @@ def compute_formulas(spectrum: oms.MSSpectrum, mz: float,
                      neutral_mass: float, charge: int,
                      tolerance:int=5, tolerance_unit:str="ppm",
                      custom_composition:dict={}, limit:int=1000,
-                     rules=None, min_formula:str=None, max_formula:str=None):
-    # Estimate Cl/Br/S from isotopic ratios
-    isotopes_int = experimental_isotope_pattern(spectrum, mz, charge=charge)
-    ratio_m2_m = isotopes_int[2] / isotopes_int[0]
-    ratio_m1_m = isotopes_int[1] / isotopes_int[0]
-    estimated_counts = estimate_halogens_sulfur_from_m2(ratio_m2_m, ratio_m1_m)
-    max_counts = default_max_counts(neutral_mass)
-    for el in ('Cl', 'Br', 'S'):
-        max_counts[el] = estimated_counts[el]
-        
-    # Bornes de formules brutes min/max (comparaison élément par élément)
+                     rules=None, min_formula:str=None, max_formula:str=None,
+                     estimate_counts: bool = False):
+    # Bornes de formules brutes min/max
     min_counts = parse_formula_counts(min_formula) if min_formula else {'C': 1, 'H': 1}
-    if max_formula:
-        max_formula_counts = parse_formula_counts(max_formula)
-        for el in list(max_counts):
-            max_counts[el] = min(max_counts[el], max_formula_counts.get(el, 0))
-        # éléments supplémentaires hors SUPPORTED_ELEMENTS (ex. B) : cap = effectif de max_formula
-        for el, cnt in max_formula_counts.items():
-            if el not in max_counts:
-                max_counts[el] = cnt
+    max_counts = parse_formula_counts(max_formula) if max_formula else default_max_counts(neutral_mass)
+
+    if estimate_counts:
+        # Estimate Cl/Br/S from isotopic ratios
+        isotopes_int = experimental_isotope_pattern(spectrum, mz, charge=charge)
+        ratio_m2_m = isotopes_int[2] / isotopes_int[0]
+        ratio_m1_m = isotopes_int[1] / isotopes_int[0]
+        estimated_counts = estimate_halogens_sulfur_from_m2(ratio_m2_m, ratio_m1_m)
+     
+        for el in ('Cl', 'Br'):
+            min_counts[el] = max_counts[el] = estimated_counts[el]
+        min_counts['S'] = estimated_counts['S'] - 1
+        max_counts['S'] = estimated_counts['S'] + 1
     
     # Tolérance de masse : ppm par défaut, Da converti en ppm sinon
     if str(tolerance_unit).lower() == "ppm":
