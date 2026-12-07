@@ -137,7 +137,7 @@
                 margin-bottom: 1mm;
             }
 
-            .tic {
+            .bpi {
                 font-size: 7.5pt;
                 color: #7f8c8d;
                 margin: 0 0 1mm 0;
@@ -210,8 +210,8 @@
         <div class="spectrum-block">
             <h2>{{ _("Positive mode") }}</h2>
             {% if has_pos %}
-                {% if tic_pos is not none %}
-                    <p class="tic">{{ _("Total ion current") }} : {{ '%.3e'|format(tic_pos) }}</p>
+                {% if bpi_pos is not none %}
+                    <p class="bpi">{{ _("Base peak intensity") }} : {{ '%.3e'|format(bpi_pos) }}</p>
                 {% endif %}
                 <div class="spectrum">{{ svg_pos | safe }}</div>
             {% else %}
@@ -222,8 +222,8 @@
         <div class="spectrum-block">
             <h2>{{ _("Negative mode") }}</h2>
             {% if has_neg %}
-                {% if tic_neg is not none %}
-                    <p class="tic">{{ _("Total ion current") }} : {{ '%.3e'|format(tic_neg) }}</p>
+                {% if bpi_neg is not none %}
+                    <p class="bpi">{{ _("Base peak intensity") }} : {{ '%.3e'|format(bpi_neg) }}</p>
                 {% endif %}
                 <div class="spectrum">{{ svg_neg | safe }}</div>
             {% else %}
