@@ -1,7 +1,6 @@
 import logging
 import smtplib
 from datetime import datetime
-from email.message import EmailMessage
 
 from celery import shared_task
 from flask import current_app

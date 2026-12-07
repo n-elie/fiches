@@ -1,5 +1,8 @@
 import logging
+from email.message import EmailMessage
+
 from flask import current_app
+
 from ..models import db, User
 
 logger = logging.getLogger(__name__)
