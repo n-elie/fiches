@@ -248,8 +248,8 @@ def sample_spectrum(sample_id):
                            spectrum_neg=spectra['-']['centroid'],
                            spectrum_pos_raw=spectra['+']['profile'],
                            spectrum_neg_raw=spectra['-']['profile'],
-                           tic_pos=spectra['+']['tic'],
-                           tic_neg=spectra['-']['tic'],
+                           bpi_pos=spectra['+']['bpi'],
+                           bpi_neg=spectra['-']['bpi'],
                            min_formula=min_formula,
                            max_formula=max_formula,
                            adducts=ADDUCTS)

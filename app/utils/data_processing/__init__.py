@@ -40,15 +40,13 @@ def download_spectra_to_openms(channel: SpectrumInfos) -> oms.MSExperiment:
         spectrum.setMSLevel(1)
         spectrum.setRT(spec.retentionTime)
         spectrum.set_peaks((spec.valuesX, spec.valuesY))
-        peaks = spectrum.get_peaks()
-        tic = peaks[1].sum()
-        spectrum.setMetaValue("total ion current", tic.astype(float))
-        bpi = peaks[1].max()
+        spectrum.setMetaValue("total ion current", spectrum.get_tic())
+        bpi_mz, bpi = spectrum.get_base_peak()
         spectrum.setMetaValue("base peak intensity", bpi.astype(float))
-        bpi_mz = peaks[0][peaks[1]==bpi][0]
         spectrum.setMetaValue("base peak m/z", bpi_mz.astype(float))
-        spectrum.setMetaValue("lowest observed m/z", peaks[0].min())
-        spectrum.setMetaValue("highest observed m/z", peaks[0].max())
+        mzs = spectrum.get_mz_array()
+        spectrum.setMetaValue("lowest observed m/z", mzs.min())
+        spectrum.setMetaValue("highest observed m/z", mzs.max())
         spectrum.setType(oms.SpectrumSettings.SpectrumType.PROFILE)
         
         settings = spectrum.getInstrumentSettings()
@@ -100,7 +98,15 @@ def average_spectrum(exp: oms.MSExperiment, rt_range: RTRange = None) -> oms.MSS
     merger.setParameters(param)
     merger.mergeSpectraBlockWise(average_exp)
     
-    return average_exp.getSpectra()[0]
+    spectrum = average_exp.getSpectra()[0]
+    bpi_mz, bpi = spectrum.get_base_peak()
+    spectrum.setMetaValue("base peak intensity", bpi.astype(float))
+    spectrum.setMetaValue("base peak m/z", bpi_mz.astype(float))
+    mzs = spectrum.get_mz_array()
+    spectrum.setMetaValue("lowest observed m/z", mzs.min())
+    spectrum.setMetaValue("highest observed m/z", mzs.max())
+    
+    return spectrum
     
 def centroid_experiment(exp: oms.MSExperiment, signal_to_noise: float = 1.0) -> oms.MSExperiment:
     '''Centroid all MS1 profile spectra of an experiment with PeakPickerHiRes
@@ -253,13 +259,14 @@ def load_mzml_spectra(mzml_file: str, return_scan:bool=True, return_data:bool=Tr
         - 'centroid': list of peaks {'x', 'y'} from the centroid spectra
         - 'profile': list of peaks {'x', 'y'} from the profile spectra (raw data)
         - 'tic': max "total ion current" meta value of the profile spectra (None if absent)
+        - 'bpi': max "base peak intensity" meta value of the profile spectra (None if absent)
         - 'scan': oms.MSSpectrum containing the spectrum (profile spectrum preferred over centroid)
     '''
     exp = oms.MSExperiment()
     oms.MzMLFile().load(mzml_file, exp)
 
     spectra = {
-        key: {'centroid': [], 'profile': [], 'tic': None, 'scan': None}
+        key: {'centroid': [], 'profile': [], 'tic': None, 'bpi': None, 'scan': None}
         for key in ('+', '-')
     }
     for spec in exp.getSpectra():
@@ -286,6 +293,9 @@ def load_mzml_spectra(mzml_file: str, return_scan:bool=True, return_data:bool=Tr
                 if spec.metaValueExists("total ion current"):
                     value = float(spec.getMetaValue("total ion current"))
                     entry['tic'] = value if entry['tic'] is None else max(entry['tic'], value)
+                if spec.metaValueExists("base peak intensity"):
+                    value = float(spec.getMetaValue("base peak intensity"))
+                    entry['bpi'] = value if entry['bpi'] is None else max(entry['bpi'], value)
         if return_scan and (entry['scan'] is None or spec_type == oms.SpectrumSettings.SpectrumType.PROFILE):
             entry['scan'] = spec
     return spectra
