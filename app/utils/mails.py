@@ -1,4 +1,5 @@
 import logging
+import smtplib
 from email.message import EmailMessage
 
 from flask import current_app

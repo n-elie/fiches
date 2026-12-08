@@ -1,5 +1,4 @@
 import logging
-import smtplib
 from datetime import datetime
 
 from celery import shared_task
