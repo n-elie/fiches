@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-08 13:30+0100\n"
-"PO-Revision-Date: 2026-12-08 13:30+0100\n"
+"POT-Creation-Date: 2026-12-08 14:03+0100\n"
+"PO-Revision-Date: 2026-12-08 14:03+0100\n"
 "Last-Translator: \n"
 "Language-Team: fr <LL@li.org>\n"
 "Language: fr\n"
@@ -512,7 +512,7 @@ msgid "Login in"
 msgstr "Connexion"
 
 #: app/templates/base.html:198 app/templates/ms/import_samples.html:78
-#: app/templates/ms/sample_spectrum.html:572
+#: app/templates/ms/sample_spectrum.html:575
 msgid "Close"
 msgstr "Fermer"
 
@@ -674,12 +674,12 @@ msgstr "Solvants"
 msgid "Chemical structure"
 msgstr "Structure chimique"
 
-#: app/templates/ms/sample_spectrum.html:186 app/templates/sample_detail.html:324
+#: app/templates/ms/sample_spectrum.html:188 app/templates/sample_detail.html:324
 #: app/templates/sample_submit.html:86
 msgid "Molecular formula"
 msgstr "Formule brute"
 
-#: app/templates/ms/sample_spectrum.html:192
+#: app/templates/ms/sample_spectrum.html:194
 #: app/templates/pdf/spectrum_report.html:187 app/templates/sample_detail.html:338
 #: app/utils/pdf/analysis_sheet.py:153
 msgid "Exact mass"
@@ -782,7 +782,7 @@ msgstr "Ajoutez des notes à propos de l'échantillon..."
 msgid "Enter information useful for the operator (max. %(maxlen)s characters)"
 msgstr "Entrez des informations utiles pour l'opérateur (max. %(maxlen)s caractères)"
 
-#: app/templates/admin/create_user.html:136 app/templates/ms/sample_spectrum.html:588
+#: app/templates/admin/create_user.html:136 app/templates/ms/sample_spectrum.html:591
 #: app/templates/sample_submit.html:119
 msgid "Save"
 msgstr "Sauvegarder"
@@ -855,7 +855,7 @@ msgstr "Rechercher..."
 msgid "Filter"
 msgstr "Filtrer"
 
-#: app/templates/ms/sample_spectrum.html:422 app/templates/samples.html:136
+#: app/templates/ms/sample_spectrum.html:425 app/templates/samples.html:136
 msgid "Select all"
 msgstr "Sélectionner tout"
 
@@ -869,7 +869,7 @@ msgstr[0] "Utilisateur"
 msgstr[1] "Utilisateurs"
 
 #: app/templates/admin/sample_list.html:94 app/templates/ms/import_samples.html:91
-#: app/templates/ms/sample_spectrum.html:383 app/templates/pdf/analysis_sheet.html:168
+#: app/templates/ms/sample_spectrum.html:386 app/templates/pdf/analysis_sheet.html:168
 #: app/templates/pdf/spectrum_report.html:183
 #: app/templates/pdf/spectrum_report.html:282 app/templates/samples.html:143
 msgid "Formula"
@@ -1567,52 +1567,52 @@ msgstr "Aucune donnée n'est disponible pour cette polarité."
 msgid "Negative mode"
 msgstr "Mode négatif"
 
-#: app/templates/ms/sample_spectrum.html:181
+#: app/templates/ms/sample_spectrum.html:182
 msgid "Click to enlarge"
 msgstr "Cliquez pour agrandir"
 
-#: app/templates/ms/sample_spectrum.html:202
+#: app/templates/ms/sample_spectrum.html:205
 msgid "Structure"
 msgstr "Structure"
 
-#: app/templates/ms/sample_spectrum.html:210
+#: app/templates/ms/sample_spectrum.html:213
 msgid "mzML"
 msgstr "mzML"
 
-#: app/templates/ms/sample_spectrum.html:218
+#: app/templates/ms/sample_spectrum.html:221
 msgid "Details"
 msgstr "Détails"
 
-#: app/templates/ms/sample_spectrum.html:228
+#: app/templates/ms/sample_spectrum.html:231
 msgid "Adduct assignment"
 msgstr "Attribution d'adduits"
 
-#: app/templates/ms/sample_spectrum.html:231
+#: app/templates/ms/sample_spectrum.html:234
 msgid "Click a peak: a window opens next to it to assign an adduct."
 msgstr "Cliquez sur un pic : une fenêtre s'ouvre à côté pour lui attribuer un adduit."
 
-#: app/templates/ms/sample_spectrum.html:233
+#: app/templates/ms/sample_spectrum.html:236
 msgid "Saved annotations"
 msgstr "Sauver les annotations"
 
-#: app/templates/ms/sample_spectrum.html:236
+#: app/templates/ms/sample_spectrum.html:239
 #: app/templates/pdf/spectrum_report.html:257
 msgid "No annotation yet."
 msgstr "Aucune annotation."
 
-#: app/templates/ms/sample_spectrum.html:248
+#: app/templates/ms/sample_spectrum.html:251
 msgid "Tolerance (ppm)"
 msgstr "Tolérance (ppm)"
 
-#: app/templates/ms/sample_spectrum.html:258
+#: app/templates/ms/sample_spectrum.html:261
 msgid "Rules"
 msgstr "Règles"
 
-#: app/templates/ms/sample_spectrum.html:268
+#: app/templates/ms/sample_spectrum.html:271
 msgid "Keep only formulas with an H/C ratio in [0.1, 3.0] range"
 msgstr "Garder uniquement les formules avec un ratio H/C dans la plage [0.1, 3.0]"
 
-#: app/templates/ms/sample_spectrum.html:278
+#: app/templates/ms/sample_spectrum.html:281
 msgid ""
 "Keep only formulas with X/C ratios following these rules N/C<=4, O/C<=3, P/C<=2, S/"
 "C<=3"
@@ -1620,103 +1620,103 @@ msgstr ""
 "Garder uniquement les formules avec des ratios X/C suivant les règles N/C<=4, O/"
 "C<=3, P/C<=2, S/C<=3"
 
-#: app/templates/ms/sample_spectrum.html:288
+#: app/templates/ms/sample_spectrum.html:291
 msgid "Keep only formulas with less than 20 heteroatoms"
 msgstr "Garder uniquement les formules avec moins de 20 hétéroatomes"
 
-#: app/templates/ms/sample_spectrum.html:288
+#: app/templates/ms/sample_spectrum.html:291
 msgid "Heteroatoms"
 msgstr "Hétéroatomes"
 
-#: app/templates/ms/sample_spectrum.html:298
+#: app/templates/ms/sample_spectrum.html:301
 msgid ""
 "Keep only formulas with an Rings and Double Bond Equivalent (RDBE) in [-1, 40] range"
 msgstr ""
 "Garder uniquement les formules avec un `Rings and Double Bond Equivalent` (RDBE) "
 "dans la plage [-1, 40]"
 
-#: app/templates/ms/sample_spectrum.html:298
+#: app/templates/ms/sample_spectrum.html:301
 msgid "RDBE"
 msgstr "RDBE"
 
-#: app/templates/ms/sample_spectrum.html:308
+#: app/templates/ms/sample_spectrum.html:311
 msgid "Keep only formulas with an integer RDBE"
 msgstr "Garder uniquement les formules avec un RDBE entier"
 
-#: app/templates/ms/sample_spectrum.html:308
+#: app/templates/ms/sample_spectrum.html:311
 msgid "LEWIS/SENIOR"
 msgstr "LEWIS/SENIOR"
 
-#: app/templates/ms/sample_spectrum.html:313
+#: app/templates/ms/sample_spectrum.html:316
 msgid "Min formula"
 msgstr "Formule min"
 
-#: app/templates/ms/sample_spectrum.html:322
+#: app/templates/ms/sample_spectrum.html:325
 msgid "Max formula"
 msgstr "Formule max"
 
-#: app/templates/ms/sample_spectrum.html:338
+#: app/templates/ms/sample_spectrum.html:341
 msgid "Estimate Cl, Br and S counts based on isotopic ratios"
 msgstr "Estimer le nombre de Cl, Br et S à partir des ratios isotopiques"
 
-#: app/templates/ms/sample_spectrum.html:338
+#: app/templates/ms/sample_spectrum.html:341
 msgid "Estimate Cl, Br and S counts"
 msgstr "Estimer le nombre de Cl, Br et S"
 
-#: app/templates/ms/sample_spectrum.html:351
+#: app/templates/ms/sample_spectrum.html:354
 msgid "Determine brute formulas of annotated peaks"
 msgstr "Déterminer les formules brutes des pics annotés"
 
-#: app/templates/ms/sample_spectrum.html:355
+#: app/templates/ms/sample_spectrum.html:358
 msgid "Export PDF"
 msgstr "Exporter en PDF"
 
-#: app/templates/ms/sample_spectrum.html:380
+#: app/templates/ms/sample_spectrum.html:383
 #: app/templates/pdf/spectrum_report.html:239
 msgid "Polarity"
 msgstr "Polarité"
 
-#: app/templates/ms/sample_spectrum.html:382
+#: app/templates/ms/sample_spectrum.html:385
 #: app/templates/pdf/spectrum_report.html:241
 #: app/templates/pdf/spectrum_report.html:281
 msgid "Adduct"
 msgstr "Adduit"
 
-#: app/templates/ms/sample_spectrum.html:398 app/templates/ms/sample_spectrum.html:706
+#: app/templates/ms/sample_spectrum.html:401 app/templates/ms/sample_spectrum.html:709
 #: app/templates/pdf/spectrum_report.html:313
 msgid "No formula found."
 msgstr "Aucune formule trouvée."
 
-#: app/templates/ms/sample_spectrum.html:420
+#: app/templates/ms/sample_spectrum.html:423
 #, python-format
 msgid "Relative intensity (%%)"
 msgstr "Intensité relative (%%)"
 
-#: app/templates/ms/sample_spectrum.html:421
+#: app/templates/ms/sample_spectrum.html:424
 msgid "Restore zoom"
 msgstr "Restaurer le zoom"
 
-#: app/templates/ms/sample_spectrum.html:423
+#: app/templates/ms/sample_spectrum.html:426
 msgid "Clear selection"
 msgstr "Effacer la sélection"
 
-#: app/templates/ms/sample_spectrum.html:424
+#: app/templates/ms/sample_spectrum.html:427
 msgid "Show/hide centroided peaks"
 msgstr "Afficher/masquer les pics centroidés"
 
-#: app/templates/ms/sample_spectrum.html:531
+#: app/templates/ms/sample_spectrum.html:534
 msgid "Remove"
 msgstr "Supprimer"
 
-#: app/templates/ms/sample_spectrum.html:704
+#: app/templates/ms/sample_spectrum.html:707
 msgid "Computing formulas..."
 msgstr "Calcul des formules en cours..."
 
-#: app/templates/ms/sample_spectrum.html:705
+#: app/templates/ms/sample_spectrum.html:708
 msgid "Formula computation failed."
 msgstr "Échec du calcul des formules."
 
-#: app/templates/ms/sample_spectrum.html:859
+#: app/templates/ms/sample_spectrum.html:862
 msgid "Formula of the sample"
 msgstr "Formule de l'échantillon"
 

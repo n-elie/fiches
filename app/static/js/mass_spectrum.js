@@ -182,7 +182,7 @@
                     nameGap: 45,
                     min: 0,
                     max: yMaxOrig,
-					axisLabel: {
+                    axisLabel: {
                         formatter: v => (v > 100 ? '' : v.toFixed(0))
                     },
                     splitLine: {
