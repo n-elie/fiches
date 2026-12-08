@@ -91,7 +91,7 @@ server = "localhost"
 username = "user"
 password = ""
 data_folder = "root"
-certificate = "some-file.perm"
+certificate = "some-file.pem"
 
 [services.ms.data_source.lockmass]
 formula = "C28H37N5O7"  # Leucine Enkephaline
