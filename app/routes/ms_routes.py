@@ -328,9 +328,16 @@ def delete_annotation(sample_id, annotation_id):
     sample = db.get_or_404(MSSample, sample_id)
     if sample.user_id != current_user.id and not current_user.is_admin:
         return jsonify({'error': _('Access denied')}), 403
+    
     row = db.get_or_404(PeakAnnotation, annotation_id)
     if row.sample_id != sample_id:
         return jsonify({'error': _('Invalid annotation')}), 400
+    
+    # Supprimer d'abord les formules brutes liées (annotation_id est NOT NULL :
+    # ne pas compter sur la cascade ORM seule)
+    db.session.execute(
+        db.delete(PeakFormula).where(PeakFormula.annotation_id == row.id)
+    )
     db.session.delete(row)
     db.session.commit()
     return jsonify({'ok': True})
