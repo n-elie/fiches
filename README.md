@@ -1,9 +1,9 @@
-# Fiches — Analysis Management (MS & NMR)
+# ASAP — Automated Scientific Analysis Platform (MS & NMR)
 
 Flask web application for managing chemical analysis requests from two departments:
 **mass Spectrometry (MS)** and **NMR**. Multilingual interface: **English (default) / French**.
 
-## Organisation du projet
+## Project Organisation
 
 ```
 fiches/

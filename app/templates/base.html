@@ -4,7 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>{% block title %}{% endblock %}{% if self.title()|trim %} - {% endif %}{{ _("Chemical Analysis Service") }}</title>
+        <title>{% block title %}{% endblock %}{% if self.title()|trim %} - {% endif %}{{ _("ASAP - Automated Scientific Analysis Platform") }}</title>
         <link rel="icon" type="image/svg+xml" href="/favicon.svg">
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/bootstrap.custom.min.css') }}">
@@ -18,7 +18,7 @@
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
             <div class="container-fluid">
                 <a class="navbar-brand" href="{{ url_for("main.index") }}">
-                    <i class="fas fa-vial"></i> {{ _("Chemical Analysis Service") }}
+					<span class="logo"><img class="logo__img" src="{{ url_for('static', filename='images/logo-brand.svg') }}" alt="ASAP logo"><span/> {{ _("ASAP") }}
                 </a>
                 <button class="navbar-toggler"
                         type="button"

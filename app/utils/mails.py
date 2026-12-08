@@ -55,7 +55,7 @@ def send_mail_to_admins(subject: str, body: str, error_key: str | None = None):
         if not admin.email:
             continue
         try:
-            send_mail(admin.email, f"[fiches] {subject}", body)
+            send_mail(admin.email, f"[ASAP] {subject}", body)
             sent += 1
         except Exception as e:
             logger.error("Mail d'erreur admin -> %s a échoué: %s", admin.username, e)

@@ -18,7 +18,7 @@ def on_task_failure(sender=None, task_id=None, exception=None, **kw):
     send_mail_to_admins(
         subject=f"Échec de la tâche {sender.name}",
         body=f"Tâche : {sender.name}\nID : {task_id}\nErreur : {exception!r}",
-        error_key=f"fiches:task-error-mail:{sender.name}",  # antispam : 1 mail/heure/tâche
+        error_key=f"asap:task-error-mail:{sender.name}",  # antispam : 1 mail/heure/tâche
     )
 
 def init_celery(app):

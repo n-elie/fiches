@@ -85,7 +85,7 @@ def create_app():
     # Journaliser les erreurs complètes dans un fichier en production
     if not app.debug:
         os.makedirs('logs', exist_ok=True)
-        handler = RotatingFileHandler('logs/fiches.log', maxBytes=1_000_000, backupCount=5)
+        handler = RotatingFileHandler('logs/asap.log', maxBytes=1_000_000, backupCount=5)
         handler.setLevel(logging.ERROR)
         handler.setFormatter(SanitizingFormatter('%(asctime)s %(levelname)s %(name)s: %(message)s'))
         app.logger.addHandler(handler)

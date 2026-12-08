@@ -1,6 +1,11 @@
 /* Composants spécifiques de l'application, surcouche du Bootstrap compilé
    (app/static/css/bootstrap.custom.min.css, voir app/static/scss/custom.scss) */
 
+/* Logo */
+.logo__img {
+	height: 2rem;
+}
+
 /* Badges de statut des échantillons (couleurs d'origine) */
 .status-badge {
     display: inline-flex;
@@ -182,9 +187,7 @@
 /* Bannière de la page d'accueil : hauteur limitée pour garder le contenu
    (bouton de connexion) visible sans scroller */
 .home-banner {
-    width: 100%;
     max-height: 40vh;
-    object-fit: cover;
 }
 
 /* Pied de page */
