@@ -186,7 +186,7 @@ class PeakFormula(db.Model):
     __tablename__ = 'peak_formulas'
 
     id = db.Column(db.Integer, primary_key=True)
-    annotation_id = db.Column(db.Integer, db.ForeignKey('peak_annotations.id'), nullable=False, index=True)
+    annotation_id = db.Column(db.Integer, db.ForeignKey('peak_annotations.id', ondelete='CASCADE'), nullable=False, index=True)
     formula = db.Column(db.String(100), nullable=False)
     neutral_mass = db.Column(db.Float, nullable=True)
     mz_exp = db.Column(db.Float, nullable=True)
