@@ -124,14 +124,22 @@
             }
 
             function setAnnotations(annotMap) {
-                chart.setOption({
-                    series: [{
-                        itemPayload: {
-                            annotations: annotMap || {}
-                        }
-                    }]
-                });
-            }
+				// setOption fusionne les objets : neutraliser explicitement les anciennes
+				// clés, sinon les annotations supprimées resteraient affichées sur le spectre
+				const prev = (chart.getOption().series[0].itemPayload || {}).annotations || {};
+				const next = annotMap || {};
+				const merged = Object.assign({}, prev, next);
+				Object.keys(prev).forEach(k => {
+					if (!next[k]) merged[k] = null;  // annotation supprimée -> plus de label ni de couleur
+				});
+				chart.setOption({
+					series: [{
+						itemPayload: {
+							annotations: merged
+						}
+					}]
+				});
+			}
 
             let centroidVisible = true;
 

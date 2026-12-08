@@ -545,6 +545,11 @@
                                 annotations = annotations.filter(x => x.id !== a.id);
                                 renderAnnotationsList();
                                 applyAnnotationsToCharts();
+								// Met à jour la liste des formules brutes :
+								// celles liées à l'annotation supprimée disparaissent (cascade en base)
+								if (formulaRows.some(r => r.annotation_id === a.id)) {
+									renderFormulaRows(formulaRows.filter(r => r.annotation_id !== a.id));
+								}
                             })
                             .catch(function(err) {
                                 console.error(err);

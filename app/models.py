@@ -198,7 +198,7 @@ class PeakFormula(db.Model):
     rms = db.Column(db.Float, nullable=True)
     computed_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    annotation = db.relationship('PeakAnnotation', backref='formulas')
+    annotation = db.relationship('PeakAnnotation', backref=db.backref('formulas', cascade='all, delete-orphan'))
 
     def __repr__(self):
         return f'<PeakFormula {self.formula} (annotation {self.annotation_id})>'

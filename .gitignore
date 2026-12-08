@@ -249,3 +249,5 @@ app/static/css/bootstrap.custom*.css
 
 # Redis config
 redis.conf
+
+app/static/images/logo_*.png
