@@ -5,7 +5,7 @@ from celery import shared_task
 from flask import current_app
 from flask_babel import gettext as _, ngettext, force_locale
 
-from ..models import db, User, Sample
+from ..models import db, User, Sample, SampleStatus
 from ..utils.errors import sanitize_log
 from ..utils.mails import send_mail
 
@@ -29,6 +29,7 @@ def notify_analysed_samples():
             continue
         stmt = db.select(Sample).where(
             Sample.user_id == user.id,
+            Sample.status == SampleStatus.analysed,
             Sample.analysed_at.isnot(None),
         )
         if user.last_analysis_notification is not None:
