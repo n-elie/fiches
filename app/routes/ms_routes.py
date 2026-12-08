@@ -252,7 +252,8 @@ def sample_spectrum(sample_id):
                            bpi_neg=spectra['-']['bpi'],
                            min_formula=min_formula,
                            max_formula=max_formula,
-                           adducts=ADDUCTS)
+                           adducts=ADDUCTS,
+                           has_mzml=os.path.exists(mzml_file))
 
 @ms_bp.route('/sample/<int:sample_id>/spectrum/annotations')
 @login_required
@@ -500,6 +501,39 @@ def spectrum_export_pdf(sample_id):
         report_error(e, _('Error while generating the PDF.'))
         return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
 
+def _is_valid_mzml(path):
+    """Vérifie qu'un fichier est un mzML valide (parse complet via pyopenms)."""
+    try:
+        exp = oms.MSExperiment()
+        oms.MzMLFile().load(path, exp)
+        return True
+    except Exception as e:
+        logger.error(f"Fichier mzML invalide {path}: {e}")
+        return False
+
+@ms_bp.route('/sample/<int:sample_id>/spectrum/mzml')
+@login_required
+def sample_spectrum_mzml(sample_id):
+    """Télécharger le fichier mzML brut de l'échantillon (propriétaire ou admin uniquement)."""
+
+    sample = db.get_or_404(MSSample, sample_id)
+
+    if sample.user_id != current_user.id and not current_user.is_admin:
+        flash(_('Access denied'), 'error')
+        return redirect(url_for('main.index'))
+
+    mzml_file = os.path.join(current_app.config['UPLOAD_FOLDER'], 'ms', 'spectra', f'{sample.id}.mzML')
+    if not os.path.exists(mzml_file):
+        flash(_('The spectrum file doest not exist.'), 'error')
+        return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
+
+    if not _is_valid_mzml(mzml_file):
+        flash(_('The spectrum file is not a valid mzML file.'), 'error')
+        return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
+
+    return send_from_directory(os.path.dirname(mzml_file), os.path.basename(mzml_file),
+                               as_attachment=True,
+                               download_name=f'{sample.reference}.mzML')
 
 @ms_bp.route('/sample/<int:sample_id>/edit', methods=['GET', 'POST'])
 @login_required
