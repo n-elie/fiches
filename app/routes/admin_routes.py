@@ -736,3 +736,13 @@ def export_stats_excel():
         as_attachment=True,
         download_name=f'stats_completed_{datetime.now().strftime("%Y%m%d_%H%M%S")}.xlsx'
     )
+    
+@admin_bp.route('/tasks/download-spectra', methods=['POST'])
+@login_required
+def run_download_spectra():
+    """Déclenche immédiatement la tâche Celery de téléchargement des spectres UNIFI
+    (lancée automatiquement toutes les heures par Celery Beat)."""
+    from ..tasks.download_spectra import download_spectra
+    task = download_spectra.delay()
+    flash(_('Spectra download task started (id: %(id)s)', id=task.id), 'success')
+    return redirect(url_for('admin.dashboard'))

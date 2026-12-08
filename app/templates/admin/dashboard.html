@@ -170,6 +170,12 @@
                         <i class="fas fa-broom"></i> {{ _("Delete orphan files") }}
                     </button>
                 </form>
+				<form method="post" action="{{ url_for('admin.run_download_spectra') }}">
+					<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+					<button type="submit" class="btn btn-outline-primary">
+						<i class="fas fa-play"></i> {{ _("Download UNIFI spectra now") }}
+					</button>
+				</form>
             </div>
         </div>
 
