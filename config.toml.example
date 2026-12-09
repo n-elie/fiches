@@ -77,6 +77,11 @@ name.fr = "Service de spectrométrie de masse"
 responsible = "Someone"
 phone = "1234"
 
+[services.ms.instrument]
+name = "<Instrument>"
+type = "<Type>"
+vendor = "<Vendor>"
+
 [services.ms.solvents]
 CH2Cl2 = "CH<sub>2</sub>Cl<sub>2</sub>"
 MeOH.en = "Methanol"

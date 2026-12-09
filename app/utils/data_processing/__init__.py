@@ -11,7 +11,7 @@ from pyopenms.Constants import PROTON_MASS_U
 from .unifiapi import Spectrum, SpectrumInfos, UNIFIAPI
 
 DEFAULT_LOCKSPRAY_FORMULA = "C28H37N5O7"
-DEFAULT_MAX_RAW_POINTS = 10000  # plafond de points affichés pour le spectre brut (profilé) en fond
+DEFAULT_MAX_RAW_POINTS = 10_000  # plafond de points affichés pour le spectre brut (profilé) en fond
 TRACE_NAME_RE = re.compile(r"[0-9:\s]*([A-Za-z\s]+)(\([\d\-]+\)[0-9A-Z\+\-])?")
 
 @dataclass
@@ -20,6 +20,24 @@ class RTRange:
     
     low: float
     high: float
+
+def str_to_ionization_method(method_str: str) -> oms.IonSource.IonizationMethod:
+    '''Convert an a string to openms.IonSource.IonizationMethod
+    
+    Args:
+        method_str: A string reprensenting a ionisation methode ("ESI", "APCI", ...)
+        
+    Returns:
+        The corresponding openms.IonSource.IonizationMethod.
+        oms.IonSource.IonizationMethod.IONMETHODNULL if no correspondance is found.
+    '''
+    
+    key = method_str.strip().upper()
+    return getattr(
+        oms.IonSource.IonizationMethod,
+        key,
+        oms.IonSource.IonizationMethod.IONMETHODNULL,
+    )
 
 def download_spectra_to_openms(channel: SpectrumInfos) -> oms.MSExperiment:
     '''Download spectra from UNIFI channel and store them in an OpenMS experiment
@@ -34,6 +52,17 @@ def download_spectra_to_openms(channel: SpectrumInfos) -> oms.MSExperiment:
     spectra = channel.data(stream=True)
     
     exp = oms.MSExperiment()
+    
+    instrument = exp.getInstrument()
+    #instrument.setName('Waters Vion')
+    #instrument.setModel('Vion')
+    #instrument.setVendor('Waters')
+   
+    source = oms.IonSource()
+    source.setIonizationMethod(str_to_ionization_method(channel.analyticalTechnique.ionisationType))
+    source.setOrder(1)
+    instrument.setIonSources([source])
+    exp.setInstrument(instrument)
     
     for spec in spectra:
         spectrum = oms.MSSpectrum()
@@ -50,22 +79,16 @@ def download_spectra_to_openms(channel: SpectrumInfos) -> oms.MSExperiment:
         spectrum.setType(oms.SpectrumSettings.SpectrumType.PROFILE)
         
         settings = spectrum.getInstrumentSettings()
+        scan_window = oms.ScanWindow()
+        scan_window.begin = channel.analyticalTechnique.lowMass
+        scan_window.end = channel.analyticalTechnique.highMass
+        settings.setScanWindows([scan_window])
         match channel.analyticalTechnique.ionisationMode:
             case "+":
                 settings.setPolarity(oms.IonSource.Polarity.POSITIVE)
             case "-":
                 settings.setPolarity(oms.IonSource.Polarity.NEGATIVE)
-        scan_window = oms.ScanWindow()
-        scan_window.begin = channel.analyticalTechnique.lowMass
-        scan_window.end = channel.analyticalTechnique.highMass
-        settings.setScanWindows([scan_window])
         spectrum.setInstrumentSettings(settings)
-
-        instrument = exp.getInstrument()
-        instrument.setName('Waters Vion')
-        instrument.setModel('Vion')
-        instrument.setVendor('Waters')
-        exp.setInstrument(instrument)
         
         exp.addSpectrum(spectrum)
         
@@ -266,9 +289,21 @@ def load_mzml_spectra(mzml_file: str, return_scan:bool=True, return_data:bool=Tr
     oms.MzMLFile().load(mzml_file, exp)
 
     spectra = {
-        key: {'centroid': [], 'profile': [], 'tic': None, 'bpi': None, 'scan': None, 'scan_window': None}
+        key: {
+            'centroid': [],
+            'profile': [],
+            'tic': None,
+            'bpi': None,
+            'scan': None,
+            'scan_window': None}
         for key in ('+', '-')
     }
+    
+    if return_data:
+        # Ionization method
+        sources = exp.getInstrument().getIonSources()
+        spectra['method'] = oms.IonSource.ionizationMethodToString(sources[0].getIonizationMethod()) if sources else None
+    
     for spec in exp.getSpectra():
         if spec.getMSLevel() != 1:
             continue
@@ -290,12 +325,15 @@ def load_mzml_spectra(mzml_file: str, return_scan:bool=True, return_data:bool=Tr
                 entry['centroid'].extend(peaks)
             elif spec_type == oms.SpectrumSettings.SpectrumType.PROFILE:
                 entry['profile'].extend(peaks)
+                
                 if spec.metaValueExists("total ion current"):
                     value = float(spec.getMetaValue("total ion current"))
                     entry['tic'] = value if entry['tic'] is None else max(entry['tic'], value)
+                    
                 if spec.metaValueExists("base peak intensity"):
                     value = float(spec.getMetaValue("base peak intensity"))
                     entry['bpi'] = value if entry['bpi'] is None else max(entry['bpi'], value)
+                    
                 # Bornes m/z du spectre : cvParam mzML "scan window lower/upper limit"
                 for sw in spec.getInstrumentSettings().getScanWindows():
                     lo, hi = float(sw.begin), float(sw.end)

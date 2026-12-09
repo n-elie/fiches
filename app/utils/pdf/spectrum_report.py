@@ -181,7 +181,7 @@ def build_spectrum_context(sample, annotations, formulas, spectra, base_url=None
         solvents.append(sample.other_solvent)
 
     return {
-        'title': _('Mass spectrum - %(ref)s', ref=sample.reference),
+        'title': _('HRMS analysis report - %(ref)s', ref=sample.reference),
         'sample': sample,
         'team': sample.team or _('Not specified'),
         'reference': sample.reference or 'N/A',
@@ -204,7 +204,7 @@ def build_spectrum_context(sample, annotations, formulas, spectra, base_url=None
     }
 
 
-def create_spectrum_pdf(sample, annotations, formulas, spectra, logo_path=None, base_url=None) -> io.BytesIO:
+def create_spectrum_pdf(sample, annotations, formulas, spectra, instrument=None, logo_path=None, base_url=None) -> io.BytesIO:
     """
     Génère le PDF d'export du spectre MS d'un échantillon avec WeasyPrint :
     informations de l'échantillon, spectres profile positif/négatif avec les
@@ -215,6 +215,7 @@ def create_spectrum_pdf(sample, annotations, formulas, spectra, logo_path=None, 
         annotations: annotations de pics (voir build_spectrum_context)
         formulas: formules brutes persistées (voir build_spectrum_context)
         spectra: dict {'+': ..., '-': ...} retourné par load_mzml_spectra(return_data=True)
+        instrument: dict {'name': ..., 'type': ..., 'vendor': ...}
         logo_path: chemin du logo (encodé en data URI)
         base_url: URL de base de l'application (ex: "http://localhost:5000/")
 
@@ -223,6 +224,7 @@ def create_spectrum_pdf(sample, annotations, formulas, spectra, logo_path=None, 
     """
     context = build_spectrum_context(sample, annotations, formulas, spectra, base_url=base_url)
     context['logo_data_uri'] = logo_data_uri(logo_path)
+    context['instrument'] = instrument
 
     html = render_template('pdf/spectrum_report.html', **context)
     pdf_bytes = HTML(string=html, base_url=base_url or '').write_pdf()

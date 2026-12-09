@@ -84,6 +84,12 @@ DEFAULT_NMR_EXPERIMENTS_BY_FREQUENCY = {
     "700": ("1H", "COSY", "HSQC", "HMBC", "NOESY", "ROESY", "13C", "DEPT135", "TOCSY", "HSQC 15N", "HMBC 15N")
 }
 
+DEFAULT_INSTRUMENT = {
+    'name': None,
+    'type': None,
+    'vendor': None
+}
+
 class Config:
     """Configuration de l'application chargée depuis config.toml"""
 
@@ -213,6 +219,7 @@ class Config:
                         os.path.dirname(__file__),
                         certificate,
                     )
+                self.SERVICES['ms']['instrument'] = service_data.get('instrument', DEFAULT_INSTRUMENT)
             elif service_key == 'nmr':
                 self.SERVICES['nmr']['solvents'] = service_data.get('solvents', DEFAULT_NMR_SOLVENTS)
                 self.SERVICES['nmr']['stabilities'] = service_data.get('stabilities', DEFAULT_NMR_STABILITIES)

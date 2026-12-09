@@ -219,6 +219,8 @@ def sample_spectrum(sample_id):
             spectra = load_mzml_spectra(mzml_file, return_scan=False, return_data=True)
 
             for key in spectra:
+                if not key in ('+', '-'):
+                    continue
                 for peaks in (spectra[key]['centroid'], spectra[key]['profile']):
                     if peaks:
                         max_inten = max(p['y'] for p in peaks)
@@ -244,6 +246,8 @@ def sample_spectrum(sample_id):
     return render_template('ms/sample_spectrum.html',
                            sample=sample,
                            user=current_user,
+                           instrument=current_app.config['SERVICES']['ms'].get('instrument'),
+                           ionisation_method=spectra['method'] if spectra['method'] is not None else _('Unknown'),
                            spectrum_pos=spectra['+']['centroid'],
                            spectrum_neg=spectra['-']['centroid'],
                            spectrum_pos_raw=spectra['+']['profile'],
@@ -498,6 +502,7 @@ def spectrum_export_pdf(sample_id):
         pdf_buffer = create_spectrum_pdf(
             sample, annotations, formulas, spectra,
             logo_path=logo_path,
+            instrument = current_app.config['SERVICES']['ms']['instrument'],
             base_url=request.host_url,
         )
 
