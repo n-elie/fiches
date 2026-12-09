@@ -171,6 +171,7 @@ def build_spectrum_context(sample, annotations, formulas, spectra, base_url=None
 
     pos = spectra.get('+', {}) if spectra else {}
     neg = spectra.get('-', {}) if spectra else {}
+    ionisation_method = spectra.get('method') if spectra else None
     profile_pos = _normalize_profile(pos.get('profile'))
     profile_neg = _normalize_profile(neg.get('profile'))
 
@@ -192,6 +193,7 @@ def build_spectrum_context(sample, annotations, formulas, spectra, base_url=None
         'notes': sample.notes or _('None'),
         'created_at': format_datetime(sample.created_at) if sample.created_at else 'N/A',
         'structure_data_uri': molecule_image_data_uri(sample.smiles) if sample.smiles else None,
+        'ionisation_method': ionisation_method,
         'has_pos': bool(profile_pos),
         'svg_pos': _spectrum_svg(profile_pos, pos_ann, line_color='#2c7fb8', id_prefix='spec-pos'),
         'bpi_pos': pos.get('bpi'),
