@@ -266,7 +266,7 @@ def load_mzml_spectra(mzml_file: str, return_scan:bool=True, return_data:bool=Tr
     oms.MzMLFile().load(mzml_file, exp)
 
     spectra = {
-        key: {'centroid': [], 'profile': [], 'tic': None, 'bpi': None, 'scan': None}
+        key: {'centroid': [], 'profile': [], 'tic': None, 'bpi': None, 'scan': None, 'scan_window': None}
         for key in ('+', '-')
     }
     for spec in exp.getSpectra():
@@ -296,6 +296,11 @@ def load_mzml_spectra(mzml_file: str, return_scan:bool=True, return_data:bool=Tr
                 if spec.metaValueExists("base peak intensity"):
                     value = float(spec.getMetaValue("base peak intensity"))
                     entry['bpi'] = value if entry['bpi'] is None else max(entry['bpi'], value)
+                # Bornes m/z du spectre : cvParam mzML "scan window lower/upper limit"
+                for sw in spec.getInstrumentSettings().getScanWindows():
+                    lo, hi = float(sw.begin), float(sw.end)
+                    cur = entry['scan_window']
+                    entry['scan_window'] = [lo, hi] if cur is None else [min(cur[0], lo), max(cur[1], hi)]
         if return_scan and (entry['scan'] is None or spec_type == oms.SpectrumSettings.SpectrumType.PROFILE):
             entry['scan'] = spec
     return spectra

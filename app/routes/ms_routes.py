@@ -248,6 +248,8 @@ def sample_spectrum(sample_id):
                            spectrum_neg=spectra['-']['centroid'],
                            spectrum_pos_raw=spectra['+']['profile'],
                            spectrum_neg_raw=spectra['-']['profile'],
+                           scan_window_pos=spectra['+'].get('scan_window'),
+                           scan_window_neg=spectra['-'].get('scan_window'),
                            bpi_pos=spectra['+']['bpi'],
                            bpi_neg=spectra['-']['bpi'],
                            min_formula=min_formula,

@@ -94,8 +94,9 @@
             spectrum = Array.isArray(spectrum) ? spectrum : [];
             const rawSpectrum = Array.isArray(options.rawSpectrum) ? options.rawSpectrum : [];
             const allPoints = spectrum.concat(rawSpectrum);
-            const xMinOrig = allPoints.length ? Math.min(...allPoints.map(p => p.x)) - 5 : 0;
-            const xMaxOrig = allPoints.length ? Math.max(...allPoints.map(p => p.x)) + 5 : 100;
+			const mzRange = (Array.isArray(options.mzRange) && options.mzRange.length === 2 && isFinite(options.mzRange[0]) && isFinite(options.mzRange[1])) ? options.mzRange : null;
+			const xMinOrig = mzRange ? Math.min(mzRange[0], mzRange[1]) : (allPoints.length ? Math.min(...allPoints.map(p => p.x)) - 5 : 0);
+			const xMaxOrig = mzRange ? Math.max(mzRange[0], mzRange[1]) : (allPoints.length ? Math.max(...allPoints.map(p => p.x)) + 5 : 100);
             const yMaxOrig = spectrum.length ? Math.max(10, Math.ceil(Math.max(...spectrum.map(p => p.y)) * 1.1)) : 100;
             const centroidData = spectrum.map(p => [p.x, p.y]);
 
