@@ -1,0 +1,6 @@
+{{ _('%(count)s of your samples have been analysed:', count=count) }}
+
+{% for s in samples %}
+- {{ s.reference }} ({{ s.get_type() }}, {{ s.analysed_at.strftime('%Y-%m-%d %H:%M') }})
+  {% if s.analysis_type == 'ms' %}{{ base_url }}{{ url_for('ms.sample_spectrum', sample_id=s.id, _external=False) }}{% else %}{{ base_url }}{{ url_for('nmr.sample_detail', sample_id=s.id, _external=False) }}{% endif %}
+{% endfor %}

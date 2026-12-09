@@ -50,6 +50,7 @@ ratelimit_enabled = true                           # false pour désactiver en d
 behind_proxy = false
 samples_per_page = 20
 user_per_page = 20
+base_url = "https://localhost"
 
  -----------------------------------------------------------------------------
 # Services d'analyse

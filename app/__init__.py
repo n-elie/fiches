@@ -12,6 +12,7 @@ from flask_wtf.csrf import CSRFProtect
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
+from urllib.parse import urlparse
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .tasks import init_celery
@@ -100,6 +101,15 @@ def create_app():
     
     # Initialiser Celery
     init_celery(app)
+    
+    # Congigure l'URL de base (utilisé pour les templates mails)
+    if app.config.get('BASE_URL'):
+        u = urlparse(app.config['BASE_URL'])
+        app.config['PREFERRED_URL_SCHEME'] = u.scheme or 'https'
+        app.config['SERVER_NAME'] = u.netloc
+    elif not app.config.get('SERVER_NAME'):
+        # repli : permet url_for() hors contexte de requête (tâches Celery, mails)
+        app.config['SERVER_NAME'] = 'localhost'
 
     # Enregistrer les blueprints
     from .routes.main_routes import main_bp

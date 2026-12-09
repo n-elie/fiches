@@ -2,7 +2,7 @@ import logging
 from datetime import datetime
 
 from celery import shared_task
-from flask import current_app
+from flask import current_app, render_template
 from flask_babel import gettext as _, ngettext, force_locale
 
 from ..models import db, User, Sample, SampleStatus
@@ -40,13 +40,15 @@ def notify_analysed_samples():
 
         count = len(samples)
         user_lang = user.language if user.language in current_app.config['BABEL_SUPPORTED_LOCALES'] else current_app.config ['BABEL_DEFAULT_LOCALE']
-        with force_locale(user_lang):   # le mail part dans la langue de l'utilisateur
+        base_url = current_app.config.get('BASE_URL', '')
+        if not base_url:
+            current_app.config.setdefault('SERVER_NAME', 'localhost')  # url_for hors requête
+        with force_locale(user_lang):
             subject = ngettext('New analysed sample', 'New analysed samples', count)
-            lines = "\n".join(
-                f"- {s.reference} ({s.get_type()}, {s.analysed_at.strftime('%Y-%m-%d %H:%M')})"
-                for s in samples
-            )
-            body = _('%(count)s of your samples have been analysed:') % {'count': count} + "\n\n" + lines + "\n"
+            ctx = {'samples': samples, 'count': count, 'base_url': base_url, 'lang': user_lang}
+            body = render_template('mails/analysed_samples.txt', **ctx)
+            html = render_template('mails/analysed_samples.html', **ctx)
+        send_mail(user.email, subject, body, html=html)
 
         try:
             send_mail(user.email, subject, body)

@@ -166,6 +166,10 @@ class Config:
             raise RuntimeError("Set a strong, random secret_key in config.toml")
         self.SECRET_KEY = key
         
+        # URL publique de l'app (ex. https://fiches.example.com) : utilisée pour les liens
+        # absolus dans les mails et url_for(_external=True) hors contexte de requête
+        self.BASE_URL = app_config.get('base_url', '').rstrip('/')
+        
         # Cookies "Secure" par défaut : le navigateur n'envoie alors le cookie de
         # session que sur HTTPS. Passer à false UNIQUEMENT pour un déploiement
         # interne servi en HTTP pur (sans TLS).

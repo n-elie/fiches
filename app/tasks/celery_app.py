@@ -15,11 +15,17 @@ celery.conf.update(
 
 @signals.task_failure.connect
 def on_task_failure(sender=None, task_id=None, exception=None, **kw):
-    send_mail_to_admins(
-        subject=f"Échec de la tâche {sender.name}",
-        body=f"Tâche : {sender.name}\nID : {task_id}\nErreur : {exception!r}",
-        error_key=f"asap:task-error-mail:{sender.name}",  # antispam : 1 mail/heure/tâche
-    )
+    # Ce signal s'exécute dans le MainProcess, hors contexte Flask :
+    # il faut rouvrir un app_context pour utiliser current_app / la DB / les mails
+    app = getattr(celery, 'flask_app', None)
+    if app is None:
+        return
+    with app.app_context():
+        send_mail_to_admins(
+            subject=f"Échec de la tâche {sender.name}",
+            body=f"Tâche : {sender.name}\nID : {task_id}\nErreur : {exception!r}",
+            error_key=f"asap:task-error-mail:{sender.name}",  # antispam : 1 mail/heure/tâche
+        )
 
 def init_celery(app):
     class ContextTask(celery.Task):
@@ -30,6 +36,7 @@ def init_celery(app):
     celery.Task = ContextTask
     celery.autodiscover_tasks(['app.tasks'])
     celery.set_default()
+    celery.flask_app = app # référence pour les signaux (task_failure) hors contexte requête
     
     celery.conf.beat_schedule = {
         # Check if there is spectra to download every hour
