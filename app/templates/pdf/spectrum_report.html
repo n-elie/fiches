@@ -7,6 +7,13 @@
             @page {
                 size: A4 portrait;
                 margin: 12mm;
+				/* Numéros de page "Page X / Y" en bas de chaque page */
+				@bottom-center {
+					content: "Page " counter(page) " / " counter(pages);
+					font-family: 'DejaVu Sans', sans-serif;
+					font-size: 7.5pt;
+					color: grey;
+				}
             }
 
             * {
