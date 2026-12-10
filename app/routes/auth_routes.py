@@ -6,6 +6,7 @@ from flask_login import login_user, logout_user, login_required, current_user
 
 from ..models import User, db
 from ..auth import dap_auth
+from ..utils.urls import safe_next_url
 from .. import login_manager, limiter
 
 USERNAME_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
@@ -22,7 +23,7 @@ auth_bp = Blueprint('auth', __name__)
 def login():
     """Page de connexion"""
     if current_user.is_authenticated:
-        return redirect(url_for('main.user_samples'))
+        return safe_next_url('main.user_samples')
 
     if request.method == 'POST':
         username = request.form.get('username')
@@ -44,9 +45,9 @@ def login():
             db.session.commit()
             login_user(user, remember=remember)
             if user.has_admin_access():
-                return redirect(url_for('admin.dashboard'))
+                return safe_next_url('admin.dashboard')
             else:
-                return redirect(url_for('main.user_samples'))
+                return safe_next_url('main.user_samples')
         else:
             flash(_('Incorrect username or password'), 'error')
             return redirect(url_for('auth.login'))
