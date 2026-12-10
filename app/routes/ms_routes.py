@@ -171,7 +171,7 @@ def success(sample_id):
     """Page de confirmation de soumission"""
     
     sample = db.get_or_404(MSSample, sample_id)
-    if sample.user_id != current_user.id:
+    if not current_user.can_access_sample(sample):
         flash(_('Access denied'), 'error')
         return redirect(url_for('main.index'))
     return render_template('success.html', sample=sample, user=current_user)
@@ -184,7 +184,7 @@ def sample_detail(sample_id):
     ms_config = current_app.config['SERVICES']['ms']
     sample = db.get_or_404(MSSample, sample_id)
     
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         flash(_('Access denied'), 'error')
         return redirect(url_for('main.index'))
     return render_template('sample_detail.html',
@@ -209,7 +209,7 @@ def sample_spectrum(sample_id):
     sample = db.get_or_404(MSSample, sample_id)
     
     # Vérifier que l'utilisateur est le propriétaire ou admin
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         flash(_('Access denied'), 'error')
         return redirect(url_for('main.index'))
     
@@ -266,7 +266,7 @@ def sample_spectrum(sample_id):
 def spectrum_annotations(sample_id):
     """Liste des attributions d'adduits d'un spectre (JSON)"""
     sample = db.get_or_404(MSSample, sample_id)
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         return jsonify({'error': _('Access denied')}), 403
     rows = db.session.scalars(
         db.select(PeakAnnotation)
@@ -288,7 +288,7 @@ def spectrum_annotations(sample_id):
 def save_annotation(sample_id):
     """Crée ou met à jour l'adduit attribué à un pic (JSON : polarity, mz, adduct)."""
     sample = db.get_or_404(MSSample, sample_id)
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         return jsonify({'error': _('Access denied')}), 403
 
     data = request.get_json(force=True, silent=True) or {}
@@ -332,7 +332,7 @@ def save_annotation(sample_id):
 def delete_annotation(sample_id, annotation_id):
     """Supprime une attribution d'adduit."""
     sample = db.get_or_404(MSSample, sample_id)
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         return jsonify({'error': _('Access denied')}), 403
     
     row = db.get_or_404(PeakAnnotation, annotation_id)
@@ -422,7 +422,7 @@ def spectrum_formulas(sample_id):
     """Formules brutes des pics annotés (JSON) : GET = formules persistées en base,
     POST = lance le calcul asynchrone via Celery (task_id)."""
     sample = db.get_or_404(MSSample, sample_id)
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         return jsonify({'error': _('Access denied')}), 403
 
     if request.method == 'POST':
@@ -442,7 +442,7 @@ def spectrum_formulas(sample_id):
 def spectrum_formulas_status(sample_id, task_id):
     """État et résultat de la tâche Celery de calcul des formules brutes (JSON)."""
     sample = db.get_or_404(MSSample, sample_id)
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         return jsonify({'error': _('Access denied')}), 403
 
     result = AsyncResult(task_id)
@@ -468,7 +468,7 @@ def spectrum_export_pdf(sample_id):
     sample = db.get_or_404(MSSample, sample_id)
 
     # Vérifier que l'utilisateur est le propriétaire ou admin
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         flash(_('Access denied'), 'error')
         return redirect(url_for('main.index'))
 
@@ -532,7 +532,7 @@ def sample_spectrum_mzml(sample_id):
 
     sample = db.get_or_404(MSSample, sample_id)
 
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         flash(_('Access denied'), 'error')
         return redirect(url_for('main.index'))
 
@@ -560,7 +560,7 @@ def sample_edit(sample_id):
     sample = db.get_or_404(MSSample, sample_id)
     
     # Vérifier que l'utilisateur est le propriétaire ou admin
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         flash(_('Access denied'), 'error')
         return redirect(url_for('main.index'))
     

@@ -212,7 +212,8 @@ class Config:
             self.SERVICES[service_key] = {
                 'name': service_data.get('name', 'Not specified'),
                 'responsible': service_data.get('responsible', 'Responsible'),
-                'phone': service_data.get('phone', '0000')
+                'phone': service_data.get('phone', '0000'),
+                'admin_users': service_data.get('admin_users', [])
             }
             if service_key == 'ms':
                 self.SERVICES['ms']['solvents'] = service_data.get('solvents', DEFAULT_MS_SOLVENTS)

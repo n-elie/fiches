@@ -28,11 +28,11 @@
                             <label for="type" class="form-label"><i class="fas fa-tag"></i> {{ _("Type:") }}</label>
                             <select id="type" name="type" class="form-select">
                                 <option value="">{{ _("All types") }}</option>
-                                {% if "ms" in config["SERVICES"] %}
+                                {% if "ms" in config["SERVICES"] and user.is_service_admin("ms") %}
                                     <option value="ms"
                                             {% if type_filter == 'ms' %}selected{% endif %}>{{ _("Mass spectrometry") }}</option>
                                 {% endif %}
-                                {% if "nmr" in config["SERVICES"] %}
+                                {% if "nmr" in config["SERVICES"] and user.is_service_admin("nmr") %}
                                     <option value="nmr"
                                             {% if type_filter == 'nmr' %}selected{% endif %}>{{ _("NMR") }}</option>
                                 {% endif %}

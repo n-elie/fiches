@@ -14,7 +14,7 @@
 
 {% block content %}
     <div class="samples-container">
-        {% if user.is_admin %}
+        {% if user.has_admin_access() and show_users=="all" %}
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item">
@@ -65,10 +65,14 @@
                                 <label for="type" class="form-label"><i class="fas fa-tag"></i> {{ _("Type:") }}</label>
                                 <select id="type" name="type" class="form-select">
                                     <option value="">{{ _("All types") }}</option>
-                                    <option value="ms"
-                                            {% if type_filter == 'ms' %}selected{% endif %}>{{ _("Mass spectrometry") }}</option>
-                                    <option value="nmr"
-                                            {% if type_filter == 'nmr' %}selected{% endif %}>{{ _("NMR") }}</option>
+                                    {% if "ms" in config["SERVICES"] and (show_users=="current" or (show_users=="all" and user.is_service_admin("ms"))) %}
+                                        <option value="ms"
+                                                {% if type_filter == 'ms' %}selected{% endif %}>{{ _("Mass spectrometry") }}</option>
+                                    {% endif %}
+                                    {% if "nmr" in config["SERVICES"] and (show_users=="current" or (show_users=="all" and user.is_service_admin("nmr"))) %}
+                                        <option value="nmr"
+                                                {% if type_filter == 'nmr' %}selected{% endif %}>{{ _("NMR") }}</option>
+                                    {% endif %}
                                 </select>
                             </div>
                         {% endif %}
@@ -85,7 +89,7 @@
                             </select>
                         </div>
 
-                        {% if user.is_admin and users is defined %}
+                        {% if user.has_admin_access() and users is defined %}
                             <div class="col-md-auto">
                                 <label for="user"
                                        class="form-label"><i class="fas fa-user"></i> {{ _("User:") }}</label>
@@ -138,7 +142,7 @@
                             {% if sample_type is none %}
                                 <th>{{ sortable_header('analysis_type', 'Type') }}</th>
                             {% endif %}
-                            {% if user.is_admin and users is defined %}<th>{{ _("User") }}</th>{% endif %}
+                            {% if user.has_admin_access() and users is defined %}<th>{{ _("User") }}</th>{% endif %}
                             <th>{{ sortable_header('reference', 'Reference') }}</th>
                             <th>{{ _("Formula") }}</th>
                             <th>{{ sortable_header('quantity', 'Quantity') }}</th>
@@ -154,10 +158,10 @@
                                     <input type="checkbox"
                                            value="{{ sample.id }}"
                                            class="sample-checkbox form-check-input"
-                                           {% if sample.status.name != 'pending' and not user.is_admin %}disabled title="{{ _("Only pending samples can be deleted") }}"{% endif %}>
+                                           {% if sample.status.name != 'pending' and not user.has_admin_access() %}disabled title="{{ _("Only pending samples can be deleted") }}"{% endif %}>
                                 </td>
                                 {% if sample_type is none %}<td>{{ sample.get_type() }}</td>{% endif %}
-                                {% if user.is_admin and users is defined %}<td>{{ sample.user.full_name }}</td>{% endif %}
+                                {% if user.has_admin_access() and users is defined %}<td>{{ sample.user.full_name }}</td>{% endif %}
                                 <td>{{ sample.reference }}</td>
                                 <td><span>{{ sample.get_html_formula() | safe or '-' }}</span></td>
                                 <td>{{ sample.quantity }} mg</td>
@@ -235,7 +239,7 @@
                             <input type="hidden" name="sample_ids" id="selected-sample-ids-pdf">
                         </form>
 
-                        {% if user.is_admin %}
+                        {% if user.has_admin_access() %}
                             <div class="vr"></div>
                             <form method="post"
                                   action="{{ url_for("admin.batch_update_status") }}"
@@ -275,7 +279,7 @@
                         page=pagination.prev_num if pagination.has_prev else 1,
                         status=status_filter,
                         type=type_filter,
-                        user=user_filter if user.is_admin else '',
+                        user=user_filter if user.has_admin_access() else '',
                         search=search_filter,
                         sort=sort_by,
                         order=sort_order) }}"
@@ -292,7 +296,7 @@
                                 page=page_num,
                                 status=status_filter,
                                 type=type_filter,
-                                user=user_filter if user.is_admin else '',
+                                user=user_filter if user.has_admin_access() else '',
                                 search=search_filter,
                                 sort=sort_by,
                                 order=sort_order) }}"
@@ -310,7 +314,7 @@
                         page=pagination.next_num if pagination.has_next else pagination.pages,
                         status=status_filter,
                         type=type_filter,
-                        user=user_filter if user.is_admin else '',
+                        user=user_filter if user.has_admin_access() else '',
                         search=search_filter,
                         sort=sort_by,
                         order=sort_order) }}"
@@ -365,12 +369,14 @@
                 });
             }
 
-            selectAllCheckbox.addEventListener('change', function() {
-                sampleCheckboxes.forEach(function(cb) {
-                    cb.checked = selectAllCheckbox.checked;
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function() {
+                    sampleCheckboxes.forEach(function(cb) {
+                        cb.checked = selectAllCheckbox.checked;
+                    });
+                    updateBatchActions();
                 });
-                updateBatchActions();
-            });
+            }
 
             sampleCheckboxes.forEach(function(cb) {
                 cb.addEventListener('change', updateBatchActions);

@@ -113,7 +113,7 @@ def success(sample_id):
     """Page de confirmation de soumission"""
     
     sample = db.get_or_404(NMRSample, sample_id)
-    if sample.user_id != current_user.id:
+    if not current_user.can_access_sample(sample):
         flash(_('Access denied'), 'error')
         return redirect(url_for('main.index'))
     return render_template('success.html', sample=sample, user=current_user)
@@ -128,7 +128,7 @@ def sample_detail(sample_id):
     solvent = nmr_config['solvents'].get(sample.solvent, None)
     stability = nmr_config['stabilities'].get(str(sample.stability), None)
     
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         flash(_('Access denied'), 'error')
         return redirect(url_for('main.index'))
     return render_template('sample_detail.html',
@@ -157,7 +157,7 @@ def sample_edit(sample_id):
     sample = db.get_or_404(NMRSample, sample_id)
     
     # Vérifier que l'utilisateur est le propriétaire ou admin
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         flash(_('Access denied'), 'error')
         return redirect(url_for('main.index'))
     

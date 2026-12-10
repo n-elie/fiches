@@ -5,7 +5,7 @@ from collections.abc import Callable
 from datetime import datetime
 
 from werkzeug.security import generate_password_hash
-from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file, current_app, jsonify
+from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file, current_app, jsonify, abort
 from flask_babel import gettext as _, ngettext
 from flask_login import login_required, current_user
 from celery.result import AsyncResult
@@ -28,38 +28,62 @@ GROUP_BY_CHOICES = {
     'user_month': ['user', 'team', 'month'],
 }
 
+# Routes réservées à l'admin global
+GLOBAL_ADMIN_ONLY = {
+    'admin.all_users', 'admin.create_user', 'admin.edit_user', 'admin.delete_user',
+    'admin.cleanup_orphans', 'admin.run_download_spectra'
+}
+# Routes liées à un service : endpoint -> service concerné
+SERVICE_ADMIN_ENDPOINTS = {
+    'admin.sample_list': 'ms',
+    'admin.sample_list_search': 'ms',
+    'admin.export_sample_list': 'ms',
+    'admin.validate_sample_list': 'ms',
+}
+
 @admin_bp.before_request
 def require_admin():
-    if not current_user.is_authenticated or not current_user.is_admin:
+    if not current_user.is_authenticated or not current_user.has_admin_access():
         flash(_('Access restricted to administrators.'), 'danger')
         return redirect(url_for('main.index'))
+    endpoint = request.endpoint
+    if endpoint in GLOBAL_ADMIN_ONLY and not current_user.is_admin:
+        flash(_('Access restricted to administrators.'), 'danger')
+        return redirect(url_for('main.index'))
+    if endpoint in SERVICE_ADMIN_ENDPOINTS and not current_user.is_service_admin(SERVICE_ADMIN_ENDPOINTS[endpoint]):
+        flash(_('Access restricted to administrators of this service.'), 'danger')
+        return redirect(url_for('main.index'))
+        
+def _service_filter(stmt):
+    """Restreint une requête d'échantillons au service d'un admin de service."""
+    if not current_user.is_admin and current_user.admin_service:
+        stmt = stmt.where(Sample.analysis_type == current_user.admin_service)
+    return stmt
 
 @admin_bp.route('/dashboard')
 @login_required
 def dashboard():
     """Tableau de bord administrateur"""
 
-    total_samples = db.session.scalar(
-        db.select(db.func.count()).select_from(Sample)
-    )
+    def _count_samples(*conditions):
+        stmt = _service_filter(db.select(db.func.count()).select_from(Sample))
+        for condition in conditions:
+            stmt = stmt.where(condition)
+        return db.session.scalar(stmt)
+
+    total_samples = _count_samples()
     total_users = db.session.scalar(
         db.select(db.func.count()).select_from(User)
     )
-    pending_samples = db.session.scalar(
-        db.select(db.func.count()).select_from(Sample).where(Sample.status == SampleStatus.pending)
-    )
-    analysing_samples = db.session.scalar(
-    db.select(db.func.count()).select_from(Sample).where(Sample.status == SampleStatus.analysing)
-    )
-    analysed_samples = db.session.scalar(
-        db.select(db.func.count()).select_from(Sample).where(Sample.status == SampleStatus.analysed)
-    )
+    pending_samples = _count_samples(Sample.status == SampleStatus.pending)
+    analysing_samples = _count_samples(Sample.status == SampleStatus.analysing)
+    analysed_samples = _count_samples(Sample.status == SampleStatus.analysed)
     recent_samples = db.session.scalars(
-        db.select(Sample).order_by(desc(Sample.created_at)).limit(10)
+        _service_filter(db.select(Sample)).order_by(desc(Sample.created_at)).limit(10)
     ).all()
     users = db.session.scalars(
         db.select(User).order_by(User.username)
-    ).all()
+    ).all() if current_user.is_admin else []
 
     return render_template('admin/dashboard.html',
                          total_samples=total_samples,
@@ -90,8 +114,10 @@ def all_users():
     stmt = db.select(User)
     if role_filter == 'admin':
         stmt = stmt.where(User.is_admin.is_(True))
+    elif role_filter == 'service_admin':
+        stmt = stmt.where(User.is_admin.is_(False), User.admin_service.isnot(None))
     elif role_filter == 'user':
-        stmt = stmt.where(User.is_admin.is_(False))
+        stmt = stmt.where(User.is_admin.is_(False), User.admin_service.is_(None))
     if type_filter == 'ldap':
         stmt = stmt.where(User.is_ldap.is_(True))
     elif type_filter == 'local':
@@ -179,7 +205,7 @@ def export_csv():
     """Exporter les données en CSV"""
 
     samples = db.session.scalars(
-        db.select(Sample).join(User)
+        _service_filter(db.select(Sample).join(User))
     ).all()
     
     def callback(sample: Sample | None) -> list:
@@ -217,7 +243,7 @@ def export_excel():
     """Exporter les données au format Excel"""
 
     samples = db.session.scalars(
-        db.select(Sample).join(User)
+        _service_filter(db.select(Sample).join(User))
     ).all()
 
     def callback(sample: Sample | None) -> dict:
@@ -306,7 +332,7 @@ def export_sample_list():
         return jsonify({'error': _('No sample selected')}), 400
 
     samples = db.session.scalars(
-        db.select(Sample).where(Sample.id.in_(sample_ids))
+        _service_filter(db.select(Sample)).where(Sample.id.in_(sample_ids))
     ).all()
 
     if not samples:
@@ -337,7 +363,7 @@ def validate_sample_list():
         return jsonify({'error': _('No sample selected')}), 400
 
     samples = db.session.scalars(
-        db.select(Sample).where(
+        _service_filter(db.select(Sample)).where(
             Sample.id.in_(sample_ids),
             Sample.status == SampleStatus.pending
         )
@@ -364,6 +390,9 @@ def update_sample_status(sample_id):
     """Mettre à jour le statut d'un échantillon"""
 
     sample = db.get_or_404(Sample, sample_id)
+    if not current_user.can_access_sample(sample):
+        flash(_('Access denied'), 'error')
+        return safe_redirect_back('admin.dashboard')
     new_status = request.form.get('status')
   
     if new_status in SampleStatus:
@@ -393,19 +422,23 @@ def batch_update_status():
         return redirect(url_for('main.user_samples'))
 
     samples = db.session.scalars(
-        db.select(Sample).where(Sample.id.in_(sample_ids))
+        _service_filter(db.select(Sample)).where(Sample.id.in_(sample_ids))
     ).all()
     if not samples:
         flash(_('No sample found'), 'error')
         return redirect(url_for('main.user_samples'))
 
+    updated = 0
     for sample in samples:
+        if not current_user.can_access_sample(sample):
+            continue
         sample.set_status(new_status)
+        updated += 1
+
     db.session.commit()
 
-    count = len(samples)
-    flash(ngettext('%(num)s sample status updated', '%(num)s sample statuses updated', count)
-          % {'num': count}, 'success')
+    flash(ngettext('%(num)s sample status updated', '%(num)s sample statuses updated', updated)
+          % {'num': updated}, 'success')
     return redirect(url_for('main.user_samples'))
     
 @admin_bp.route('/users/create', methods=['GET', 'POST'])
@@ -420,6 +453,9 @@ def create_user():
         confirm_password = request.form.get('confirm_password', '')
         teams = request.form.get('teams', '').strip()
         is_admin = request.form.get('is_admin') == 'on'
+        admin_service = request.form.get('admin_service', '').strip() or None
+        if admin_service not in ('ms', 'nmr'):
+            admin_service = None
 
         # Validation
         errors = []
@@ -431,7 +467,7 @@ def create_user():
             errors.append(_('Password is required'))
         if password and password != confirm_password:
             errors.append(_('Passwords do not match'))
-        if db.session.scalar_one_or_none(db.select(User).where(User.username == username)) is not None:
+        if db.session.scalars(db.select(User).where(User.username == username)).one_or_none() is not None:
             errors.append(_('This username already exists'))
         if db.session.scalars(db.select(User).where(User.email == email).limit(1)).first():
             errors.append(_('This email is already in use'))
@@ -450,6 +486,7 @@ def create_user():
             full_name=full_name,
             teams=teams,
             is_admin=is_admin,
+            admin_service=None if is_admin else admin_service,
             is_ldap=False,  # Utilisateur LOCAL
             ldap_dn=None
         )
@@ -484,6 +521,10 @@ def edit_user(user_id):
                     flash(_('At least one administrator must remain.'), 'error')
                     return redirect(url_for('admin.edit_user', user_id=user_id))
             user.is_admin = new_is_admin
+            new_admin_service = request.form.get('admin_service', '').strip() or None
+            if new_admin_service not in ('ms', 'nmr'):
+                new_admin_service = None
+            user.admin_service = None if new_is_admin else new_admin_service
 
         # Mise à jour du mot de passe (uniquement pour les utilisateurs locaux)
         password = request.form.get('password', '')
@@ -609,6 +650,8 @@ def _completed_conditions(filters):
         Sample.status == SampleStatus.analysed,
         Sample.analysed_at.isnot(None),
     ]
+    if not current_user.is_admin and current_user.admin_service:
+        conditions.append(Sample.analysis_type == current_user.admin_service)
     if filters['type']:
         conditions.append(Sample.analysis_type == filters['type'])
     if filters['start']:

@@ -52,7 +52,7 @@ samples_per_page = 20
 user_per_page = 20
 base_url = "https://localhost"
 
- -----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
 # Services d'analyse
 #
 # Chaque service est optionnel : omettez toute la section [services.ms] ou
@@ -77,6 +77,8 @@ name.en = "Mass Spectrometry Service"
 name.fr = "Service de spectrométrie de masse"
 responsible = "Someone"
 phone = "1234"
+# Administrateurs de ce service uniquement (accès admin limité au service MS) :
+# admin_users = ["jdoe"]
 
 [services.ms.instrument]
 name = "<Instrument>"
@@ -120,6 +122,8 @@ name.en = "NMR Service"
 name.fr = "Service RMN"
 responsible = "Otherone"
 phone = "5678"
+# Administrateurs de ce service uniquement (accès admin limité au service RMN) :
+# admin_users = ["asmith"]
 
 [services.nmr.solvents]
 "".en = "Not specified"

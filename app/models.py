@@ -35,6 +35,7 @@ class User(db.Model, UserMixin):
     teams = db.Column(db.String(100), nullable=True)
     last_team_used = db.Column(db.String(5), nullable=True)
     is_admin = db.Column(db.Boolean, default=False)
+    admin_service = db.Column(db.String(10), nullable=True)  # 'ms', 'nmr' ou None
     ldap_dn = db.Column(db.String(500), nullable=True)
     password_hash = db.Column(db.String(128), nullable=True)  # Pour les utilisateurs locaux
     last_login = db.Column(db.DateTime, nullable=True)
@@ -65,6 +66,34 @@ class User(db.Model, UserMixin):
     def is_local_user(self):
         """Vérifier si l'utilisateur est local (non-LDAP)"""
         return not self.is_ldap or self.ldap_dn is None
+        
+    def has_admin_access(self):
+        """True si l'utilisateur a accès à l'espace admin (global ou de service)"""
+        return self.is_admin or self.admin_service is not None
+        
+    def is_service_admin(self, service: str | None = None) -> bool:
+        """True si admin global, ou admin du service demandé ('ms'/'nmr').
+        Sans argument : True si admin de service (peu importe lequel)."""
+        if self.is_admin:
+            return True
+        if service is None:
+            return self.admin_service is not None
+        return self.admin_service == service
+
+    def can_access_sample(self, sample: Sample) -> bool:
+        """True si l'utilisateur peut gérer l'échantillon (propriétaire, admin global
+        ou admin du service correspondant au type d'analyse)."""
+        return self.id == sample.user_id or self.is_admin or self.admin_service == sample.analysis_type
+        
+    def get_role_name(self):
+        """Nom du rôle pour l'affichage (admin global, admin de service, utilisateur)."""
+        if self.is_admin:
+            return _("Administrator")
+        if self.admin_service == 'ms':
+            return _("MS service administrator")
+        if self.admin_service == 'nmr':
+            return _("NMR service administrator")
+        return _("User")
 
 class Sample(db.Model):
     """Modèle échantillon pour stocker les informations des analyses"""

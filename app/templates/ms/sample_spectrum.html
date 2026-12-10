@@ -84,7 +84,7 @@
     <div class="container">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-                {% if user.is_admin %}
+                {% if user.is_admin or user.admin_service == sample.analysis_type %}
                     <li class="breadcrumb-item">
                         <a href="{{ url_for("admin.dashboard") }}"><i class="fas fa-tachometer-alt"></i> {{ _("Dashboard") }}</a>
                     </li>
@@ -157,9 +157,9 @@
                     </div>
                 </div>
             </div>
-			
+
             <div class="col-lg-4 col-12">
-				<div class="card mb-4">
+                <div class="card mb-4">
                     <div class="card-header clearfix">
                         <button type="button"
                                 class="btn btn-link link-dark text-decoration-none p-0 w-100 d-flex justify-content-between align-items-center collapsed"
@@ -172,37 +172,37 @@
                         </button>
                     </div>
                     <div class="card-body collapse" id="instrument-card-body">
-						<div class="col-auto table-responsive">
-							<table class="table table-striped align-middle">
-								<tbody>
-									<tr>
-										<td>{{ _('Ionisation Method') }}</td>
-										<td>{{ ionisation_method }}</td>
-									</tr>
-									{% if instrument['vendor'] %}
-									<tr>
-										<td>{{ _('Instrument Vendor') }}</td>
-										<td>{{ instrument['vendor'] }}</td>
-									</tr>
-									{% endif %}
-									{% if instrument['type'] %}
-									<tr>
-										<td>{{ _('Instrument Type') }}</td>
-										<td>{{ instrument['type'] }}</td>
-									</tr>
-									{% endif %}
-									{% if instrument['name'] %}
-									<tr>
-										<td>{{ _('Instrument Name') }}</td>
-										<td>{{ instrument['name'] }}</td>
-									</tr>
-									{% endif %}
-								</tbody>
-							</table>
-						</div>
+                        <div class="col-auto table-responsive">
+                            <table class="table table-striped align-middle">
+                                <tbody>
+                                    <tr>
+                                        <td>{{ _("Ionisation Method") }}</td>
+                                        <td>{{ ionisation_method }}</td>
+                                    </tr>
+                                    {% if instrument["vendor"] %}
+                                        <tr>
+                                            <td>{{ _("Instrument Vendor") }}</td>
+                                            <td>{{ instrument['vendor'] }}</td>
+                                        </tr>
+                                    {% endif %}
+                                    {% if instrument["type"] %}
+                                        <tr>
+                                            <td>{{ _("Instrument Type") }}</td>
+                                            <td>{{ instrument['type'] }}</td>
+                                        </tr>
+                                    {% endif %}
+                                    {% if instrument["name"] %}
+                                        <tr>
+                                            <td>{{ _("Instrument Name") }}</td>
+                                            <td>{{ instrument['name'] }}</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-			
+
                 <div class="card mb-4">
                     <div class="card-header clearfix">
                         <button type="button"
@@ -276,7 +276,7 @@
 
                 <div class="card">
                     <div class="card-header clearfix">
-						<button type="button"
+                        <button type="button"
                                 class="btn btn-link link-dark text-decoration-none p-0 w-100 d-flex justify-content-between align-items-center"
                                 data-bs-toggle="collapse"
                                 data-bs-target="#adducts-card-body"
@@ -470,8 +470,8 @@
             const spectrumNeg = {{ spectrum_neg | tojson }};
             const spectrumPosRaw = {{ spectrum_pos_raw | tojson }};
             const spectrumNegRaw = {{ spectrum_neg_raw | tojson }};
-			const scanWindowPos = {{ (scan_window_pos or []) | tojson }};
-			const scanWindowNeg = {{ (scan_window_neg or []) | tojson }};
+            const scanWindowPos = {{ (scan_window_pos or []) | tojson }};
+            const scanWindowNeg = {{ (scan_window_neg or []) | tojson }};
             const reference = '{{ sample.reference }}';
             const sampleId = {{ sample.id }};
             const adducts = {{ adducts | tojson }};
@@ -494,7 +494,7 @@
                         i18n: i18n,
                         locale: {{ get_locale() | upper | tojson }},
                         rawSpectrum: spectrumPosRaw,
-						mzRange: scanWindowPos
+                        mzRange: scanWindowPos
                     })
                 });
             }
@@ -506,7 +506,7 @@
                         i18n: i18n,
                         locale: {{ get_locale() | upper | tojson }},
                         rawSpectrum: spectrumNegRaw,
-						mzRange: scanWindowNeg
+                        mzRange: scanWindowNeg
                     })
                 });
             }
@@ -602,11 +602,11 @@
                                 annotations = annotations.filter(x => x.id !== a.id);
                                 renderAnnotationsList();
                                 applyAnnotationsToCharts();
-								// Met à jour la liste des formules brutes :
-								// celles liées à l'annotation supprimée disparaissent (cascade en base)
-								if (formulaRows.some(r => r.annotation_id === a.id)) {
-									renderFormulaRows(formulaRows.filter(r => r.annotation_id !== a.id));
-								}
+                                // Met à jour la liste des formules brutes :
+                                // celles liées à l'annotation supprimée disparaissent (cascade en base)
+                                if (formulaRows.some(r => r.annotation_id === a.id)) {
+                                    renderFormulaRows(formulaRows.filter(r => r.annotation_id !== a.id));
+                                }
                             })
                             .catch(function(err) {
                                 console.error(err);

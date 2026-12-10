@@ -43,7 +43,7 @@ def login():
             user.last_login = db.func.now()
             db.session.commit()
             login_user(user, remember=remember)
-            if user.is_admin:
+            if user.has_admin_access():
                 return redirect(url_for('admin.dashboard'))
             else:
                 return redirect(url_for('main.user_samples'))

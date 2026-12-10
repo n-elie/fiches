@@ -8,10 +8,18 @@
         <table style="border-collapse: collapse; margin: 1em 0;">
             <thead>
                 <tr>
-                    <th style="border: 1px solid #dee2e6; padding: 4px 10px; text-align: left;">{{ _("Reference") }}</th>
-                    <th style="border: 1px solid #dee2e6; padding: 4px 10px; text-align: left;">{{ _("Type") }}</th>
-                    <th style="border: 1px solid #dee2e6; padding: 4px 10px; text-align: left;">{{ _("Analysed on") }}</th>
-                    <th style="border: 1px solid #dee2e6; padding: 4px 10px; text-align: left;">{{ _("Spectrum") }}</th>
+                    <th style="border: 1px solid #dee2e6;
+                               padding: 4px 10px;
+                               text-align: left">{{ _("Reference") }}</th>
+                    <th style="border: 1px solid #dee2e6;
+                               padding: 4px 10px;
+                               text-align: left">{{ _("Type") }}</th>
+                    <th style="border: 1px solid #dee2e6;
+                               padding: 4px 10px;
+                               text-align: left">{{ _("Analysed on") }}</th>
+                    <th style="border: 1px solid #dee2e6;
+                               padding: 4px 10px;
+                               text-align: left">{{ _("Spectrum") }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -19,9 +27,9 @@
                     <tr>
                         <td style="border: 1px solid #dee2e6; padding: 4px 10px;"><strong>{{ s.reference }}</strong></td>
                         <td style="border: 1px solid #dee2e6; padding: 4px 10px;">{{ s.get_type() }}</td>
-                        <td style="border: 1px solid #dee2e6; padding: 4px 10px;">{{ s.analysed_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td style="border: 1px solid #dee2e6; padding: 4px 10px;">{{ s.analysed_at.strftime("%Y-%m-%d %H:%M") }}</td>
                         <td style="border: 1px solid #dee2e6; padding: 4px 10px;">
-                            {% if s.analysis_type == 'ms' %}
+                            {% if s.analysis_type == "ms" %}
                                 <a href="{{ base_url }}{{ url_for('ms.sample_spectrum', sample_id=s.id, _external=False) }}">{{ _("View spectrum") }}</a>
                             {% else %}
                                 <a href="{{ base_url }}{{ url_for('nmr.sample_detail', sample_id=s.id, _external=False) }}">{{ _("View details") }}</a>

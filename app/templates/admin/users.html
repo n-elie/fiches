@@ -32,6 +32,8 @@
                                         {% if role_filter == 'admin' %}selected{% endif %}>{{ _("Administrator") }}</option>
                                 <option value="user"
                                         {% if role_filter == 'user' %}selected{% endif %}>{{ _("User") }}</option>
+                                <option value="service_admin"
+                                        {% if role_filter == 'service_admin' %}selected{% endif %}>{{ _("Service administrator") }}</option>
                             </select>
                         </div>
                         <div class="col-md-auto">
@@ -98,8 +100,8 @@
                                 <td>{{ user.teams }}</td>
                                 <td>{{ user.email }}</td>
                                 <td>
-                                    {% if user.is_admin %}
-                                        <span class="admin-badge">{{ _("Administrator") }}</span>
+                                    {% if user.has_admin_access() %}
+                                        <span class="admin-badge">{{ user.get_role_name() }}</span>
                                     {% else %}
                                         <span class="status-badge status-processing">{{ _("User") }}</span>
                                     {% endif %}

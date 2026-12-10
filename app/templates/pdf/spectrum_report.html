@@ -7,13 +7,14 @@
             @page {
                 size: A4 portrait;
                 margin: 12mm;
-				/* Numéros de page "Page X / Y" en bas de chaque page */
-				@bottom-center {
-					content: "Page " counter(page) " / " counter(pages);
-					font-family: 'DejaVu Sans', sans-serif;
-					font-size: 7.5pt;
-					color: grey;
-				}
+
+                /* Numéros de page "Page X / Y" en bas de chaque page */
+                @bottom-center {
+                    content: "Page " counter(page) " / " counter(pages);
+                    font-family: 'DejaVu Sans', sans-serif;
+                    font-size: 7.5pt;
+                    color: grey;
+                }
             }
 
             * {
@@ -179,34 +180,34 @@
                 <h1>{{ title }}</h1>
             </div>
         </div>
-		
-		<h2>{{ _("INSTRUMENTAL INFORMATION") }}</h2>
+
+        <h2>{{ _("INSTRUMENTAL INFORMATION") }}</h2>
         <div class="instrument-info">
             <table class="info-table">
-				<tr>
-					<td class="label">{{ _('Ionisation Method') }}</td>
-					<td class="value">{{ ionisation_method or _('Unknown') }}</td>
-				</tr>
-				{% if instrument['vendor'] %}
-				<tr>
-					<td class="label">{{ _('Instrument Vendor') }}</td>
-					<td class="value">{{ instrument['vendor'] }}</td>
-				</tr>
-				{% endif %}
-				{% if instrument['type'] %}
-				<tr>
-					<td class="label">{{ _('Instrument Type') }}</td>
-					<td class="value">{{ instrument['type'] }}</td>
-				</tr>
-				{% endif %}
-				{% if instrument['name'] %}
-				<tr>
-					<td class="label">{{ _('Instrument Name') }}</td>
-					<td class="value">{{ instrument['name'] }}</td>
-				</tr>
-				{% endif %}
+                <tr>
+                    <td class="label">{{ _("Ionisation Method") }}</td>
+                    <td class="value">{{ ionisation_method or _("Unknown") }}</td>
+                </tr>
+                {% if instrument["vendor"] %}
+                    <tr>
+                        <td class="label">{{ _("Instrument Vendor") }}</td>
+                        <td class="value">{{ instrument['vendor'] }}</td>
+                    </tr>
+                {% endif %}
+                {% if instrument["type"] %}
+                    <tr>
+                        <td class="label">{{ _("Instrument Type") }}</td>
+                        <td class="value">{{ instrument['type'] }}</td>
+                    </tr>
+                {% endif %}
+                {% if instrument["name"] %}
+                    <tr>
+                        <td class="label">{{ _("Instrument Name") }}</td>
+                        <td class="value">{{ instrument['name'] }}</td>
+                    </tr>
+                {% endif %}
             </table>
-		</div>
+        </div>
 
         <h2>{{ _("MAIN INFORMATION") }}</h2>
         <div class="main-info">

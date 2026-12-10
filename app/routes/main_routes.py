@@ -1,10 +1,10 @@
 from flask import (Blueprint, render_template, request, redirect,
                    url_for, flash, send_from_directory, current_app,
-                   make_response, session)
+                   make_response, session, abort)
 from flask_babel import gettext as _, ngettext
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
-from sqlalchemy import desc
+from sqlalchemy import desc, or_
 import os
 from datetime import datetime
 from urllib.parse import urlparse
@@ -55,7 +55,10 @@ def samples(template='samples.html', show_users='current', sample_type=Sample):
         stmt = stmt.where(sample_type.analysis_type == type_filter)
     if show_users == 'current':
         stmt = stmt.where(sample_type.user_id == current_user.id)
-    if current_user.is_admin and user_filter:
+    elif not current_user.is_admin and current_user.admin_service:
+        # Admin de service : uniquement les échantillons de son service
+        stmt = stmt.where(sample_type.analysis_type == current_user.admin_service)
+    if current_user.has_admin_access() and user_filter:
         stmt = stmt.where(sample_type.user_id == user_filter)
         
     if search_filter:
@@ -86,7 +89,7 @@ def samples(template='samples.html', show_users='current', sample_type=Sample):
     
     users = db.session.scalars(
         db.select(User).order_by(User.username)
-    ).all() if current_user.is_admin else None
+    ).all() if current_user.has_admin_access() else None
 
     return render_template(template,
                          samples=paginated_samples.items,  # Liste des échantillons pour la page courante
@@ -96,11 +99,12 @@ def samples(template='samples.html', show_users='current', sample_type=Sample):
                          sample_type=sample_type.get_type() if sample_type is not Sample else None,
                          status_filter=status_filter,
                          type_filter=type_filter,
-                         user_filter=user_filter if current_user.is_admin else '',
+                         user_filter=user_filter if current_user.has_admin_access() else '',
                          search_filter=search_filter,
                          sort_by=sort_by,
                          sort_order=sort_order,
-                         status_names=STATUS_NAMES)
+                         status_names=STATUS_NAMES,
+                         show_users=show_users)
 
 @main_bp.route('/')
 def index():
@@ -127,8 +131,8 @@ def _delete_samples(samples):
     errors = []
 
     for sample in samples:
-        # Vérifier que l'utilisateur est le propriétaire ou admin
-        if sample.user_id != current_user.id and not current_user.is_admin:
+                # Vérifier que l'utilisateur est le propriétaire ou admin (global ou du service)
+        if not current_user.can_access_sample(sample):
             errors.append(_('%(ref)s: access denied', ref=sample.reference))
             continue
         
@@ -218,7 +222,7 @@ def download_file(filename):
     sample = db.session.scalars(
         db.select(Sample).filter_by(structure_file=filename).limit(1)
     ).first()
-    if not sample or (sample.user_id != current_user.id and not current_user.is_admin):
+    if not sample or not current_user.can_access_sample(sample):
         flash(_('Access denied'), 'error')
         return redirect(url_for('main.index'))
     return send_from_directory(os.path.join(current_app.config['UPLOAD_FOLDER'], sample.analysis_type, 'structures'), filename, as_attachment=True)
@@ -233,7 +237,7 @@ def generate_pdf(sample_id):
     sample = db.get_or_404(Sample, sample_id)
     
     # Vérifier les permissions
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         flash(_('Access denied'), 'error')
         return redirect(url_for('main.index'))
     
@@ -279,19 +283,23 @@ def batch_generate_pdf():
         flash(_('No valid sample selected'), 'error')
         return redirect(url_for('main.user_samples'))
 
-    # Récupérer les échantillons (filtrer par utilisateur si non-admin)
+    # Récupérer les échantillons (filtrer selon les droits de l'utilisateur)
     stmt = db.select(Sample).where(Sample.id.in_(sample_ids))
     if not current_user.is_admin:
-        stmt = stmt.where(Sample.user_id == current_user.id)
+        if current_user.admin_service:
+            stmt = stmt.where(or_(Sample.user_id == current_user.id,
+                                  Sample.analysis_type == current_user.admin_service))
+        else:
+            stmt = stmt.where(Sample.user_id == current_user.id)
 
     samples = db.session.scalars(stmt).all()
     if not samples:
         flash(_('No sample found'), 'error')
         return redirect(url_for('main.user_samples'))
 
-    # Vérifier que tous les échantillons appartiennent à l'utilisateur ou que l'utilisateur est admin
+    # Vérifier que l'utilisateur a accès à tous les échantillons sélectionnés
     for sample in samples:
-        if sample.user_id != current_user.id and not current_user.is_admin:
+        if not current_user.can_access_sample(sample):
             flash(_('Access denied for sample %(ref)s', ref=sample.reference), 'error')
             return redirect(url_for('main.user_samples'))
 
@@ -333,7 +341,7 @@ def sample_structure_image(sample_id):
     propriétaire ou admin uniquement)."""
 
     sample = db.get_or_404(Sample, sample_id)
-    if sample.user_id != current_user.id and not current_user.is_admin:
+    if not current_user.can_access_sample(sample):
         flash(_('Access denied'), 'error')
         return redirect(url_for('main.index'))
     if not sample.smiles:

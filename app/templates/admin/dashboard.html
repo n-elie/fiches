@@ -14,7 +14,7 @@
                     <div class="card-body">
                         <i class="fas fa-flask fa-2x text-primary mb-2"></i>
                         <div class="display-6 fw-bold">{{ total_samples }}</div>
-                        <div class="text-muted">{{ ngettext('Sample', 'Samples', total_samples) }}</div>
+                        <div class="text-muted">{{ ngettext('Sample', 'Samples', total_samples if total_samples else 0) }}</div>
                     </div>
                 </div>
             </div>
@@ -24,7 +24,7 @@
                     <div class="card-body">
                         <i class="fas fa-users fa-2x text-info mb-2"></i>
                         <div class="display-6 fw-bold">{{ total_users }}</div>
-                        <div class="text-muted">{{ ngettext('User', 'Users', total_users) }}</div>
+                        <div class="text-muted">{{ ngettext('User', 'Users', total_users if total_users else 0) }}</div>
                     </div>
                 </div>
             </div>
@@ -54,14 +54,14 @@
                     <div class="card-body">
                         <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
                         <div class="display-6 fw-bold">{{ analysed_samples }}</div>
-                        <div class="text-muted">{{ ngettext('Analysed', 'Analysed', analysed_samples) }}</div>
+                        <div class="text-muted">{{ ngettext('Analysed', 'Analysed', analysed_samples if analysed_samples else 0) }}</div>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="row g-4">
-            <div class="col-lg-7">
+            <div class="col-lg-{{ '7' if user.is_admin else '12' }}">
                 <div class="card h-100">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h3 class="h5 mb-0">
@@ -109,96 +109,110 @@
                 </div>
             </div>
 
-            <div class="col-lg-5">
-                <div class="card h-100">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h3 class="h5 mb-0">
-                            <i class="fas fa-users"></i> {{ _("Users") }}
-                        </h3>
-                        <a href="{{ url_for("admin.all_users") }}"
-                           class="btn btn-outline-secondary btn-sm">
-                            <i class="fas fa-users"></i> {{ _("Manage users") }}
-                        </a>
+            {% if user.is_admin %}
+                <div class="col-lg-5">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h3 class="h5 mb-0">
+                                <i class="fas fa-users"></i> {{ _("Users") }}
+                            </h3>
+                            <a href="{{ url_for("admin.all_users") }}"
+                               class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-users"></i> {{ _("Manage users") }}
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            {% if users %}
+                                <ul class="list-group list-group-flush">
+                                    {% for user in users %}
+                                        {% set user_teams = user.get_teams() %}
+                                        <li class="list-group-item px-0">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <i class="fas fa-id-card-clip fa-lg text-secondary"></i>
+                                                <span class="fw-semibold">{{ user.full_name }}</span>
+                                                {% if user.has_admin_access() %}
+                                                    <span class="admin-badge">{{ user.get_role_name() }}</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="text-muted small mt-1">
+                                                <span class="me-3"><i class="fas fa-users"></i>
+                                                    {{ ngettext('Team', 'Teams', user.teams | length) }} {{ user.teams }}
+                                                </span>
+                                                <span class="me-3"><i class="fas fa-envelope"></i> {{ user.email }}</span>
+                                                <span class="me-3"><i class="fas fa-user"></i> {{ user.username }}</span>
+                                            </div>
+                                            <div class="text-muted small">
+                                                {{ _("Last login:") }}
+                                                {% if user.last_login %}
+                                                    {{ user.last_login | datetimeformat("short") }}
+                                                {% else %}
+                                                    {{ _("Never") }}
+                                                {% endif %}
+                                            </div>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="text-muted mb-0">{{ _("No user found.") }}.</p>
+                            {% endif %}
+                        </div>
                     </div>
-                    <div class="card-body">
-                        {% if users %}
-                            <ul class="list-group list-group-flush">
-                                {% for user in users %}
-                                    {% set user_teams = user.get_teams() %}
-                                    <li class="list-group-item px-0">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <i class="fas fa-id-card-clip fa-lg text-secondary"></i>
-                                            <span class="fw-semibold">{{ user.full_name }}</span>
-                                            {% if user.is_admin %}
-                                                <span class="admin-badge">{{ _("Admin") }}</span>
-                                            {% endif %}
-                                        </div>
-                                        <div class="text-muted small mt-1">
-                                            <span class="me-3"><i class="fas fa-users"></i>
-                                                {{ ngettext('Team', 'Teams', user.teams | length) }} {{ user.teams }}
-                                            </span>
-                                            <span class="me-3"><i class="fas fa-envelope"></i> {{ user.email }}</span>
-                                            <span class="me-3"><i class="fas fa-user"></i> {{ user.username }}</span>
-                                        </div>
-                                        <div class="text-muted small">
-                                            {{ _("Last login:") }}
-                                            {% if user.last_login %}
-                                                {{ user.last_login | datetimeformat("short") }}
-                                            {% else %}
-                                                {{ _("Never") }}
-                                            {% endif %}
-                                        </div>
-                                    </li>
-                                {% endfor %}
-                            </ul>
-                        {% else %}
-                            <p class="text-muted mb-0">{{ _("No user found.") }}.</p>
+                </div>
+                </div>
+            {% endif %}
+
+            {% if user.has_admin_access() %}
+                <div class="col-lg-12">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h3 class="h5 mb-0">{{ _("Actions") }}</h3>
+                        </div>
+                        <div class="card-body d-flex flex-wrap gap-2">
+                            {% if user.is_admin %}
+                                <form method="post" action="{{ url_for("admin.cleanup_orphans") }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="fas fa-broom"></i> {{ _("Delete orphan files") }}
+                                    </button>
+                                </form>
+                            {% endif %}
+                            {% if user.is_service_admin("ms") %}
+                                <form method="post" action="{{ url_for("admin.run_download_spectra") }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-outline-primary">
+                                        <i class="fas fa-play"></i> {{ _("Download UNIFI spectra now") }}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="col-lg-12">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h3 class="h5 mb-0">{{ _("Data export") }}</h3>
+                    </div>
+                    <div class="card-body d-flex flex-wrap gap-2">
+                        <a href="{{ url_for("admin.export_csv") }}" class="btn btn-primary">
+                            <i class="fas fa-file-csv"></i> {{ _("Export as CSV") }}
+                        </a>
+                        <a href="{{ url_for("admin.export_excel") }}" class="btn btn-primary">
+                            <i class="fas fa-file-excel"></i> {{ _("Export as Excel") }}
+                        </a>
+                        {% if user.is_service_admin("ms") %}
+                            <a href="{{ url_for("admin.sample_list") }}"
+                               class="btn btn-outline-primary">
+                                <i class="fas fa-list-ol"></i> {{ _("Create a sample list") }}
+                            </a>
                         {% endif %}
+                        <a href="{{ url_for("admin.sample_stats") }}"
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-chart-pie"></i> {{ _("Analysed samples statistics") }}
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
-
-        <div class="card mt-4">
-            <div class="card-header">
-                <h3 class="h5 mb-0">{{ _("Actions") }}</h3>
-            </div>
-            <div class="card-body d-flex flex-wrap gap-2">
-                <form method="post" action="{{ url_for("admin.cleanup_orphans") }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="btn btn-outline-danger">
-                        <i class="fas fa-broom"></i> {{ _("Delete orphan files") }}
-                    </button>
-                </form>
-				<form method="post" action="{{ url_for('admin.run_download_spectra') }}">
-					<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-					<button type="submit" class="btn btn-outline-primary">
-						<i class="fas fa-play"></i> {{ _("Download UNIFI spectra now") }}
-					</button>
-				</form>
-            </div>
-        </div>
-
-        <div class="card mt-4">
-            <div class="card-header">
-                <h3 class="h5 mb-0">{{ _("Data export") }}</h3>
-            </div>
-            <div class="card-body d-flex flex-wrap gap-2">
-                <a href="{{ url_for("admin.export_csv") }}" class="btn btn-primary">
-                    <i class="fas fa-file-csv"></i> {{ _("Export as CSV") }}
-                </a>
-                <a href="{{ url_for("admin.export_excel") }}" class="btn btn-primary">
-                    <i class="fas fa-file-excel"></i> {{ _("Export as Excel") }}
-                </a>
-                <a href="{{ url_for("admin.sample_list") }}"
-                   class="btn btn-outline-primary">
-                    <i class="fas fa-list-ol"></i> {{ _("Create a sample list") }}
-                </a>
-                <a href="{{ url_for("admin.sample_stats") }}"
-                   class="btn btn-outline-primary">
-                    <i class="fas fa-chart-pie"></i> {{ _("Analysed samples statistics") }}
-                </a>
-            </div>
-        </div>
-    </div>
 {% endblock %}

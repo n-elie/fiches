@@ -177,10 +177,20 @@ class LDAPAuth:
 
         return user_info
 
+    def _admin_service_for(self, username):
+        """Service ('ms'/'nmr') dont l'utilisateur est admin, d'après SERVICES[<service>]['admin_users']."""
+        if username in self.config.get('ADMIN_USERS', []):
+            return None  # admin global : pas de restriction de service
+        for service, service_config in self.config.get('SERVICES', {}).items():
+            if service in ('ms', 'nmr') and username in service_config.get('admin_users', []):
+                return service
+        return None
+        
     def _sync_user_to_db(self, username, user_info, user_dn):
         """Synchroniser les informations de l'utilisateur avec la base de données"""
         # Vérifier si l'utilisateur existe déjà
         user = self.get_user_by_username(username)
+        admin_service = self._admin_service_for(username)
 
         if user:
             # Mettre à jour les informations
@@ -189,6 +199,7 @@ class LDAPAuth:
             user.teams = ', '.join(user_info['teams']) if isinstance(user_info['teams'], list) else user.teams
             user.ldap_dn = user_dn
             user.is_admin = username in self.config.get('ADMIN_USERS', [])
+            user.admin_service = None if user.is_admin else admin_service
             user.last_login = db.func.now()
         else:
             # Créer un nouvel utilisateur
@@ -199,6 +210,7 @@ class LDAPAuth:
                 teams=', '.join(user_info.get('teams', [])) if isinstance(user_info.get('teams'), list) else user_info.get('teams', ''),
                 ldap_dn=user_dn,
                 is_admin=username in self.config.get('ADMIN_USERS', []),
+                admin_service=admin_service,
                 last_login=db.func.now()
             )
             db.session.add(user)
