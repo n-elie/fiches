@@ -90,9 +90,9 @@ class User(db.Model, UserMixin):
         if self.is_admin:
             return _("Administrator")
         if self.admin_service == 'ms':
-            return _("MS service administrator")
+            return _("MS Admin")
         if self.admin_service == 'nmr':
-            return _("NMR service administrator")
+            return _("NMR Admin")
         return _("User")
 
 class Sample(db.Model):
