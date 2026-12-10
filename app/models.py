@@ -80,7 +80,7 @@ class User(db.Model, UserMixin):
             return self.admin_service is not None
         return self.admin_service == service
 
-    def can_access_sample(self, sample: Sample) -> bool:
+    def can_access_sample(self, sample: 'Sample') -> bool:
         """True si l'utilisateur peut gérer l'échantillon (propriétaire, admin global
         ou admin du service correspondant au type d'analyse)."""
         return self.id == sample.user_id or self.is_admin or self.admin_service == sample.analysis_type
