@@ -48,10 +48,9 @@ def notify_analysed_samples():
             ctx = {'samples': samples, 'count': count, 'base_url': base_url, 'lang': user_lang}
             body = render_template('mails/analysed_samples.txt', **ctx)
             html = render_template('mails/analysed_samples.html', **ctx)
-        send_mail(user.email, subject, body, html=html)
 
         try:
-            send_mail(user.email, subject, body)
+            send_mail(user.email, subject, body, html=html)
             user.last_analysis_notification = now
             sent += 1
         except Exception as e:
