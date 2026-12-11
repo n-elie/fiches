@@ -464,6 +464,8 @@ def experimental_isotope_pattern(spectrum: oms.MSSpectrum, mz: float, charge: in
                 val = float(intens[int(d.argmin())]) if d.min() <= mz_tolerance else 0.0
         out.append(val)
     base = out[0] if out and out[0] > 0 else (max(out) if out else 1.0)
+    if base <= 0:
+        base = 1.0
     return [v / base for v in out]
 
 def isotope_pattern_rms(theo_intensities: list, exp_intensities: list):
