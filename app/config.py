@@ -94,8 +94,12 @@ class Config:
     """Configuration de l'application chargée depuis config.toml"""
 
     def __init__(self):
-        # Chemin vers le fichier de configuration
-        config_path = Path(__file__).parent.parent / 'config.toml'
+        # Chemin vers le fichier de configuration : racine du projet par défaut,
+        # surchargeable via la variable d'environnement ASAP_CONFIG_PATH (ex. tests).
+        config_path = Path(os.environ.get(
+            'ASAP_CONFIG_PATH',
+            str(Path(__file__).parent.parent / 'config.toml'),
+        ))
 
         # Charger la configuration TOML
         self._load_config(config_path)
@@ -135,9 +139,13 @@ class Config:
 
         # Construire l'URL de la base de données
         if self.DB_TYPE == 'sqlite':
-            basedir = os.path.abspath(os.path.dirname(__file__))
-            db_path = os.path.join(basedir, self.DB_SQLITE_PATH)
-            self.SQLALCHEMY_DATABASE_URI = f'sqlite:///{db_path}'
+            if self.DB_SQLITE_PATH == ':memory:':
+                # Vraie base en mémoire (ne JAMAIS créer de fichier)
+                self.SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
+            else:
+                basedir = os.path.abspath(os.path.dirname(__file__))
+                db_path = os.path.join(basedir, self.DB_SQLITE_PATH)
+                self.SQLALCHEMY_DATABASE_URI = f'sqlite:///{db_path}'
         else:
             self.SQLALCHEMY_DATABASE_URI = (
                 f'mysql+pymysql://{self.DB_USER}:{self.DB_PASSWORD}@'
