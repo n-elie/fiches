@@ -1,0 +1,227 @@
+"""
+Tests pour download_spectrum_for_sample (app.utils.spectrum_download)
+et la route POST /ms/sample/<id>/spectrum/download.
+"""
+
+import os
+import pytest
+import requests
+from unittest.mock import patch, MagicMock
+
+from app.utils.spectrum_download import download_spectrum_for_sample
+from app.models import db, SampleStatus, MSSample
+
+
+def _ds_config():
+    return {
+        'type': 'unifi', 'server': 'localhost', 'username': 'u', 'password': 'p',
+        'data_folder': 'root', 'certificate': None,
+        'lockmass': {'formula': 'C28H37N5O7', 'tolerance': 20},
+        'centroid': {'signal_to_noise': 1.0, 'threshold': {'absolute': 1e4, 'relative': 0.01}},
+        'profile': {'max_points': 10000},
+        'rt_range': {'min': 0.1, 'max': 0.3},
+    }
+
+
+def _make_item():
+    item = MagicMock()
+    item.createdAt = 1000
+    sr = MagicMock()
+    trace = MagicMock()
+    trace.name = 'DDA TOF MS'
+    trace.analyticalTechnique.ionisationMode = '+'
+    lock_trace = MagicMock()
+    lock_trace.name = 'MS LockSpray Reference Data'
+    sr.spectruminfos.return_value = [trace, lock_trace]
+    item.convert.return_value = sr
+    return item
+
+
+class TestDownloadSpectrumForSample:
+    """download_spectrum_for_sample : logique de téléchargement UNIFI extraite."""
+
+    def test_skip_if_mzml_exists(self, db, user_factory, sample_factory, tmp_path):
+        user = user_factory()
+        sample = sample_factory(user=user, analysis_type='ms')
+        mzml_dir = tmp_path / 'ms' / 'spectra'
+        mzml_dir.mkdir(parents=True)
+        (mzml_dir / f'{sample.id}.mzML').write_text('existing')
+        result = download_spectrum_for_sample(sample, _ds_config(), [_make_item()],
+                                              force=False, upload_folder=str(tmp_path))
+        assert result['ok'] is False
+        assert result['reason'] == 'mzML file already exists'
+
+    def test_force_downloads_even_if_exists(self, db, user_factory, sample_factory, tmp_path):
+        import numpy as np
+        import pyopenms as oms
+        user = user_factory()
+        sample = sample_factory(user=user, analysis_type='ms')
+        mzml_dir = tmp_path / 'ms' / 'spectra'
+        mzml_dir.mkdir(parents=True)
+        (mzml_dir / f'{sample.id}.mzML').write_text('old')
+        real_spec = oms.MSSpectrum()
+        real_spec.set_peaks((np.array([100.0]), np.array([1000.0])))
+        with patch('app.utils.spectrum_download.download_spectra_to_openms') as mock_dl, \
+             patch('app.utils.spectrum_download.centroid_and_lock_mass_correct') as mock_cl, \
+             patch('app.utils.spectrum_download.average_spectrum', return_value=real_spec), \
+             patch('app.utils.spectrum_download.filter_centroid_peaks', side_effect=lambda s, **kw: s), \
+             patch('app.utils.spectrum_download.downsample_profile', side_effect=lambda s, **kw: s), \
+             patch('app.utils.spectrum_download.auto_annotate_sample', return_value=2):
+            mock_dl.return_value = MagicMock()
+            mock_cl.return_value = (MagicMock(), MagicMock())
+            result = download_spectrum_for_sample(sample, _ds_config(), [_make_item()],
+                                                  force=True, upload_folder=str(tmp_path))
+            assert result['ok'] is True
+            assert result['num_annotations'] == 2
+            db.session.expire_all()
+            assert sample.status == SampleStatus.analysed
+
+    def test_no_sample_items(self, db, user_factory, sample_factory, tmp_path):
+        user = user_factory()
+        sample = sample_factory(user=user, analysis_type='ms')
+        result = download_spectrum_for_sample(sample, _ds_config(), [],
+                                              upload_folder=str(tmp_path))
+        assert result['ok'] is False
+        assert 'No sample item' in result['reason']
+
+    def test_connection_error(self, db, user_factory, sample_factory, tmp_path):
+        user = user_factory()
+        sample = sample_factory(user=user, analysis_type='ms')
+        with patch('app.utils.spectrum_download.download_spectra_to_openms',
+                   side_effect=requests.exceptions.ConnectTimeout("timeout")):
+            result = download_spectrum_for_sample(sample, _ds_config(), [_make_item()],
+                                                  upload_folder=str(tmp_path))
+            assert result['ok'] is False
+            assert 'UNIFI' in result['reason']
+
+    def test_success_creates_annotations(self, db, user_factory, sample_factory, tmp_path):
+        user = user_factory()
+        sample = sample_factory(user=user, analysis_type='ms', mass=100.0)
+        with patch('app.utils.spectrum_download.download_spectra_to_openms') as mock_dl, \
+             patch('app.utils.spectrum_download.centroid_and_lock_mass_correct') as mock_cl, \
+             patch('app.utils.spectrum_download.average_spectrum') as mock_avg, \
+             patch('app.utils.spectrum_download.filter_centroid_peaks', side_effect=lambda s, **kw: s), \
+             patch('app.utils.spectrum_download.downsample_profile', side_effect=lambda s, **kw: s):
+            import numpy as np
+            import pyopenms as oms
+            centroid = oms.MSSpectrum()
+            centroid.set_peaks((np.array([101.0073]), np.array([1000.0])))
+            mock_dl.return_value = MagicMock()
+            mock_cl.return_value = (MagicMock(), MagicMock())
+            mock_avg.return_value = centroid
+            result = download_spectrum_for_sample(sample, _ds_config(), [_make_item()],
+                                                  upload_folder=str(tmp_path))
+            assert result['ok'] is True
+            assert result['num_annotations'] >= 1
+
+
+class TestdownloadRoute:
+    """POST /ms/sample/<id>/spectrum/download."""
+
+    @pytest.fixture
+    def admin_client(self, client, db, user_factory):
+        admin = user_factory(username='dladmin', password='pass123', is_admin=True, teams='Admin')
+        with client.session_transaction() as sess:
+            sess['_user_id'] = str(admin.id)
+            sess['_fresh'] = True
+        return client, admin
+
+    @pytest.fixture
+    def user_client(self, client, db, user_factory):
+        user = user_factory(username='dluser', password='pass123', teams='Chem')
+        with client.session_transaction() as sess:
+            sess['_user_id'] = str(user.id)
+            sess['_fresh'] = True
+        return client, user
+
+    def test_download_as_admin_launches_celery_task(self, admin_client, sample_factory):
+        """La route délègue à la tâche Celery (ne bloque pas sur le réseau UNIFI)."""
+        client, admin = admin_client
+        sample = sample_factory(user=admin, analysis_type='ms')
+        with patch('app.routes.ms_routes.download_spectrum') as mock_task:
+            mock_task.delay.return_value = MagicMock(id='task-123')
+            response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
+                                   follow_redirects=False)
+            assert response.status_code == 302
+            mock_task.delay.assert_called_once_with(sample.id)
+
+    def test_download_denied_for_regular_user(self, user_client, sample_factory):
+        client, user = user_client
+        sample = sample_factory(user=user, analysis_type='ms')
+        with patch('app.routes.ms_routes.download_spectrum') as mock_task:
+            response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
+                                   follow_redirects=False)
+            assert response.status_code == 302
+            mock_task.delay.assert_not_called()
+
+    def test_download_non_unifi_source(self, admin_client, sample_factory, app):
+        client, admin = admin_client
+        sample = sample_factory(user=admin, analysis_type='ms')
+        with app.app_context():
+            services = dict(app.config['SERVICES'])
+            ms = dict(services['ms'])
+            ms['data_source'] = {'type': 'other'}
+            services['ms'] = ms
+            app.config['SERVICES'] = services
+        with patch('app.routes.ms_routes.download_spectrum') as mock_task:
+            response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
+                                   follow_redirects=False)
+            assert response.status_code == 302
+            mock_task.delay.assert_not_called()
+
+    def test_download_as_ms_service_admin(self, client, db, user_factory, sample_factory):
+        ms_admin = user_factory(username='msdl', admin_service='ms')
+        with client.session_transaction() as sess:
+            sess['_user_id'] = str(ms_admin.id)
+            sess['_fresh'] = True
+        sample = sample_factory(user=ms_admin, analysis_type='ms')
+        with patch('app.routes.ms_routes.download_spectrum') as mock_task:
+            mock_task.delay.return_value = MagicMock(id='task-456')
+            response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
+                                   follow_redirects=False)
+            assert response.status_code == 302
+            mock_task.delay.assert_called_once_with(sample.id)
+
+
+class TestdownloadCeleryTask:
+    """Tâche download_spectrum (app.tasks.download_spectra)."""
+
+    def test_task_sample_not_found(self, app):
+        from app.tasks.download_spectra import download_spectrum
+        with app.app_context():
+            result = download_spectrum.run(99999)
+            assert result['ok'] is False
+            assert 'not found' in result['reason'].lower()
+
+    def test_task_delegates_with_force(self, app, db, user_factory, sample_factory):
+        """La tâche appelle download_spectrum_for_sample avec force=True."""
+        from app.tasks.download_spectra import download_spectrum
+        user = user_factory()
+        sample = sample_factory(user=user, analysis_type='ms')
+        fake = {'ok': True, 'mzml_file': '/tmp/x.mzML', 'num_annotations': 1, 'reason': None}
+        with app.app_context(), \
+             patch('app.tasks.download_spectra.UNIFIAPI') as mock_api_cls, \
+             patch('app.tasks.download_spectra.download_spectrum_for_sample', return_value=fake) as mock_dl:
+            mock_api = MagicMock()
+            mock_api_cls.return_value = mock_api
+            folder = MagicMock()
+            folder.items = MagicMock(return_value=[])
+            mock_api.get_folder_by_path.return_value = folder
+            result = download_spectrum.run(sample.id)
+            assert result['ok'] is True
+            mock_dl.assert_called_once()
+            _, kwargs = mock_dl.call_args
+            assert kwargs.get('force') is True
+
+    def test_task_non_unifi(self, app, db, user_factory, sample_factory):
+        from app.tasks.download_spectra import download_spectrum
+        user = user_factory()
+        sample = sample_factory(user=user, analysis_type='ms')
+        with app.app_context():
+            services = dict(app.config['SERVICES'])
+            ms = dict(services['ms'])
+            ms['data_source'] = {'type': 'other'}
+            services['ms'] = ms
+            app.config['SERVICES'] = services
+            result = download_spectrum.run(sample.id)
+            assert result['ok'] is False

@@ -16,12 +16,14 @@ import logging
 
 from ..models import db, MSSample, STATUS_NAMES, PeakAnnotation, PeakFormula
 from .main_routes import allowed_file, _user_rate_key
-from ..tasks import compute_spectrum_formulas
+from ..tasks import compute_spectrum_formulas, download_spectrum as download_spectrum_task
 from ..utils.mol import read_mol, mol_from_smiles, mol_to_smiles, mol_to_formula, formula_to_mass
 from ..utils.check_data import is_valid_reference, is_valid_formula
 from ..utils.errors import log_error, report_error
 from ..utils.adducts import ADDUCTS, find_adduct, neutral_mass
-from ..utils.data_processing import load_mzml_spectra
+from ..utils.spectrum_download import download_spectrum_for_sample
+from ..utils.data_processing import load_mzml_spectra, UNIFIAPI
+from ..utils.peak_annotation import auto_annotate_sample
 from ..utils.peak_composition import FORMULA_RULES, parse_formula_counts, hill_notation, default_max_counts
 from ..utils.pdf.spectrum_report import create_spectrum_pdf
 from .. import limiter
@@ -261,6 +263,24 @@ def sample_spectrum(sample_id):
                            adducts=ADDUCTS,
                            has_mzml=os.path.exists(mzml_file))
 
+
+@ms_bp.route('/sample/<int:sample_id>/spectrum/download', methods=['POST'])
+@login_required
+def download_spectrum(sample_id):
+    sample = db.get_or_404(MSSample, sample_id)
+    if not (current_user.is_admin or current_user.admin_service == 'ms'):
+        flash(_('Access restricted to administrators.'), 'danger')
+        return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
+    data_source_config = current_app.config['SERVICES']['ms']['data_source']
+    if data_source_config.get('type') != 'unifi':
+        flash(_('Data source is not UNIFI.'), 'error')
+        return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
+
+    task = download_spectrum_task.delay(sample.id)
+    flash(_('Spectrum re-download from UNIFI launched in background (task %(task_id)s).') % {'task_id': task.id}, 'info')
+    return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
+
+
 @ms_bp.route('/sample/<int:sample_id>/spectrum/annotations')
 @login_required
 def spectrum_annotations(sample_id):
@@ -347,6 +367,31 @@ def delete_annotation(sample_id, annotation_id):
     db.session.delete(row)
     db.session.commit()
     return jsonify({'ok': True})
+
+
+@ms_bp.route('/sample/<int:sample_id>/spectrum/annotate', methods=['POST'])
+@login_required
+def annotate_spectrum(sample_id):
+    """Lance l'annotation automatique (admin global ou admin service MS uniquement).
+    Supprime toutes les annotations/formules existantes puis réattribue."""
+    sample = db.get_or_404(MSSample, sample_id)
+    if not (current_user.is_admin or current_user.admin_service == 'ms'):
+        flash(_('Access restricted to administrators.'), 'danger')
+        return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
+    mzml_file = os.path.join(current_app.config['UPLOAD_FOLDER'], 'ms', 'spectra', f'{sample.id}.mzML')
+    if not os.path.exists(mzml_file):
+        flash(_('The spectrum file doest not exist.'), 'error')
+        return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
+    try:
+        spectra = load_mzml_spectra(mzml_file, return_scan=False, return_data=True)
+        count = auto_annotate_sample(sample, spectra, replace=True)
+        flash(ngettext('%(num)s peak automatically annotated',
+                       '%(num)s peaks automatically annotated', count) % {'num': count}, 'success')
+    except Exception as e:
+        log_error(e, f"Re-annotation failed for sample {sample.id}")
+        report_error(e, _('Automatic annotation failed.'))
+    return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
+    
 
 def _saved_formulas_results(sample_id):
     """Formules brutes persistées en base pour un échantillon, avec les infos de leur annotation."""

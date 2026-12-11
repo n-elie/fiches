@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-12-10 16:55+0100\n"
-"PO-Revision-Date: 2026-12-10 16:56+0100\n"
+"PO-Revision-Date: 2026-12-11 13:37+0100\n"
 "Last-Translator: \n"
 "Language-Team: fr <LL@li.org>\n"
 "Language: fr\n"
@@ -1682,7 +1682,7 @@ msgstr "Cliquez sur un pic : une fenêtre s'ouvre à côté pour lui attribuer u
 
 #: app/templates/ms/sample_spectrum.html:292
 msgid "Saved annotations"
-msgstr "Sauver les annotations"
+msgstr "Annotations enregistrées"
 
 #: app/templates/ms/sample_spectrum.html:295
 #: app/templates/pdf/spectrum_report.html:302

@@ -159,6 +159,38 @@
             </div>
 
             <div class="col-lg-4 col-12">
+				{% if user.is_admin or user.admin_service == 'ms' %}
+					<div class="card mb-4">
+						<div class="card-header clearfix">
+							<span><i class="fas fa-gear"></i> {{ _("Admin actions") }}</span>
+						</div>
+						<div class="card-body" id="admin-actions-card-body">
+							<div class="row g-3 align-items-stretch">
+								<div class="col-auto">
+									<form method="post" action="{{ url_for('ms.download_spectrum', sample_id=sample.id) }}"
+										  onsubmit="return confirm('{{ _('Re-download the spectrum from UNIFI? This overwrites the existing file.') }}');">
+										<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+										<button type="submit" class="btn btn-danger btn-sm">
+											<i class="fas fa-cloud-download-alt"></i> {{ _("Re-download from UNIFI") }}
+										</button>
+									</form>
+								</div>
+								<div class="col-auto">
+									<form method="post"
+										  action="{{ url_for('ms.annotate_spectrum', sample_id=sample.id) }}"
+										  class="mb-2"
+										  onsubmit="return confirm('{{ _('Delete all existing annotations and re-run automatic annotation?') }}');">
+										<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+										<button type="submit" class="btn btn-warning btn-sm">
+											<i class="fas fa-magic"></i> {{ _("Re-run automatic annotation") }}
+										</button>
+									</form>
+								</div>
+							</div>
+						</div>
+					</div>
+				{% endif %}
+				
                 <div class="card mb-4">
                     <div class="card-header clearfix">
                         <button type="button"
@@ -274,7 +306,7 @@
                     </div>
                 </div>
 
-                <div class="card">
+                <div class="card mb-4">
                     <div class="card-header clearfix">
                         <button type="button"
                                 class="btn btn-link link-dark text-decoration-none p-0 w-100 d-flex justify-content-between align-items-center"
@@ -289,8 +321,8 @@
                     <div class="card-body collapse show" id="adducts-card-body">
                         <p class="text-muted small">{{ _("Click a peak: a window opens next to it to assign an adduct.") }}</p>
                         <hr>
-                        <h3 class="h6">{{ _("Saved annotations") }}</h3>
-                        <ul id="annotations-list" class="list-group list-group-flush">
+						<h3 class="h6">{{ _("Saved annotations") }}</h3>
+						<ul id="annotations-list" class="list-group list-group-flush">
                         </ul>
                         <p id="no-annotations" class="text-muted small mb-0">{{ _("No annotation yet.") }}</p>
                     </div>

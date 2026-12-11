@@ -12,6 +12,7 @@ Deux modes :
 """
 
 from .adducts import ADDUCTS, neutral_mass
+from ..models import db, PeakAnnotation, PeakFormula
 
 DEFAULT_TOLERANCE_PPM = 10.0
 
@@ -104,3 +105,53 @@ def annotate_peaks(peaks_by_polarity: dict, theoretical_mass: float = None,
         for polarity, peaks in peaks_by_polarity.items():
             annotations.extend(annotate_with_mass_differences(peaks, polarity, tolerance_ppm))
     return annotations
+    
+
+def extract_peaks_by_polarity(spectra: dict) -> dict:
+    """Extrait les m/z des spectres centroid par polarité. Deux formats acceptés :
+      - MSSpectrum (return_scan=True)  -> centroid.get_peaks()[0]
+      - liste de dicts {'x','y'} (return_data=True) -> p['x']
+    """
+    peaks_by_polarity = {}
+    for polarity, data in spectra.items():
+        if polarity not in ('+', '-') or not isinstance(data, dict):
+            continue
+        centroid = data.get('centroid')
+        if centroid is None:
+            continue
+        if hasattr(centroid, 'get_peaks'):
+            peaks_by_polarity[polarity] = [float(mz) for mz in centroid.get_peaks()[0]]
+        elif isinstance(centroid, (list, tuple)):
+            peaks_by_polarity[polarity] = [float(p['x']) for p in centroid
+                                            if isinstance(p, dict) and 'x' in p]
+    return peaks_by_polarity
+
+
+def auto_annotate_sample(sample, spectra: dict, replace: bool = True,
+                         tolerance_ppm: float = DEFAULT_TOLERANCE_PPM,
+                         commit: bool = True) -> int:
+    """Annotation automatique des pics d'un échantillon MS + persistance en base.
+    Si replace=True : supprime PeakAnnotation/PeakFormula existants avant réattribution.
+    Retourne le nombre d'annotations créées."""
+
+    if replace:
+        for old in db.session.scalars(
+            db.select(PeakAnnotation).where(PeakAnnotation.sample_id == sample.id)
+        ).all():
+            db.session.execute(
+                db.delete(PeakFormula).where(PeakFormula.annotation_id == old.id)
+            )
+            db.session.delete(old)
+
+    peaks_by_polarity = extract_peaks_by_polarity(spectra)
+    annotations = annotate_peaks(peaks_by_polarity, getattr(sample, 'mass', None),
+                                  tolerance_ppm=tolerance_ppm)
+    for ann in annotations:
+        db.session.add(PeakAnnotation(
+            sample_id=sample.id, charge=ann['charge'], mz=ann['mz'],
+            adduct=ann['adduct'], neutral_mass=ann['neutral_mass'],
+            user_id=sample.user_id,
+        ))
+    if commit:
+        db.session.commit()
+    return len(annotations)
