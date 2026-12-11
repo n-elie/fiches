@@ -56,6 +56,10 @@ class SanitizingFormatter(logging.Formatter):
 def create_app():
     """Créer et configurer l'application Flask"""
 
+    # Set openms verbosity
+    import pyopenms as oms
+    oms.LogConfigHandler.getInstance().setLogLevel('ERROR')
+
     # Configuration du dossier des templates (relatif au dossier parent)
     template_folder = os.path.join(os.path.dirname(__file__), 'templates')
     static_folder = os.path.join(os.path.dirname(__file__), 'static')
