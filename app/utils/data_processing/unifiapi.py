@@ -34,9 +34,6 @@ def decode_spectra(data: bytes) -> list[Spectrum]:
         spectra.append(spec)
     return spectra
 
-def reverse_string(s: str, start:int=0, end:int=0) -> str:
-    return "".join(reversed([s[i:i+2] for i in range(start, end+2, 2)]))
-
 def decode_guid(low: int, high: int) -> str:
     high, low = struct.pack("<Q", high), struct.pack("<Q", low)
     return str(uuid.UUID(bytes_le=low+high))
