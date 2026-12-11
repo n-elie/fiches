@@ -124,7 +124,7 @@ def submit_sample():
                         log_error(e, f"Parsing Structuture file {unique_filename}")
                         # Supprimer le fichier de structure en cas d'erreur de lecture pour ne pas laisser de fichier orphelin
                         if os.path.exists(filepath):
-                            os.path.unlink(filepath)
+                            os.unlink(filepath)
                         flash(_('The structure file could not be parsed.'), 'error')
                         return redirect(url_for('ms.submit_sample'))
                 else:
@@ -681,7 +681,7 @@ def _parse_import_file(file) -> tuple[list[dict], list[str]]:
     required_columns = ['reference', 'quantity']
     missing_columns = [col for col in required_columns if col not in df.columns]
     if missing_columns:
-        log_error(e, "Missing columns in import file")
+        logger.error("Missing columns in import file: %s", ", ".join(missing_columns))
         raise ValueError(_('Missing columns in the file: %(cols)s', cols=", ".join(missing_columns)))
 
     rows = []
@@ -802,7 +802,7 @@ def import_samples():
         for error in errors:
             flash(error, 'error')
 
-        if created_count > 0:
+        if created_samples:
             return redirect(url_for('ms.import_success'))
 
         return redirect(url_for('ms.user_samples'))
