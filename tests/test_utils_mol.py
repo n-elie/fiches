@@ -1,0 +1,132 @@
+"""
+Tests unitaires pour app.utils.mol
+Vérifie la mise en forme HTML des formules et le texte de charge.
+Couvre également formula_to_mass, SMILES, et le cache d'images de structures.
+"""
+
+import pytest
+
+from app.utils.mol import (
+    text_charge, html_formula,
+    formula_to_mass, mol_from_smiles, mol_to_smiles, mol_to_formula,
+    structure_image_path, structure_image_file, read_mol,
+)
+
+class TestTextCharge:
+    """Formatage textuel de la charge."""
+
+    def test_zero_charge(self):
+        assert text_charge(0) == ""
+
+    def test_positive_one(self):
+        assert text_charge(1) == "+"
+
+    def test_negative_one(self):
+        assert text_charge(-1) == "-"
+
+    def test_positive_two(self):
+        assert text_charge(2) == "2+"
+
+    def test_negative_three(self):
+        assert text_charge(-3) == "3-"
+
+
+class TestHtmlFormula:
+    """Mise en forme HTML des formules chimiques."""
+
+    def test_none_formula(self):
+        assert html_formula(None) == '-'
+
+    def test_simple_formula(self):
+        result = html_formula("H2O")
+        assert "<sub>2</sub>" in result
+        assert "H" in result
+        assert "O" in result
+
+    def test_carbon_hydrogen(self):
+        result = html_formula("C6H6")
+        assert "C<sub>6</sub>" in result
+        assert "H<sub>6</sub>" in result
+
+    def test_formula_with_charge_suffix_rejected_by_openms(self):
+        # pyopenms rejette le '-' dans EmpiricalFormula, html_formula lève RuntimeError
+        with pytest.raises(Exception):
+            html_formula("C6H5O-")
+
+    def test_html_escaping(self):
+        result = html_formula("C6H6")
+        assert "<script>" not in result
+
+
+class TestFormulaToMass:
+    """Calcul de masse exacte via pyopenms."""
+
+    def test_water(self):
+        assert formula_to_mass("H2O") == pytest.approx(18.0106, abs=1e-3)
+
+    def test_methane(self):
+        assert formula_to_mass("CH4") == pytest.approx(16.0313, abs=1e-3)
+
+    def test_benzene(self):
+        assert formula_to_mass("C6H6") == pytest.approx(78.0470, abs=1e-3)
+
+    def test_caffeine(self):
+        assert formula_to_mass("C8H10N4O2") == pytest.approx(194.0804, abs=1e-3)
+
+
+class TestSmilesConversion:
+    """Conversion SMILES <-> Mol via RDKit."""
+
+    def test_mol_from_smiles_valid(self):
+        mol = mol_from_smiles("c1ccccc1")
+        assert mol is not None
+
+    def test_mol_from_smiles_invalid_returns_none(self):
+        assert mol_from_smiles("not_a_smiles!!!") is None
+
+    def test_round_trip_smiles(self):
+        mol = mol_from_smiles("CCO")
+        result = mol_to_smiles(mol)
+        assert result is not None
+        assert mol_from_smiles(result) is not None
+
+    def test_mol_to_formula(self):
+        mol = mol_from_smiles("CCO")
+        formula = mol_to_formula(mol)
+        assert 'C' in formula and 'H' in formula and 'O' in formula
+
+
+class TestStructureImageCache:
+    """Cache des images PNG de structures."""
+
+    def test_structure_image_path_deterministic(self, tmp_path):
+        p1 = structure_image_path("CCO", str(tmp_path))
+        p2 = structure_image_path("CCO", str(tmp_path))
+        assert p1 == p2 and p1.endswith('.png')
+
+    def test_structure_image_path_different_smiles(self, tmp_path):
+        assert structure_image_path("CCO", str(tmp_path)) != structure_image_path("c1ccccc1", str(tmp_path))
+
+    def test_structure_image_file_empty_smiles(self, tmp_path):
+        assert structure_image_file("", str(tmp_path)) is None
+        assert structure_image_file(None, str(tmp_path)) is None
+
+    def test_structure_image_file_invalid_smiles(self, tmp_path):
+        assert structure_image_file("invalid!!!", str(tmp_path)) is None
+
+
+class TestReadMol:
+    """read_mol : lecture de fichiers de structure."""
+
+    def test_nonexistent_file_returns_none(self):
+        assert read_mol("/nonexistent/file.mol") is None
+
+    def test_empty_path_returns_none(self):
+        assert read_mol("") is None
+        assert read_mol(None) is None
+
+    def test_unknown_extension_raises(self, tmp_path):
+        f = tmp_path / "test.xyz"
+        f.write_text("dummy")
+        with pytest.raises(RuntimeError, match="Unknown file format"):
+            read_mol(str(f))

@@ -1,0 +1,106 @@
+[database]
+type = "sqlite"
+path = ":memory:"
+
+[ldap]
+server = "ldap://localhost:389"
+base_dn = "dc=test,dc=com"
+bind_dn = "cn=admin,dc=test,dc=com"
+bind_password = "test"
+user_search_base = "ou=users,dc=test,dc=com"
+user_attributes = ["cn", "mail", "uid", "ou"]
+team_attribute = "ou"
+
+[app]
+secret_key = "test-secret-key-for-pytest-only"
+allowed_extensions = ["cdx", "cdxml", "mol", "sdf"]
+max_content_length = 16777216
+port = 5000
+debug = false
+admin_users = ["admin"]
+logo = "logo.png"
+login_rate_limit = "100 per minute"
+formulas_rate_limit = "100 per minute"
+pdf_rate_limit = "100 per minute"
+ratelimit_db = 2
+ratelimit_enabled = false
+behind_proxy = false
+samples_per_page = 20
+user_per_page = 20
+base_url = "http://localhost"
+
+[services.ms]
+name.en = "Mass Spectrometry Service"
+name.fr = "Service de spectrometrie de masse"
+responsible = "Test"
+phone = "0000"
+
+[services.ms.instrument]
+name = "Test Instrument"
+type = "MS"
+vendor = "Test"
+
+[services.ms.solvents]
+MeOH = "Methanol"
+H2O = "Water"
+
+[services.ms.data_source]
+type = "unifi"
+server = "localhost"
+username = "user"
+password = ""
+data_folder = "root"
+certificate = "test.pem"
+
+[services.ms.data_source.lockmass]
+formula = "C28H37N5O7"
+tolerance = 20
+
+[services.ms.data_source.centroid]
+signal_to_noise = 1.0
+threshold.absolute = 1e4
+threshold.relative = 0.01
+
+[services.ms.data_source.profile]
+max_points = 10000
+
+[services.ms.data_source.rt_range]
+min = 0.1
+max = 0.3
+
+[services.nmr]
+name.en = "NMR Service"
+name.fr = "Service RMN"
+responsible = "Test"
+phone = "0000"
+
+[services.nmr.solvents]
+CDCl3 = "CDCl3"
+D2O = "D2O"
+
+[services.nmr.stabilities]
+0 = "Unknown"
+1 = "Stable"
+2 = "Unstable"
+3 = "Very stable"
+
+[services.nmr.experiments_by_frequency]
+"400" = ["1H", "13C"]
+"500" = ["1H", "13C", "COSY"]
+
+[celery]
+host = "localhost"
+port = 6379
+password = "test-redis-password"
+ssl = false
+broker_db = 0
+backend_db = 1
+
+[mail]
+enabled = false
+host = "localhost"
+port = 587
+use_tls = false
+username = ""
+password = ""
+from_addr = "noreply@test.com"
