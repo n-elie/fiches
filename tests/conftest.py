@@ -12,6 +12,7 @@ l'import de l'application.
 import os
 import sys
 import types
+import tempfile
 import pytest
 from unittest.mock import patch, MagicMock
 
@@ -19,6 +20,36 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 # --- Config de test : ASAP_CONFIG_PATH pointe vers tests/config.toml ---
 os.environ['ASAP_CONFIG_PATH'] = os.path.join(os.path.dirname(__file__), 'config.toml')
+
+# --- Silence les logs verbeux de pyopenms (OpenMS) pendant les tests ---
+import pyopenms as _oms
+_oms.LogConfigHandler.getInstance().setLogLevel('ERROR')
+
+
+@pytest.fixture(autouse=True)
+def _clean_celery_locks(app):
+    """Supprime le lock des tâches Celery avant/après chaque test (dépend de `app`
+    pour garantir que le broker est déjà en mémoire)."""
+    from app.tasks.celery_app import celery as celery_app
+    from app.tasks.download_spectra import LOCK_KEY
+    try:
+        celery_app.backend.client.delete(LOCK_KEY)
+    except Exception:
+        pass
+    yield
+    try:
+        celery_app.backend.client.delete(LOCK_KEY)
+    except Exception:
+        pass
+
+
+@pytest.fixture(autouse=True)
+def _no_real_mzml_parsing():
+    """Désactive le vrai parsing C++ des fichiers mzML pendant les tests."""
+    with patch('app.utils.data_processing.oms.MzMLFile') as mock_cls:
+        mock_cls.return_value.load.side_effect = RuntimeError('mzML parsing disabled in tests')
+        yield
+
 
 # --- Mock de rdkit.Chem.Draw si les libs système sont absentes ---
 try:
@@ -40,9 +71,6 @@ except OSError:
 from app import create_app
 from app.models import db as _db, User, Sample, MSSample, NMRSample, SampleStatus
 
-
-import pyopenms as oms
-oms.LogConfigHandler.getInstance().setLogLevel('ERROR')
 
 @pytest.fixture(scope='function')
 def app():
@@ -82,14 +110,23 @@ def app():
     with patch('app.auth.LDAPAuth.test_connection', return_value=True):
         app = create_app()
 
-    # Vérifié AVANT le update(), sur l'URI venant de tests/config.toml
+    # Garde-fou : les tests ne doivent JAMAIS toucher une vraie base de données.
     uri = app.config['SQLALCHEMY_DATABASE_URI']
     assert uri == 'sqlite:///:memory:', (
         f"Refus de lancer les tests : SQLALCHEMY_DATABASE_URI={uri!r} "
         f"n'est pas une base SQLite en mémoire. Vérifiez tests/config.toml."
     )
 
-    app.config.update(test_config)  # forcé en mémoire quoi qu'il arrive
+    app.config.update(test_config)
+    assert app.config['SQLALCHEMY_DATABASE_URI'] == 'sqlite:///:memory:'
+
+    # L'objet celery est créé à l'import avec le broker Redis du TOML :
+    # on force broker/backend en mémoire (dans ce fixture, après les mocks rdkit).
+    from app.tasks.celery_app import celery as _celery_app
+    _celery_app.conf.update(
+        broker_url='memory://',
+        result_backend='cache+memory://',
+    )
 
     with app.app_context():
         _db.create_all()

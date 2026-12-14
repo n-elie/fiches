@@ -66,7 +66,8 @@ class TestDownloadSpectrumForSample:
              patch('app.utils.spectrum_download.average_spectrum', return_value=real_spec), \
              patch('app.utils.spectrum_download.filter_centroid_peaks', side_effect=lambda s, **kw: s), \
              patch('app.utils.spectrum_download.downsample_profile', side_effect=lambda s, **kw: s), \
-             patch('app.utils.spectrum_download.auto_annotate_sample', return_value=2):
+             patch('app.utils.spectrum_download.auto_annotate_sample', return_value=2), \
+             patch('app.utils.spectrum_download.os.replace'):
             mock_dl.return_value = MagicMock()
             mock_cl.return_value = (MagicMock(), MagicMock())
             result = download_spectrum_for_sample(sample, _ds_config(), [_make_item()],
@@ -101,7 +102,8 @@ class TestDownloadSpectrumForSample:
              patch('app.utils.spectrum_download.centroid_and_lock_mass_correct') as mock_cl, \
              patch('app.utils.spectrum_download.average_spectrum') as mock_avg, \
              patch('app.utils.spectrum_download.filter_centroid_peaks', side_effect=lambda s, **kw: s), \
-             patch('app.utils.spectrum_download.downsample_profile', side_effect=lambda s, **kw: s):
+             patch('app.utils.spectrum_download.downsample_profile', side_effect=lambda s, **kw: s), \
+             patch('app.utils.spectrum_download.os.replace'):
             import numpy as np
             import pyopenms as oms
             centroid = oms.MSSpectrum()
@@ -168,7 +170,7 @@ class TestdownloadRoute:
         """La route délègue à la tâche Celery (ne bloque pas sur le réseau UNIFI)."""
         client, admin = admin_client
         sample = sample_factory(user=admin, analysis_type='ms')
-        with patch('app.routes.ms_routes.download_spectrum') as mock_task:
+        with patch('app.routes.ms_routes.download_spectrum_task') as mock_task:
             mock_task.delay.return_value = MagicMock(id='task-123')
             response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
                                    follow_redirects=False)
@@ -178,7 +180,7 @@ class TestdownloadRoute:
     def test_download_denied_for_regular_user(self, user_client, sample_factory):
         client, user = user_client
         sample = sample_factory(user=user, analysis_type='ms')
-        with patch('app.routes.ms_routes.download_spectrum') as mock_task:
+        with patch('app.routes.ms_routes.download_spectrum_task') as mock_task:
             response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
                                    follow_redirects=False)
             assert response.status_code == 302
@@ -188,9 +190,9 @@ class TestdownloadRoute:
         """Requête AJAX (X-Requested-With) -> JSON avec task_id pour le suivi JS."""
         client, admin = admin_client
         sample = sample_factory(user=admin, analysis_type='ms')
-        with patch('app.routes.ms_routes.redownload_spectrum_task') as mock_task:
+        with patch('app.routes.ms_routes.download_spectrum_task') as mock_task:
             mock_task.delay.return_value = MagicMock(id='task-abc')
-            response = client.post(f'/ms/sample/{sample.id}/spectrum/redownload',
+            response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
                                    headers={'X-Requested-With': 'XMLHttpRequest',
                                             'Accept': 'application/json'})
             assert response.status_code == 200
@@ -216,7 +218,7 @@ class TestRedownloadStatusRoute:
         with patch('app.routes.ms_routes._celery.AsyncResult') as mock_ar:
             mock_ar.return_value.state = 'PENDING'
             mock_ar.return_value.result = None
-            response = client.get(f'/ms/sample/{sample.id}/spectrum/redownload/status/task-x')
+            response = client.get(f'/ms/sample/{sample.id}/spectrum/download/status/task-x')
             assert response.status_code == 200
             data = response.get_json()
             assert data['state'] == 'PENDING'
@@ -228,7 +230,7 @@ class TestRedownloadStatusRoute:
         with patch('app.routes.ms_routes._celery.AsyncResult') as mock_ar:
             mock_ar.return_value.state = 'SUCCESS'
             mock_ar.return_value.result = {'ok': True, 'reason': None, 'num_annotations': 5}
-            response = client.get(f'/ms/sample/{sample.id}/spectrum/redownload/status/task-y')
+            response = client.get(f'/ms/sample/{sample.id}/spectrum/download/status/task-y')
             data = response.get_json()
             assert data['state'] == 'SUCCESS'
             assert data['ok'] is True
@@ -240,7 +242,7 @@ class TestRedownloadStatusRoute:
         with patch('app.routes.ms_routes._celery.AsyncResult') as mock_ar:
             mock_ar.return_value.state = 'FAILURE'
             mock_ar.return_value.result = Exception('boom')
-            response = client.get(f'/ms/sample/{sample.id}/spectrum/redownload/status/task-z')
+            response = client.get(f'/ms/sample/{sample.id}/spectrum/download/status/task-z')
             data = response.get_json()
             assert data['state'] == 'FAILURE'
             assert data['ok'] is False
@@ -252,7 +254,7 @@ class TestRedownloadStatusRoute:
             sess['_user_id'] = str(user.id)
             sess['_fresh'] = True
         sample = sample_factory(user=user, analysis_type='ms')
-        response = client.get(f'/ms/sample/{sample.id}/spectrum/redownload/status/task-x')
+        response = client.get(f'/ms/sample/{sample.id}/spectrum/download/status/task-x')
         assert response.status_code == 403
 
     def test_download_non_unifi_source(self, admin_client, sample_factory, app):
@@ -264,7 +266,7 @@ class TestRedownloadStatusRoute:
             ms['data_source'] = {'type': 'other'}
             services['ms'] = ms
             app.config['SERVICES'] = services
-        with patch('app.routes.ms_routes.download_spectrum') as mock_task:
+        with patch('app.routes.ms_routes.download_spectrum_task') as mock_task:
             response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
                                    follow_redirects=False)
             assert response.status_code == 302
@@ -276,7 +278,7 @@ class TestRedownloadStatusRoute:
             sess['_user_id'] = str(ms_admin.id)
             sess['_fresh'] = True
         sample = sample_factory(user=ms_admin, analysis_type='ms')
-        with patch('app.routes.ms_routes.download_spectrum') as mock_task:
+        with patch('app.routes.ms_routes.download_spectrum_task') as mock_task:
             mock_task.delay.return_value = MagicMock(id='task-456')
             response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
                                    follow_redirects=False)
@@ -352,9 +354,9 @@ class TestSampleSpectrumPageRender:
             response = client.get(f'/ms/sample/{sample.id}/spectrum')
             assert response.status_code == 200
             html = response.get_data(as_text=True)
-            assert 'download-spectrum' in html          # bouton re-download (admin)
-            assert 'auto-annotate' in html       # bouton re-annotation (admin)
-            assert 'Re-download from UNIFI' in html
+            assert 'id="download-spectrum"' in html
+            assert 'data-target="download-spectrum"' in html
+            assert "getElementById('download-spectrum')" in html         # JS de suivi émis
 
     def test_page_hides_admin_buttons_for_regular_user(self, client, db, user_factory, sample_factory, app, tmp_path):
         user = user_factory(username='renderuser', password='pass123', teams='Chem')
@@ -376,4 +378,27 @@ class TestSampleSpectrumPageRender:
             response = client.get(f'/ms/sample/{sample.id}/spectrum')
             assert response.status_code == 200
             html = response.get_data(as_text=True)
-            assert 'download-spectrum' not in html
+            assert 'id="download-spectrum"' not in html
+            assert 'data-target="download-spectrum"' not in html
+            assert "getElementById('download-spectrum')" not in html     # JS de suivi non émis
+            
+            
+class TestDownloadSpectraLock:
+    """Régression : le lock Redis LOCK_KEY ne doit pas fuiter entre les tests.
+    Si le lock est posé, download_spectra retourne {'status': 'skipped', ...}."""
+
+    def test_lock_set_returns_skipped(self, app):
+        from app.tasks.download_spectra import download_spectra, LOCK_KEY
+        from app.tasks.celery_app import celery as celery_app
+        with app.app_context():
+            celery_app.backend.client.set(LOCK_KEY, '1', nx=True, ex=3600)
+            result = download_spectra.run()
+            assert result == {'status': 'skipped', 'reason': 'task already running'}
+            celery_app.backend.client.delete(LOCK_KEY)
+
+    def test_lock_cleaned_by_fixture(self, app):
+        """Après le passage de la fixture autouse _clean_celery_locks, le lock est absent."""
+        from app.tasks.download_spectra import LOCK_KEY
+        from app.tasks.celery_app import celery as celery_app
+        with app.app_context():
+            assert celery_app.backend.client.get(LOCK_KEY) is None

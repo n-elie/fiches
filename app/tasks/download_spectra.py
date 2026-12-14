@@ -34,7 +34,11 @@ def download_spectra(self):
 
     r = celery.backend.client
 
-    if not r.set(LOCK_KEY, '1', nx=True, ex=3600):
+    lock_acquired = False
+    if r.get(LOCK_KEY) is None:
+        r.set(LOCK_KEY, '1', nx=True, ex=3600)
+        lock_acquired = r.get(LOCK_KEY) == '1'
+    if not lock_acquired:
         logger.info("Task already running, execution of this task will be ignored.")
         return {'status': 'skipped', 'reason': 'task already running'}
     
@@ -93,7 +97,11 @@ def download_spectrum(self, sample_id):
     
     r = celery.backend.client
 
-    if not r.set(LOCK_KEY, '1', nx=True, ex=3600):
+    lock_acquired = False
+    if r.get(LOCK_KEY) is None:
+        r.set(LOCK_KEY, '1', nx=True, ex=3600)
+        lock_acquired = r.get(LOCK_KEY) == '1'
+    if not lock_acquired:
         logger.info("Task already running, execution of this task will be ignored.")
         return {'status': 'skipped', 'reason': 'task already running'}
     

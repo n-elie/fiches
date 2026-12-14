@@ -1090,65 +1090,67 @@
                 };
             }
 			
-			// --- Suivi de la tâche de mise à jour de spectre ---
-			const updateSpectrumForm = document.getElementById('download-spectrum');
-			if (updateSpectrumForm) {
-				const statusEl = document.getElementById('update-status');
-				const btn = document.getElementById('update-btn');
-				const msgDownloading = {{ _('Downloading spectrum...') | tojson }};
-                const msgDone = {{ _('Spectrum re-downloaded ({num} annotations).') | tojson }};
-                const msgFailed = {{ _('Re-download failed:') | tojson }};
-                const msgTaskFailed = {{ _('Background task failed:') | tojson }};
-				function pollTask(taskId) {
-                    fetch(`/ms/sample/${sampleId}/spectrum/download/status/${taskId}`, {
-                        headers: {'Accept': 'application/json'}
-                    })
-                    .then(r => r.json())
-                    .then(st => {
-                        if (['PENDING', 'STARTED', 'RETRY', 'RECEIVED'].includes(st.state)) {
-                            statusEl.textContent = msgDownloading + ' (' + st.state + ')';
-                            setTimeout(() => pollTask(taskId), 2000);
-                        } else if (st.state === 'SUCCESS') {
-                            if (st.ok) {
-                                statusEl.textContent = msgDone.replace('{num}', st.num_annotations ?? 0);
-                                statusEl.className = 'small ms-2 text-success';
-                                setTimeout(() => window.location.reload(), 1500);
-                            } else {
-                                statusEl.textContent = msgFailed + ' ' + (st.reason || '');
-                                statusEl.className = 'small ms-2 text-danger';
-                                btn.disabled = false;
-                            }
-                        } else {
-                            statusEl.textContent = msgTaskFailed + ' ' + (st.reason || st.state);
-                            statusEl.className = 'small ms-2 text-danger';
-                            btn.disabled = false;
-                        }
-                    })
-                    .catch(() => setTimeout(() => pollTask(taskId), 3000));
-                }
+			// --- Suivi de la tâche de mise à jour de spectre (admin uniquement) ---
+			{% if user.is_admin or user.admin_service == 'ms' %}
+				const updateSpectrumForm = document.getElementById('download-spectrum');
+				if (updateSpectrumForm) {
+					const statusEl = document.getElementById('update-status');
+					const btn = document.getElementById('update-btn');
+					const msgDownloading = {{ _('Downloading spectrum...') | tojson }};
+					const msgDone = {{ _('Spectrum re-downloaded ({num} annotations).') | tojson }};
+					const msgFailed = {{ _('Re-download failed:') | tojson }};
+					const msgTaskFailed = {{ _('Background task failed:') | tojson }};
+					function pollTask(taskId) {
+						fetch(`/ms/sample/${sampleId}/spectrum/download/status/${taskId}`, {
+							headers: {'Accept': 'application/json'}
+						})
+						.then(r => r.json())
+						.then(st => {
+							if (['PENDING', 'STARTED', 'RETRY', 'RECEIVED'].includes(st.state)) {
+								statusEl.textContent = msgDownloading + ' (' + st.state + ')';
+								setTimeout(() => pollTask(taskId), 2000);
+							} else if (st.state === 'SUCCESS') {
+								if (st.ok) {
+									statusEl.textContent = msgDone.replace('{num}', st.num_annotations ?? 0);
+									statusEl.className = 'small ms-2 text-success';
+									setTimeout(() => window.location.reload(), 1500);
+								} else {
+									statusEl.textContent = msgFailed + ' ' + (st.reason || '');
+									statusEl.className = 'small ms-2 text-danger';
+									btn.disabled = false;
+								}
+							} else {
+								statusEl.textContent = msgTaskFailed + ' ' + (st.reason || st.state);
+								statusEl.className = 'small ms-2 text-danger';
+								btn.disabled = false;
+							}
+						})
+						.catch(() => setTimeout(() => pollTask(taskId), 3000));
+					}
 
-                updateSpectrumForm.addEventListener('submit', function(ev) {
-                    ev.preventDefault();
-					console.log('update');
-                    btn.disabled = true;
-                    statusEl.textContent = msgDownloading;
-                    statusEl.className = 'small ms-2 text-muted';
-                    fetch(updateSpectrumForm.action, {
-                        method: 'POST',
-                        headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'},
-                        body: new FormData(updateSpectrumForm)
-                    })
-                    .then(r => r.json())
-                    .then(data => {
-                        if (data.task_id) {
-                            pollTask(data.task_id);
-                        } else {
-                            window.location.reload();  // fallback non-AJAX
-                        }
-                    })
-                    .catch(() => window.location.reload());
-                });
-            }
+					updateSpectrumForm.addEventListener('submit', function(ev) {
+						ev.preventDefault();
+						console.log('update');
+						btn.disabled = true;
+						statusEl.textContent = msgDownloading;
+						statusEl.className = 'small ms-2 text-muted';
+						fetch(updateSpectrumForm.action, {
+							method: 'POST',
+							headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'},
+							body: new FormData(updateSpectrumForm)
+						})
+						.then(r => r.json())
+						.then(data => {
+							if (data.task_id) {
+								pollTask(data.task_id);
+							} else {
+								window.location.reload();  // fallback non-AJAX
+							}
+						})
+						.catch(() => window.location.reload());
+					});
+				}
+			{% endif %}
         });
     </script>
 {% endblock %}
