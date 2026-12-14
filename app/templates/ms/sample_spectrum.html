@@ -167,24 +167,28 @@
 						<div class="card-body" id="admin-actions-card-body">
 							<div class="row g-3 align-items-stretch">
 								<div class="col-auto">
-									<form method="post" action="{{ url_for('ms.download_spectrum', sample_id=sample.id) }}"
-										  onsubmit="return confirm('{{ _('Re-download the spectrum from UNIFI? This overwrites the existing file.') }}');">
+									<form method="post"
+									      action="{{ url_for('ms.download_spectrum', sample_id=sample.id) }}"
+										  id="download-spectrum">
 										<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-										<button type="submit" class="btn btn-danger btn-sm">
-											<i class="fas fa-cloud-download-alt"></i> {{ _("Re-download from UNIFI") }}
-										</button>
 									</form>
+									<button type="submit" class="btn btn-danger btn-sm"
+									      data-target="download-spectrum"
+									      data-confirm-click="{{ _('Re-download the spectrum from UNIFI? This overwrites the existing file.') }}">
+										<i class="fas fa-cloud-download-alt"></i> {{ _("Update spectrum") }}
+									</button>
 								</div>
 								<div class="col-auto">
 									<form method="post"
 										  action="{{ url_for('ms.annotate_spectrum', sample_id=sample.id) }}"
-										  class="mb-2"
-										  onsubmit="return confirm('{{ _('Delete all existing annotations and re-run automatic annotation?') }}');">
+										  id="auto-annotate">
 										<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-										<button type="submit" class="btn btn-warning btn-sm">
-											<i class="fas fa-magic"></i> {{ _("Re-run automatic annotation") }}
-										</button>
 									</form>
+									<button type="submit" class="btn btn-warning btn-sm"
+										  data-target="auto-annotate"
+										  data-confirm-click="{{ _('Delete all existing annotations and re-run automatic annotation?') }}">
+										<i class="fas fa-magic"></i> {{ _("Auto annotate") }}
+									</button>
 								</div>
 							</div>
 						</div>
