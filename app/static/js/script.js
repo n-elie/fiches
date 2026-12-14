@@ -97,7 +97,7 @@ document.addEventListener('click', function(e) {
     if (el && window.confirm(el.getAttribute('data-confirm-click'))) {
         const target = el.getAttribute('data-target');
         if (target) {
-            document.getElementById(target).submit();
+            document.getElementById(target).requestSubmit();
         }
     }
 });

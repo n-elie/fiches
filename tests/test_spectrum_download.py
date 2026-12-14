@@ -184,6 +184,77 @@ class TestdownloadRoute:
             assert response.status_code == 302
             mock_task.delay.assert_not_called()
 
+    def test_redownload_ajax_returns_task_id(self, admin_client, sample_factory):
+        """Requête AJAX (X-Requested-With) -> JSON avec task_id pour le suivi JS."""
+        client, admin = admin_client
+        sample = sample_factory(user=admin, analysis_type='ms')
+        with patch('app.routes.ms_routes.redownload_spectrum_task') as mock_task:
+            mock_task.delay.return_value = MagicMock(id='task-abc')
+            response = client.post(f'/ms/sample/{sample.id}/spectrum/redownload',
+                                   headers={'X-Requested-With': 'XMLHttpRequest',
+                                            'Accept': 'application/json'})
+            assert response.status_code == 200
+            data = response.get_json()
+            assert data['task_id'] == 'task-abc'
+            assert data['sample_id'] == sample.id
+
+
+class TestRedownloadStatusRoute:
+    """GET /ms/sample/<id>/spectrum/download/status/<task_id>."""
+
+    @pytest.fixture
+    def admin_client(self, client, db, user_factory):
+        admin = user_factory(username='statadmin', password='pass123', is_admin=True, teams='Admin')
+        with client.session_transaction() as sess:
+            sess['_user_id'] = str(admin.id)
+            sess['_fresh'] = True
+        return client, admin
+
+    def test_status_pending(self, admin_client, sample_factory):
+        client, admin = admin_client
+        sample = sample_factory(user=admin, analysis_type='ms')
+        with patch('app.routes.ms_routes._celery.AsyncResult') as mock_ar:
+            mock_ar.return_value.state = 'PENDING'
+            mock_ar.return_value.result = None
+            response = client.get(f'/ms/sample/{sample.id}/spectrum/redownload/status/task-x')
+            assert response.status_code == 200
+            data = response.get_json()
+            assert data['state'] == 'PENDING'
+            assert data['ok'] is None
+
+    def test_status_success(self, admin_client, sample_factory):
+        client, admin = admin_client
+        sample = sample_factory(user=admin, analysis_type='ms')
+        with patch('app.routes.ms_routes._celery.AsyncResult') as mock_ar:
+            mock_ar.return_value.state = 'SUCCESS'
+            mock_ar.return_value.result = {'ok': True, 'reason': None, 'num_annotations': 5}
+            response = client.get(f'/ms/sample/{sample.id}/spectrum/redownload/status/task-y')
+            data = response.get_json()
+            assert data['state'] == 'SUCCESS'
+            assert data['ok'] is True
+            assert data['num_annotations'] == 5
+
+    def test_status_failure(self, admin_client, sample_factory):
+        client, admin = admin_client
+        sample = sample_factory(user=admin, analysis_type='ms')
+        with patch('app.routes.ms_routes._celery.AsyncResult') as mock_ar:
+            mock_ar.return_value.state = 'FAILURE'
+            mock_ar.return_value.result = Exception('boom')
+            response = client.get(f'/ms/sample/{sample.id}/spectrum/redownload/status/task-z')
+            data = response.get_json()
+            assert data['state'] == 'FAILURE'
+            assert data['ok'] is False
+            assert 'boom' in data['reason']
+
+    def test_status_denied_for_regular_user(self, client, db, user_factory, sample_factory):
+        user = user_factory(username='statuser', password='pass123', teams='Chem')
+        with client.session_transaction() as sess:
+            sess['_user_id'] = str(user.id)
+            sess['_fresh'] = True
+        sample = sample_factory(user=user, analysis_type='ms')
+        response = client.get(f'/ms/sample/{sample.id}/spectrum/redownload/status/task-x')
+        assert response.status_code == 403
+
     def test_download_non_unifi_source(self, admin_client, sample_factory, app):
         client, admin = admin_client
         sample = sample_factory(user=admin, analysis_type='ms')
@@ -255,3 +326,54 @@ class TestdownloadCeleryTask:
             app.config['SERVICES'] = services
             result = download_spectrum.run(sample.id)
             assert result['ok'] is False
+
+
+class TestSampleSpectrumPageRender:
+    """GET /ms/sample/<id>/spectrum : la page doit se rendre sans erreur Jinja
+    (régression : %(num)s dans une chaîne _() sans variable -> KeyError)."""
+
+    def test_page_renders_with_admin_buttons(self, client, db, user_factory, sample_factory, app, tmp_path):
+        admin = user_factory(username='renderadmin', password='pass123', is_admin=True, teams='Admin')
+        with client.session_transaction() as sess:
+            sess['_user_id'] = str(admin.id)
+            sess['_fresh'] = True
+        sample = sample_factory(user=admin, analysis_type='ms', mass=100.0)
+        with app.app_context():
+            app.config['UPLOAD_FOLDER'] = str(tmp_path)
+            spectra_dir = tmp_path / 'ms' / 'spectra'
+            spectra_dir.mkdir(parents=True)
+            (spectra_dir / f'{sample.id}.mzML').write_text('<mzML/>')
+        fake_spectra = {
+            '+': {'centroid': [], 'profile': [], 'scan_window': None, 'bpi': None},
+            '-': {'centroid': [], 'profile': [], 'scan_window': None, 'bpi': None},
+            'method': 'ESI',
+        }
+        with patch('app.routes.ms_routes.load_mzml_spectra', return_value=fake_spectra):
+            response = client.get(f'/ms/sample/{sample.id}/spectrum')
+            assert response.status_code == 200
+            html = response.get_data(as_text=True)
+            assert 'download-spectrum' in html          # bouton re-download (admin)
+            assert 'auto-annotate' in html       # bouton re-annotation (admin)
+            assert 'Re-download from UNIFI' in html
+
+    def test_page_hides_admin_buttons_for_regular_user(self, client, db, user_factory, sample_factory, app, tmp_path):
+        user = user_factory(username='renderuser', password='pass123', teams='Chem')
+        with client.session_transaction() as sess:
+            sess['_user_id'] = str(user.id)
+            sess['_fresh'] = True
+        sample = sample_factory(user=user, analysis_type='ms', mass=100.0)
+        with app.app_context():
+            app.config['UPLOAD_FOLDER'] = str(tmp_path)
+            spectra_dir = tmp_path / 'ms' / 'spectra'
+            spectra_dir.mkdir(parents=True)
+            (spectra_dir / f'{sample.id}.mzML').write_text('<mzML/>')
+        fake_spectra = {
+            '+': {'centroid': [], 'profile': [], 'scan_window': None, 'bpi': None},
+            '-': {'centroid': [], 'profile': [], 'scan_window': None, 'bpi': None},
+            'method': 'ESI',
+        }
+        with patch('app.routes.ms_routes.load_mzml_spectra', return_value=fake_spectra):
+            response = client.get(f'/ms/sample/{sample.id}/spectrum')
+            assert response.status_code == 200
+            html = response.get_data(as_text=True)
+            assert 'download-spectrum' not in html

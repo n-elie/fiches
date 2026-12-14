@@ -17,6 +17,7 @@ import logging
 from ..models import db, MSSample, STATUS_NAMES, PeakAnnotation, PeakFormula
 from .main_routes import allowed_file, _user_rate_key
 from ..tasks import compute_spectrum_formulas, download_spectrum as download_spectrum_task
+from ..tasks.celery_app import celery as _celery
 from ..utils.mol import read_mol, mol_from_smiles, mol_to_smiles, mol_to_formula, formula_to_mass
 from ..utils.check_data import is_valid_reference, is_valid_formula
 from ..utils.errors import log_error, report_error
@@ -238,6 +239,7 @@ def sample_spectrum(sample_id):
         flash(_('The spectrum file doest not exist.'), 'error')
         return redirect(url_for('main.index'))
         
+    min_formula = max_formula = None
     if sample.formula:
         composition = parse_formula_counts(sample.formula)
         composition.update(default_max_counts(sample.mass))
@@ -277,8 +279,29 @@ def download_spectrum(sample_id):
         return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
 
     task = download_spectrum_task.delay(sample.id)
-    flash(_('Spectrum re-download from UNIFI launched in background (task %(task_id)s).') % {'task_id': task.id}, 'info')
+    if request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return jsonify({'task_id': task.id, 'sample_id': sample.id})
+    flash(_('Spectrum update launched in background (task %(task_id)s).') % {'task_id': task.id}, 'info')
     return redirect(url_for('ms.sample_spectrum', sample_id=sample_id))
+
+
+@ms_bp.route('/sample/<int:sample_id>/spectrum/download/status/<task_id>')
+@login_required
+def download_spectrum_status(sample_id, task_id):
+    """Statut JSON d'une tâche de re-téléchargement (pour le suivi JS sur la page spectre).
+    Admin global ou admin service MS uniquement."""
+    sample = db.get_or_404(MSSample, sample_id)
+    if not (current_user.is_admin or current_user.admin_service == 'ms'):
+        return jsonify({'error': _('Access restricted to administrators.')}), 403
+    result = _celery.AsyncResult(task_id)
+    payload = {'task_id': task_id, 'state': result.state, 'ok': None, 'reason': None, 'num_annotations': None}
+    if result.state == 'SUCCESS':
+        res = result.result if isinstance(result.result, dict) else {}
+        payload.update({'ok': res.get('ok'), 'reason': res.get('reason'),
+                        'num_annotations': res.get('num_annotations')})
+    elif result.state == 'FAILURE':
+        payload.update({'ok': False, 'reason': str(result.result)})
+    return jsonify(payload)
 
 
 @ms_bp.route('/sample/<int:sample_id>/spectrum/annotations')
