@@ -382,6 +382,45 @@ class TestSampleSpectrumPageRender:
             assert 'data-target="download-spectrum"' not in html
             assert "getElementById('download-spectrum')" not in html     # JS de suivi non émis
             
+
+class TestMaxIntensityWarning:
+    """Affichage de l'intensité max en rouge si < intensity_warning_threshold (1e6)."""
+
+    def _get_page(self, client, sample, app, tmp_path, peaks_pos, bpi):
+        with app.app_context():
+            app.config['UPLOAD_FOLDER'] = str(tmp_path)
+            spectra_dir = tmp_path / 'ms' / 'spectra'
+            spectra_dir.mkdir(parents=True, exist_ok=True)
+            (spectra_dir / f'{sample.id}.mzML').write_text('<mzML/>')
+        fake = {'+': {'centroid': peaks_pos, 'profile': [], 'scan_window': None, 'bpi': bpi},
+                '-': {'centroid': [], 'profile': [], 'scan_window': None, 'bpi': bpi},
+                'method': 'ESI'}
+        with patch('app.routes.ms_routes.load_mzml_spectra', return_value=fake):
+            return client.get(f'/ms/sample/{sample.id}/spectrum')
+
+    def test_low_intensity_shown_in_red(self, client, db, user_factory, sample_factory, app, tmp_path):
+        user = user_factory(username='lowint', password='p', teams='Chem')
+        with client.session_transaction() as sess:
+            sess['_user_id'] = str(user.id); sess['_fresh'] = True
+        sample = sample_factory(user=user, analysis_type='ms', mass=100.0, formula='C6H6')
+        peaks = [{'x': 101.0, 'y': 1e4}]  
+        response = self._get_page(client, sample, app, tmp_path, peaks, bpi=1e4)  # 1e4 < 1e6 -> rouge
+        assert response.status_code == 200
+        html = response.get_data(as_text=True)
+        assert 'max-intensity-warning' in html
+        assert 'text-danger' in html
+
+    def test_high_intensity_not_red(self, client, db, user_factory, sample_factory, app, tmp_path):
+        user = user_factory(username='highint', password='p', teams='Chem')
+        with client.session_transaction() as sess:
+            sess['_user_id'] = str(user.id); sess['_fresh'] = True
+        sample = sample_factory(user=user, analysis_type='ms', mass=100.0, formula='C6H6')
+        peaks = [{'x': 101.0, 'y': 5e8}]
+        response = self._get_page(client, sample, app, tmp_path, peaks, bpi=5e8)  # 5e8 > 1e6 -> normal
+        html = response.get_data(as_text=True)
+        assert 'id="max-intensity"' in html
+        assert 'max-intensity-warning' not in html
+            
             
 class TestDownloadSpectraLock:
     """Régression : le lock Redis LOCK_KEY ne doit pas fuiter entre les tests.

@@ -79,6 +79,7 @@ responsible = "Someone"
 phone = "1234"
 # Administrateurs de ce service uniquement (accès admin limité au service MS) :
 # admin_users = ["jdoe"]
+intensity_warning_threshold = 1e6
 
 [services.ms.instrument]
 name = "<Instrument>"

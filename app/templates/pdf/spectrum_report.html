@@ -160,6 +160,10 @@
                 color: #7f8c8d;
                 margin: 0 0 1mm 0;
             }
+			
+			.low-bpi {
+				color: #e74c3c;
+			}
 
             .empty {
                 color: #7f8c8d;
@@ -256,7 +260,7 @@
             <h2>{{ _("Positive mode") }}</h2>
             {% if has_pos %}
                 {% if bpi_pos is not none %}
-                    <p class="bpi">{{ _("Base peak intensity") }} : {{ '%.3e'|format(bpi_pos) }}</p>
+                    <p class="bpi{% if bpi_pos < intensity_threshold %} low-bpi{% endif %}">{{ _("Base peak intensity") }} : {{ '%.3e'|format(bpi_pos) }}</p>
                 {% endif %}
                 <div class="spectrum">{{ svg_pos | safe }}</div>
             {% else %}
@@ -268,7 +272,7 @@
             <h2>{{ _("Negative mode") }}</h2>
             {% if has_neg %}
                 {% if bpi_neg is not none %}
-                    <p class="bpi">{{ _("Base peak intensity") }} : {{ '%.3e'|format(bpi_neg) }}</p>
+                    <p class="bpi{% if bpi_neg < intensity_threshold %} low-bpi{% endif %}">{{ _("Base peak intensity") }} : {{ '%.3e'|format(bpi_neg) }}</p>
                 {% endif %}
                 <div class="spectrum">{{ svg_neg | safe }}</div>
             {% else %}

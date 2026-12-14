@@ -233,6 +233,8 @@ class Config:
                         certificate,
                     )
                 self.SERVICES['ms']['instrument'] = service_data.get('instrument', DEFAULT_INSTRUMENT)
+                # Seuil d'intensité max : en dessous, affiché en rouge sur la page spectre
+                self.SERVICES['ms']['intensity_warning_threshold'] = float(service_data.get('intensity_warning_threshold', 1e6))
             elif service_key == 'nmr':
                 self.SERVICES['nmr']['solvents'] = service_data.get('solvents', DEFAULT_NMR_SOLVENTS)
                 self.SERVICES['nmr']['stabilities'] = service_data.get('stabilities', DEFAULT_NMR_STABILITIES)

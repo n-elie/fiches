@@ -200,6 +200,7 @@ def build_spectrum_context(sample, annotations, formulas, spectra, base_url=None
         'has_neg': bool(profile_neg),
         'svg_neg': _spectrum_svg(profile_neg, neg_ann, line_color='#a1dab4', id_prefix='spec-neg'),
         'bpi_neg': neg.get('bpi'),
+        'intensity_threshold' : current_app.config['SERVICES']['ms'].get('intensity_warning_threshold', 1e6),
         'annotations': annotations,
         'formulas': [dict(r, formula_display=_wrap_formula(r.get('formula'))) for r in (formulas or [])],
         'generated_on': format_datetime(datetime.now()),

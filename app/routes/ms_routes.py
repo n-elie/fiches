@@ -260,6 +260,7 @@ def sample_spectrum(sample_id):
                            scan_window_neg=spectra['-'].get('scan_window'),
                            bpi_pos=spectra['+']['bpi'],
                            bpi_neg=spectra['-']['bpi'],
+                           intensity_threshold=current_app.config['SERVICES']['ms'].get('intensity_warning_threshold', 1e6),
                            min_formula=min_formula,
                            max_formula=max_formula,
                            adducts=ADDUCTS,
