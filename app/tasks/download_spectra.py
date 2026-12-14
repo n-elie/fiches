@@ -37,6 +37,7 @@ def download_spectra(self):
     if not r.set(LOCK_KEY, '1', nx=True, ex=3600):
         logger.info("Task already running, execution of this task will be ignored.")
         return {'status': 'skipped', 'reason': 'task already running'}
+    
     try:
         data_source_config = current_app.config['SERVICES']['ms']['data_source']
         if data_source_config['type'] != 'unifi':
@@ -89,25 +90,35 @@ def download_spectra(self):
 @celery.task(bind=True)
 def download_spectrum(self, sample_id):
     """Tâche Celery : Télécharge le spectre d'un échantillon depuis UNIFI (force=True)."""
-    sample = db.session.get(MSSample, sample_id)
-    if not sample:
-        logger.error(f"Re-download: échantillon {sample_id} introuvable")
-        return {'ok': False, 'reason': 'Sample not found'}
+    
+    r = celery.backend.client
 
-    data_source_config = current_app.config['SERVICES']['ms']['data_source']
-    if data_source_config.get('type') != 'unifi':
-        return {'ok': False, 'reason': f'Data Source unsupported: {data_source_config.get("type")}'}
-
+    if not r.set(LOCK_KEY, '1', nx=True, ex=3600):
+        logger.info("Task already running, execution of this task will be ignored.")
+        return {'status': 'skipped', 'reason': 'task already running'}
+    
     try:
-        api = UNIFIAPI(data_source_config['server'], certificate=data_source_config.get('certificate'))
-        api.connect(data_source_config['username'], data_source_config['password'])
-        data_folder = api.get_folder_by_path(data_source_config['data_folder'])
-        sample_items = [item for item in data_folder.items()
-                        if item.type == "SampleResult" and item.description == str(sample.uuid)]
-    except (requests.exceptions.ConnectTimeout, urllib3.exceptions.MaxRetryError) as e:
-        log_error(e, f"Re-download: connexion UNIFI échouée pour {sanitize_log(sample.reference)}")
-        return {'ok': False, 'reason': 'Connection to UNIFI server failed'}
+        sample = db.session.get(MSSample, sample_id)
+        if not sample:
+            logger.error(f"Update spectrum: sample {sample_id} not found")
+            return {'ok': False, 'reason': 'Sample not found'}
 
-    result = download_spectrum_for_sample(sample, data_source_config, sample_items, force=True)
-    logger.info(f"Re-download sample {sanitize_log(sample.reference)} (ID={sample.id}): ok={result['ok']}")
-    return result
+        data_source_config = current_app.config['SERVICES']['ms']['data_source']
+        if data_source_config.get('type') != 'unifi':
+            return {'ok': False, 'reason': f'Data Source unsupported: {data_source_config.get("type")}'}
+
+        try:
+            api = UNIFIAPI(data_source_config['server'], certificate=data_source_config.get('certificate'))
+            api.connect(data_source_config['username'], data_source_config['password'])
+            data_folder = api.get_folder_by_path(data_source_config['data_folder'])
+            sample_items = [item for item in data_folder.items()
+                            if item.type == "SampleResult" and item.description == str(sample.uuid)]
+        except (requests.exceptions.ConnectTimeout, urllib3.exceptions.MaxRetryError) as e:
+            log_error(e, f"Spectrum update: UNIFI connection failed for {sanitize_log(sample.reference)}")
+            return {'ok': False, 'reason': 'Connection to UNIFI server failed'}
+
+        result = download_spectrum_for_sample(sample, data_source_config, sample_items, force=True)
+        logger.info(f"Re-download sample {sanitize_log(sample.reference)} (ID={sample.id}): ok={result['ok']}")
+        return result
+    finally:
+        r.delete(LOCK_KEY)
