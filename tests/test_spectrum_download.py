@@ -114,6 +114,36 @@ class TestDownloadSpectrumForSample:
             assert result['ok'] is True
             assert result['num_annotations'] >= 1
 
+    def test_atomic_write_uses_tmp_then_replace(self, db, user_factory, sample_factory, tmp_path):
+        """Le mzML est d'abord écrit dans un fichier .tmp puis renommé (os.replace),
+        pour qu'un lecteur concurrent ne voie jamais un fichier partiel."""
+        import numpy as np
+        import pyopenms as oms
+        user = user_factory()
+        sample = sample_factory(user=user, analysis_type='ms', mass=100.0)
+        real_spec = oms.MSSpectrum()
+        real_spec.set_peaks((np.array([101.0073]), np.array([1000.0])))
+        with patch('app.utils.spectrum_download.download_spectra_to_openms') as mock_dl, \
+             patch('app.utils.spectrum_download.centroid_and_lock_mass_correct') as mock_cl, \
+             patch('app.utils.spectrum_download.average_spectrum', return_value=real_spec), \
+             patch('app.utils.spectrum_download.filter_centroid_peaks', side_effect=lambda s, **kw: s), \
+             patch('app.utils.spectrum_download.downsample_profile', side_effect=lambda s, **kw: s), \
+             patch('app.utils.spectrum_download.auto_annotate_sample', return_value=1), \
+             patch('app.utils.spectrum_download.os.replace') as mock_replace, \
+             patch('app.utils.spectrum_download.oms.MzMLFile') as mock_mzml_cls:
+            mock_dl.return_value = MagicMock()
+            mock_cl.return_value = (MagicMock(), MagicMock())
+            result = download_spectrum_for_sample(sample, _ds_config(), [_make_item()],
+                                                  upload_folder=str(tmp_path))
+            assert result['ok'] is True
+            # store() appelé avec le fichier .tmp, jamais directement le final
+            store_args = mock_mzml_cls.return_value.store.call_args[0]
+            assert store_args[0].endswith('.mzML.tmp')
+            # puis renommage atomique tmp -> final
+            mock_replace.assert_called_once()
+            src, dst = mock_replace.call_args[0]
+            assert src == store_args[0]
+            assert dst.endswith('.mzML') and not dst.endswith('.tmp')
 
 class TestdownloadRoute:
     """POST /ms/sample/<id>/spectrum/download."""

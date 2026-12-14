@@ -112,7 +112,12 @@ def download_spectrum_for_sample(sample, data_source_config, sample_items,
         opts.setIntensity32Bit(True)   # intensités en 32 bits (gain d'espace)
         mzml = oms.MzMLFile()
         mzml.setOptions(opts)
-        mzml.store(mzml_file, exp)
+        # Écriture atomique : on écrit dans un fichier temporaire puis on renomme,
+        # pour qu'un lecteur concurrent (page spectre) voie l'ancien ou le nouveau
+        # fichier complet, jamais un fichier partiel en cours d'écriture.
+        tmp_file = mzml_file + '.tmp'
+        mzml.store(tmp_file, exp)
+        os.replace(tmp_file, mzml_file)  # rename atomique
 
         sample.set_status(SampleStatus.analysed)
     except (requests.exceptions.ConnectTimeout, urllib3.exceptions.MaxRetryError) as e:
@@ -135,7 +140,8 @@ def download_spectrum_for_sample(sample, data_source_config, sample_items,
         return {'ok': True, 'mzml_file': mzml_file, 'num_annotations': num_annotations, 'reason': None}
     except Exception as e:
         db.session.rollback()
-        if os.path.exists(mzml_file):
-            os.remove(mzml_file)
+        for f in (mzml_file, mzml_file + '.tmp'):
+            if os.path.exists(f):
+                os.remove(f)
         logger.warning(f"File was not saved because the following error occured: {e}")
         return {'ok': False, 'mzml_file': None, 'num_annotations': 0, 'reason': str(e)}
