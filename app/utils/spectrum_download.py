@@ -19,6 +19,7 @@ from .data_processing import (download_spectra_to_openms, extract_trace_name,
                               RTRange, downsample_profile, filter_centroid_peaks)
 from .errors import sanitize_log, log_error
 from .peak_annotation import auto_annotate_sample
+from ..tasks.celery_app import celery
 
 logger = logging.getLogger(__name__)
 
@@ -26,23 +27,38 @@ logger = logging.getLogger(__name__)
 def download_spectrum_for_sample(sample, data_source_config, sample_items,
                                  force: bool = False,
                                  upload_folder: str = None,
-                                 notify: bool = True) -> dict:
+                                 notify: bool = True,
+                                 use_lock: bool = True) -> dict:
     """Télécharge le spectre d'un échantillon depuis UNIFI, l'enregistre en mzML,
     passe le statut à 'analysed' et lance l'annotation automatique des pics.
     Note : set_status ne rafraîchit analysed_at que si le statut change réellement,
     donc un re-download sur un échantillon déjà 'analysed' ne re-déclenche pas le mail.
-    
+
     Args:
         sample: objet MSSample
         data_source_config: dict SERVICES['ms']['data_source'] (config UNIFI)
         sample_items: liste des items UNIFI (SampleResult) correspondant à sample.uuid
         force: si True, re-télécharge même si le fichier mzML existe déjà
         upload_folder: dossier de base des uploads (défaut: current_app.config)
+        use_lock: si True, pose un lock par échantillon (lock:spectrum:<id>) pour éviter
+                  qu'un re-download manuel et la tâche horaire n'écrivent le même
+                  fichier en même temps. Mettre False dans les tests.
 
     Returns:
         {'ok': bool, 'mzml_file': str|None, 'num_annotations': int,
          'reason': str|None} — reason renseigné si ok=False
     """
+    lock_key = f'lock:spectrum:{sample.id}'
+    r = celery.backend.client
+
+    lock_acquired = False
+    if r.get(lock_key) is None:
+        r.set(lock_key, '1', nx=True, ex=3600)
+        lock_acquired = r.get(lock_key) == '1'
+    if not lock_acquired:
+        logger.info("Task already running, execution of this task will be ignored.")
+        return {'ok': False, 'status': 'skipped', 'reason': 'task already running'}
+        
     upload_folder = upload_folder or current_app.config['UPLOAD_FOLDER']
     mzml_folder = os.path.join(upload_folder, sample.analysis_type, 'spectra')
     os.makedirs(mzml_folder, exist_ok=True)
@@ -50,7 +66,7 @@ def download_spectrum_for_sample(sample, data_source_config, sample_items,
 
     if os.path.exists(mzml_file) and not force:
         logger.info(f"Skipped spectra downloading for {sanitize_log(sample.reference)} as mzML file already exists.")
-        return {'ok': False, 'mzml_file': mzml_file, 'num_annotations': 0,
+        return {'ok': False, 'status': 'skipped', 'mzml_file': mzml_file, 'num_annotations': 0,
                 'reason': 'mzML file already exists'}
 
     if not sample_items:
@@ -127,6 +143,8 @@ def download_spectrum_for_sample(sample, data_source_config, sample_items,
         log_error(e, f"Connection to UNIFI server failed during spectra downloading for {sanitize_log(sample.reference)}")
         return {'ok': False, 'mzml_file': None, 'num_annotations': 0,
                 'reason': 'Connection to UNIFI server failed'}
+    finally:
+        r.delete(lock_key)
 
     num_annotations = 0
     try:

@@ -402,3 +402,47 @@ class TestDownloadSpectraLock:
         from app.tasks.celery_app import celery as celery_app
         with app.app_context():
             assert celery_app.backend.client.get(LOCK_KEY) is None
+
+    
+class TestPerSampleLock:
+    """Lock par échantillon (lock:spectrum:<id>) dans download_spectrum_for_sample."""
+
+    def test_lock_held_returns_skipped(self, db, user_factory, sample_factory, tmp_path):
+        """Si le lock de l'échantillon est déjà posé -> {'ok': False, reason: 'task already running'}."""
+        from app.tasks.celery_app import celery as celery_app
+        user = user_factory()
+        sample = sample_factory(user=user, analysis_type='ms')
+        lock_key = f'lock:spectrum:{sample.id}'
+        celery_app.backend.client.set(lock_key, '1', nx=True, ex=600)
+        try:
+            result = download_spectrum_for_sample(sample, _ds_config(), [_make_item()],
+                                                  upload_folder=str(tmp_path), use_lock=True)
+            assert result['ok'] is False
+            assert result['reason'] == 'task already running'
+        finally:
+            celery_app.backend.client.delete(lock_key)
+
+    def test_lock_released_after_call(self, db, user_factory, sample_factory, tmp_path, app):
+        """Après un appel (même en échec), le lock par échantillon est libéré."""
+        import numpy as np
+        import pyopenms as oms
+        from app.tasks.celery_app import celery as celery_app
+        user = user_factory()
+        sample = sample_factory(user=user, analysis_type='ms')
+        real_spec = oms.MSSpectrum()
+        real_spec.set_peaks((np.array([100.0]), np.array([1000.0])))
+        lock_key = f'lock:spectrum:{sample.id}'
+        with app.app_context(), \
+             patch('app.utils.spectrum_download.download_spectra_to_openms') as mock_dl, \
+             patch('app.utils.spectrum_download.centroid_and_lock_mass_correct') as mock_cl, \
+             patch('app.utils.spectrum_download.average_spectrum', return_value=real_spec), \
+             patch('app.utils.spectrum_download.filter_centroid_peaks', side_effect=lambda s, **kw: s), \
+             patch('app.utils.spectrum_download.downsample_profile', side_effect=lambda s, **kw: s), \
+             patch('app.utils.spectrum_download.auto_annotate_sample', return_value=0), \
+             patch('app.utils.spectrum_download.os.replace'):
+            mock_dl.return_value = MagicMock()
+            mock_cl.return_value = (MagicMock(), MagicMock())
+            result = download_spectrum_for_sample(sample, _ds_config(), [_make_item()],
+                                                  upload_folder=str(tmp_path), use_lock=True)
+            assert result['ok'] is True
+            assert celery_app.backend.client.get(lock_key) is None  # lock libéré
