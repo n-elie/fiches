@@ -191,3 +191,26 @@ class TestSample:
         sample = sample_factory(user=user, reference='OWN-001')
         assert sample.user_id == user.id
         assert sample in user.samples
+        
+    def test_set_status_analysed_twice_keeps_analysed_at(self, db, sample_factory):
+        """Re-passer à 'analysed' ne doit pas rafraîchir analysed_at
+        (évite de re-déclencher le mail de notification lors d'un re-download)."""
+        from datetime import datetime, timedelta
+        sample = sample_factory()
+        sample.set_status('analysed')
+        first = sample.analysed_at
+        assert first is not None
+        # Simule le temps qui passe
+        past = datetime.utcnow() - timedelta(days=1)
+        sample.analysed_at = past
+        sample.set_status(SampleStatus.analysed)  # déjà analysed -> no-op sur analysed_at
+        assert sample.analysed_at == past
+        assert sample.status == SampleStatus.analysed
+
+    def test_set_status_analysed_after_other_status_updates_analysed_at(self, db, sample_factory):
+        """Passage effectif vers 'analysed' (depuis un autre statut) -> analysed_at renseigné."""
+        sample = sample_factory()
+        sample.set_status(SampleStatus.analysing)
+        assert sample.analysed_at is None
+        sample.set_status('analysed')
+        assert sample.analysed_at is not None

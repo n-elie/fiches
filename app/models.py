@@ -144,11 +144,14 @@ class Sample(db.Model):
         return html_formula(self.formula)
         
     def set_status(self, new_status):
-        """Change le statut ; renseigne analysed_at lors du passage à 'analysed'."""
+        """Change le statut ; renseigne analysed_at uniquement lors d'un vrai
+        passage à 'analysed' (pas si le statut est déjà 'analysed', ex. re-download
+        de spectre : évite de re-déclencher le mail de notification)."""
         if isinstance(new_status, str):
             new_status = SampleStatus(new_status)
+        already_analysed = self.status == SampleStatus.analysed
         self.status = new_status
-        if new_status == SampleStatus.analysed:
+        if new_status == SampleStatus.analysed and not already_analysed:
             self.analysed_at = datetime.utcnow()
         
 class MSSample(Sample):

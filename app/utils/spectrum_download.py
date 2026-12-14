@@ -25,10 +25,13 @@ logger = logging.getLogger(__name__)
 
 def download_spectrum_for_sample(sample, data_source_config, sample_items,
                                  force: bool = False,
-                                 upload_folder: str = None) -> dict:
+                                 upload_folder: str = None,
+                                 notify: bool = True) -> dict:
     """Télécharge le spectre d'un échantillon depuis UNIFI, l'enregistre en mzML,
     passe le statut à 'analysed' et lance l'annotation automatique des pics.
-
+    Note : set_status ne rafraîchit analysed_at que si le statut change réellement,
+    donc un re-download sur un échantillon déjà 'analysed' ne re-déclenche pas le mail.
+    
     Args:
         sample: objet MSSample
         data_source_config: dict SERVICES['ms']['data_source'] (config UNIFI)
