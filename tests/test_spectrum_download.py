@@ -62,7 +62,7 @@ class TestDownloadSpectrumForSample:
         real_spec = oms.MSSpectrum()
         real_spec.set_peaks((np.array([100.0]), np.array([1000.0])))
         with patch('app.utils.spectrum_download.download_spectra_to_openms') as mock_dl, \
-             patch('app.utils.spectrum_download.centroid_and_lock_mass_correct') as mock_cl, \
+             patch('app.utils.spectrum_download.lock_mass_correct') as mock_cl, \
              patch('app.utils.spectrum_download.average_spectrum', return_value=real_spec), \
              patch('app.utils.spectrum_download.filter_centroid_peaks', side_effect=lambda s, **kw: s), \
              patch('app.utils.spectrum_download.downsample_profile', side_effect=lambda s, **kw: s), \
@@ -99,7 +99,7 @@ class TestDownloadSpectrumForSample:
         user = user_factory()
         sample = sample_factory(user=user, analysis_type='ms', mass=100.0)
         with patch('app.utils.spectrum_download.download_spectra_to_openms') as mock_dl, \
-             patch('app.utils.spectrum_download.centroid_and_lock_mass_correct') as mock_cl, \
+             patch('app.utils.spectrum_download.lock_mass_correct') as mock_cl, \
              patch('app.utils.spectrum_download.average_spectrum') as mock_avg, \
              patch('app.utils.spectrum_download.filter_centroid_peaks', side_effect=lambda s, **kw: s), \
              patch('app.utils.spectrum_download.downsample_profile', side_effect=lambda s, **kw: s), \
@@ -126,7 +126,7 @@ class TestDownloadSpectrumForSample:
         real_spec = oms.MSSpectrum()
         real_spec.set_peaks((np.array([101.0073]), np.array([1000.0])))
         with patch('app.utils.spectrum_download.download_spectra_to_openms') as mock_dl, \
-             patch('app.utils.spectrum_download.centroid_and_lock_mass_correct') as mock_cl, \
+             patch('app.utils.spectrum_download.lock_mass_correct') as mock_cl, \
              patch('app.utils.spectrum_download.average_spectrum', return_value=real_spec), \
              patch('app.utils.spectrum_download.filter_centroid_peaks', side_effect=lambda s, **kw: s), \
              patch('app.utils.spectrum_download.downsample_profile', side_effect=lambda s, **kw: s), \
@@ -473,7 +473,7 @@ class TestPerSampleLock:
         lock_key = f'lock:spectrum:{sample.id}'
         with app.app_context(), \
              patch('app.utils.spectrum_download.download_spectra_to_openms') as mock_dl, \
-             patch('app.utils.spectrum_download.centroid_and_lock_mass_correct') as mock_cl, \
+             patch('app.utils.spectrum_download.lock_mass_correct') as mock_cl, \
              patch('app.utils.spectrum_download.average_spectrum', return_value=real_spec), \
              patch('app.utils.spectrum_download.filter_centroid_peaks', side_effect=lambda s, **kw: s), \
              patch('app.utils.spectrum_download.downsample_profile', side_effect=lambda s, **kw: s), \

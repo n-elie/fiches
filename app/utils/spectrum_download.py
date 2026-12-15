@@ -15,7 +15,7 @@ from flask import current_app
 
 from ..models import db, SampleStatus
 from .data_processing import (download_spectra_to_openms, extract_trace_name,
-                              centroid_and_lock_mass_correct, average_spectrum,
+                              lock_mass_correct, average_spectrum, centroid_experiment,
                               RTRange, downsample_profile, filter_centroid_peaks)
 from .errors import sanitize_log, log_error
 from .peak_annotation import auto_annotate_sample
@@ -54,27 +54,27 @@ def download_spectrum_for_sample(sample, data_source_config, sample_items,
     lock_acquired = False
     if r.get(lock_key) is None:
         r.set(lock_key, '1', nx=True, ex=3600)
-        lock_acquired = r.get(lock_key) == '1'
+        lock_acquired = r.get(lock_key) in ('1', b'1')
     if not lock_acquired:
         logger.info("Task already running, execution of this task will be ignored.")
         return {'ok': False, 'status': 'skipped', 'reason': 'task already running'}
         
-    upload_folder = upload_folder or current_app.config['UPLOAD_FOLDER']
-    mzml_folder = os.path.join(upload_folder, sample.analysis_type, 'spectra')
-    os.makedirs(mzml_folder, exist_ok=True)
-    mzml_file = os.path.join(mzml_folder, f'{sample.id}.mzML')
-
-    if os.path.exists(mzml_file) and not force:
-        logger.info(f"Skipped spectra downloading for {sanitize_log(sample.reference)} as mzML file already exists.")
-        return {'ok': False, 'status': 'skipped', 'mzml_file': mzml_file, 'num_annotations': 0,
-                'reason': 'mzML file already exists'}
-
-    if not sample_items:
-        logger.warning(f"No sample item found for sample reference: {sanitize_log(sample.reference)}.")
-        return {'ok': False, 'mzml_file': None, 'num_annotations': 0,
-                'reason': 'No sample item found on UNIFI'}
-
     try:
+        upload_folder = upload_folder or current_app.config['UPLOAD_FOLDER']
+        mzml_folder = os.path.join(upload_folder, sample.analysis_type, 'spectra')
+        os.makedirs(mzml_folder, exist_ok=True)
+        mzml_file = os.path.join(mzml_folder, f'{sample.id}.mzML')
+
+        if os.path.exists(mzml_file) and not force:
+            logger.info(f"Skipped spectra downloading for {sanitize_log(sample.reference)} as mzML file already exists.")
+            return {'ok': False, 'status': 'skipped', 'mzml_file': mzml_file, 'num_annotations': 0,
+                    'reason': 'mzML file already exists'}
+
+        if not sample_items:
+            logger.warning(f"No sample item found for sample reference: {sanitize_log(sample.reference)}.")
+            return {'ok': False, 'mzml_file': None, 'num_annotations': 0,
+                    'reason': 'No sample item found on UNIFI'}
+        
         sample_items = sorted(sample_items, key=lambda item: item.createdAt, reverse=True)
         sample_results = [item.convert() for item in sample_items]
 
@@ -93,7 +93,7 @@ def download_spectrum_for_sample(sample, data_source_config, sample_items,
             data_exp = download_spectra_to_openms(specinfos['DDA TOF MS'])
 
             # Centroid and Lock mass correct spectra
-            data_corrected_centroid_exp, data_corrected_profile_exp = centroid_and_lock_mass_correct(
+            data_corrected_profile_exp = lock_mass_correct(
                 data_exp, lock_exp,
                 lockmass_formula=data_source_config['lockmass']['formula'],
                 tol_ppm=data_source_config['lockmass']['tolerance'],
@@ -102,8 +102,8 @@ def download_spectrum_for_sample(sample, data_source_config, sample_items,
 
             # Average spectra
             rt_range = RTRange(data_source_config['rt_range']['min'], data_source_config['rt_range']['max'])
-            average_centroid_spec = average_spectrum(data_corrected_centroid_exp, rt_range=rt_range)
             average_profile_spec = average_spectrum(data_corrected_profile_exp, rt_range=rt_range)
+            average_centroid_spec = centroid_experiment(average_profile_spec, data_source_config['centroid']['signal_to_noise'])
 
             # Filter peaks below threshold, deisotope and remove uncharged peaks
             average_centroid_spec = filter_centroid_peaks(
@@ -148,7 +148,7 @@ def download_spectrum_for_sample(sample, data_source_config, sample_items,
 
     num_annotations = 0
     try:
-        num_annotations = auto_annotate_sample(sample, spectra, replace=False, commit=False)
+        num_annotations = auto_annotate_sample(sample, spectra, replace=True, commit=False)
         if num_annotations:
             logger.info(f"{num_annotations} peaks automatically annotated for {sanitize_log(sample.reference)}.")
     except Exception as e:

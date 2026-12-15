@@ -131,28 +131,36 @@ def average_spectrum(exp: oms.MSExperiment, rt_range: RTRange = None) -> oms.MSS
     
     return spectrum
     
-def centroid_experiment(exp: oms.MSExperiment, signal_to_noise: float = 1.0) -> oms.MSExperiment:
+def centroid_experiment(exp: oms.MSExperiment|oms.MSSpectrum, signal_to_noise: float = 1.0) -> oms.MSExperiment:
     '''Centroid all MS1 profile spectra of an experiment with PeakPickerHiRes
 
     Args:
-        exp: MSExperiment containing profile spectra
+        exp: MSExperiment containing profile spectra or single MSSpectrum with profile data
         signal_to_noise: signal-to-noise threshold used by the peak picker
 
     Returns:
         New MSExperiment with centroided spectra
-    '''
+    '''   
     picker = oms.PeakPickerHiRes()
     params = picker.getParameters()
-    params.setValue("signal_to_noise", signal_to_noise)
+    params.setValue("signal_to_noise", signal_to_noise)  # S/N minimum pour détecter un pic
+    params.setValue("spacing_difference", 5.0)           # min 5 points entre deux pics (évite le split)
+    params.setValue("spacing_difference_gap", 8.0)       # écart max autorisé
+    params.setValue("missing", 2)                        # tolère 2 points manquants dans un pic
     params.setValue("ms_levels", [1])
     picker.setParameters(params)
-    return picker.pickExperiment(exp, True)
+    if isinstance(exp, oms.MSExperiment):
+        return picker.pickExperiment(exp, True)
+    elif isinstance(exp, oms.MSSpectrum):
+        out = oms.MSSpectrum()
+        picker.pick(exp, out)
+        return out
 
-def centroid_and_lock_mass_correct(analyte_exp: oms.MSExperiment, lockmass_exp: oms.MSExperiment,
+def lock_mass_correct(analyte_exp: oms.MSExperiment, lockmass_exp: oms.MSExperiment,
                                    lockmass_formula: str = DEFAULT_LOCKSPRAY_FORMULA,
                                    ionisation_mode: str = None, tol_ppm: float = 20.0,
                                    signal_to_noise: float = 1.0) -> tuple[oms.MSExperiment, oms.MSExperiment]:
-    '''Centroid both experiments, then recalibrate the analyte spectra using the lock spray
+    '''Recalibrate the analyte spectra using the lock spray
     reference channel (Waters) with pyopenms InternalCalibration.
 
     Args:
@@ -176,7 +184,6 @@ def centroid_and_lock_mass_correct(analyte_exp: oms.MSExperiment, lockmass_exp: 
     th_mz = oms.EmpiricalFormula(lockmass_formula).getMonoWeight() + z * PROTON_MASS_U
 
     lockmass_cent = centroid_experiment(lockmass_exp, signal_to_noise)
-    analyte_cent = centroid_experiment(analyte_exp, signal_to_noise)
 
     ic = oms.InternalCalibration()
     n_found, _ = ic.fillCalibrants(
@@ -197,9 +204,9 @@ def centroid_and_lock_mass_correct(analyte_exp: oms.MSExperiment, lockmass_exp: 
     trafo.setCoefficients(ppm_err, 0.0, 0.0)
 
     analyte_profile = oms.MSExperiment(analyte_exp)
-    ic.applyTransformation(analyte_cent, [1], trafo)
     ic.applyTransformation(analyte_profile, [1], trafo)
-    return analyte_cent, analyte_profile    
+    
+    return analyte_profile    
 
 def filter_centroid_peaks(spectrum: oms.MSSpectrum, abs_threshold: int=1e4, rel_threshold:float=.01):
     """
@@ -217,15 +224,15 @@ def filter_centroid_peaks(spectrum: oms.MSSpectrum, abs_threshold: int=1e4, rel_
     spectrum.sortByPosition()
     oms.Deisotoper.deisotopeWithAveragineModel(
         spectrum,
-        fragment_tolerance=20.0,   # tolerance value
+        fragment_tolerance=10.0,   # tolerance value
         fragment_unit_ppm=True,    # True for ppm, False for m/z (Da)
         number_of_final_peaks=5000,
         min_charge=1,
         max_charge=3,
         keep_only_deisotoped=True,
-        min_isopeaks=2,
+        min_isopeaks=3,
         max_isopeaks=10,
-        make_single_charged=True,
+        make_single_charged=False,
         annotate_charge=True,
         annotate_iso_peak_count=False,
         add_up_intensity=False,
