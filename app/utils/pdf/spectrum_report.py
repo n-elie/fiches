@@ -53,7 +53,7 @@ def _spectrum_svg(peaks, annotations, width=760, height=230, line_color='#2c7fb8
     if not peaks:
         return ''
 
-    left, right, top, bottom = 46.0, 10.0, 24.0, 24.0
+    left, right, top, bottom = 46.0, 10.0, 42.0, 24.0
     plot_w = width - left - right
     plot_h = height - top - bottom
     base_y = top + plot_h
@@ -122,22 +122,53 @@ def _spectrum_svg(peaks, annotations, width=760, height=230, line_color='#2c7fb8
         f'{_("Relative intensity")}(%)</text>'
     )
 
-    # annotations : trait pointillé + label (deux niveaux pour éviter les chevauchements)
+        # annotations : trait pointillé semi-transparent pleine hauteur + labels sur 2 lignes anti-chevauchement
     clip = f'url(#{id_prefix}-clip)'
-    for i, ann in enumerate(annotations or []):
+    anns = []
+    for ann in annotations or []:
         mz = ann.get('mz')
         if mz is None or mz < xmin or mz > xmax:
             continue
-        xpx = sx(mz)
-        label = escape(f"{ann.get('adduct_label') or ann.get('adduct') or ''} {mz:.4f}")
-        y_label = top + 8 + (i % 2) * 9
+        adduct = escape(str(ann.get('adduct_label') or ann.get('adduct') or ''))
+        mz_str = f'{mz:.4f}'
+        anns.append({'xpx': sx(mz), 'adduct': adduct, 'mz_str': mz_str})
+    anns.sort(key=lambda a: a['xpx'])
+
+    # Placement sur plusieurs niveaux horizontaux pour éviter les chevauchements
+    font_size = 7
+    char_w = font_size * 0.62
+    line_h = 8
+    level_h = 2 * line_h + 2
+    max_levels = 3
+    levels = []
+    for a in anns:
+        w = max(len(a['adduct']), len(a['mz_str'])) * char_w
+        x_left, x_right = a['xpx'] - w / 2, a['xpx'] + w / 2
+        placed = False
+        for li, occupied in enumerate(levels):
+            if all(x_right < o_left or x_left > o_right for o_left, o_right in occupied):
+                occupied.append((x_left, x_right))
+                a['y_base'] = top + font_size + li * level_h
+                placed = True
+                break
+        if not placed and len(levels) < max_levels:
+            levels.append([(x_left, x_right)])
+            a['y_base'] = top + font_size + (len(levels) - 1) * level_h
+        elif not placed:
+            li = len(levels) - 1
+            levels[li].append((x_left, x_right))
+            a['y_base'] = top + font_size + li * level_h
+
+    for a in anns:
         parts.append(
             f'<g clip-path="{clip}">'
-            f'<line x1="{xpx:.1f}" y1="{top:.1f}" x2="{xpx:.1f}" y2="{base_y:.1f}" '
-            f'stroke="{annot_color}" stroke-width="0.7" stroke-dasharray="2.5,2"/>'
+            f'<line x1="{a["xpx"]:.1f}" y1="{top:.1f}" x2="{a["xpx"]:.1f}" y2="{base_y:.1f}" '
+            f'stroke="{annot_color}" stroke-width="0.7" stroke-dasharray="2.5,2" stroke-opacity="0.4"/>'
             f'</g>'
-            f'<text x="{xpx:.1f}" y="{y_label:.1f}" font-size="7" fill="{annot_color}" '
-            f'text-anchor="middle">{label}</text>'
+            f'<text x="{a["xpx"]:.1f}" y="{a["y_base"]:.1f}" font-size="{font_size}" fill="{annot_color}" '
+            f'font-weight="bold" text-anchor="middle">{a["adduct"]}</text>'
+            f'<text x="{a["xpx"]:.1f}" y="{a["y_base"] + line_h:.1f}" font-size="{font_size}" fill="{annot_color}" '
+            f'text-anchor="middle">{a["mz_str"]}</text>'
         )
 
     parts.append('</svg>')
@@ -198,7 +229,7 @@ def build_spectrum_context(sample, annotations, formulas, spectra, base_url=None
         'svg_pos': _spectrum_svg(profile_pos, pos_ann, line_color='#2c7fb8', id_prefix='spec-pos'),
         'bpi_pos': pos.get('bpi'),
         'has_neg': bool(profile_neg),
-        'svg_neg': _spectrum_svg(profile_neg, neg_ann, line_color='#a1dab4', id_prefix='spec-neg'),
+        'svg_neg': _spectrum_svg(profile_neg, neg_ann, line_color='#148f77', id_prefix='spec-neg'),
         'bpi_neg': neg.get('bpi'),
         'intensity_threshold' : current_app.config['SERVICES']['ms'].get('intensity_warning_threshold', 1e6),
         'annotations': annotations,
