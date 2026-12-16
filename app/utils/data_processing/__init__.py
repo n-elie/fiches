@@ -249,31 +249,59 @@ def filter_centroid_peaks(spectrum: oms.MSSpectrum, abs_threshold: int=1e4, rel_
     
     return spectrum
 
-def downsample_profile(spectrum: oms.MSSpectrum, max_points=DEFAULT_MAX_RAW_POINTS):
-    """Limite le nombre de points d'un spectre profilé (intensité max par bac de m/z) pour alléger l'affichage."""
 
+def downsample_profile(spectrum: oms.MSSpectrum, max_points=DEFAULT_MAX_RAW_POINTS,
+                       centroid_mzs=None, peak_window=0.5):
+    """Limite le nombre de points d'un spectre profilé en conservant en priorité
+    les points situés dans une fenêtre autour des pics centroidés (pour préserver
+    la forme des pics), puis en sous-échantillonnant le bruit de fond.
+
+    Args:
+        spectrum: spectre profilé (oms.MSSpectrum)
+        max_points: nombre max de points à conserver
+        centroid_mzs: m/z des pics centroidés (positions connues des pics) ;
+            si None, repli sur un seuil à 1 % du max
+        peak_window: demi-largeur de la fenêtre conservée autour de chaque pic
+            centroidé, en Da (0.5 par défaut)
+    """
     x, y = spectrum.get_peaks()
-    
     if x.size <= max_points:
         return spectrum
     order = np.argsort(x, kind='stable')
     x, y = x[order], y[order]
-    x_min, x_max = x[0], x[-1]
-    if x_max <= x_min:
-        return [profile[order[0]]]
-    
-    bins = np.minimum(((x - x_min) / (x_max - x_min) * max_points).astype(np.int64), max_points - 1)
-    by_bin = np.lexsort((y, bins))                        # tri par bac, puis par intensité croissante
-    sorted_bins = bins[by_bin]
-    keep = np.append(sorted_bins[1:] != sorted_bins[:-1], True)  # dernier point de chaque bac = intensité max
-    spectrum.set_peaks([x[i] for i in order[by_bin[keep]]], [y[i] for i in order[by_bin[keep]]])
+    if x.size == 0 or x[-1] <= x[0]:
+        spectrum.set_peaks(x[:1].tolist(), y[:1].tolist())
+        return spectrum
+
+    signal_mask = np.zeros(x.size, dtype=bool)
+    if centroid_mzs is not None and len(centroid_mzs) > 0:
+        for c in np.sort(np.asarray(centroid_mzs, dtype=float)):
+            signal_mask |= (x >= c - peak_window) & (x <= c + peak_window)
+    else:
+        signal_mask = y > y.max() * 0.01
+
+    signal_idx = np.flatnonzero(signal_mask)
+    noise_idx = np.flatnonzero(~signal_mask)
+
+    if signal_idx.size >= max_points:
+        top = signal_idx[np.argsort(y[signal_idx])[-max_points:]]
+        keep_idx = np.sort(top)
+    else:
+        n_noise = max_points - signal_idx.size
+        if 0 < n_noise < noise_idx.size:
+            noise_idx = noise_idx[np.linspace(0, noise_idx.size - 1, n_noise).astype(np.int64)]
+        keep_idx = np.sort(np.concatenate([signal_idx, noise_idx]))
+
+    spectrum.set_peaks(x[keep_idx].tolist(), y[keep_idx].tolist())
     return spectrum
+
             
 def extract_trace_name(trace_name: str) -> str:
     '''Remove unwanted information from trace name'''
     
     match = TRACE_NAME_RE.match(trace_name)
     return match.group(1).strip()
+
 
 def load_mzml_spectra(mzml_file: str, return_scan:bool=True, return_data:bool=True) -> dict:
     '''

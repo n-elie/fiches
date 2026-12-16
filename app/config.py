@@ -1,5 +1,6 @@
 import os
 import sys
+import collections.abc
 from pathlib import Path
 from typing import Dict, Tuple, List
 from urllib.parse import quote
@@ -43,6 +44,7 @@ DEFAULT_MS_DATA_SOURCE = {
     },
     'profile': {
         'max_points': 10_000,
+        'peak_window': 0.5, # Da
     },
     'rt_range': {
         'min': 0.1,
@@ -89,6 +91,25 @@ DEFAULT_INSTRUMENT = {
     'type': None,
     'vendor': None
 }
+
+def deep_dict_update(d: dict, u: dict) -> dict:
+    """Deeply update a dictionnary with keys from another dictionnary
+    
+    Args:
+        - d: base dictionnary
+        - u: dictionnary to get updates from
+        
+    Returns:
+        - `d` diotionnary with values from `u`dictionnary
+    """
+    
+    for k, v in u.items():
+        if isinstance(v, collections.abc.Mapping):
+            d[k] = deep_dict_update(d.get(k, {}), v)
+        else:
+            d[k] = v
+    return d
+
 
 class Config:
     """Configuration de l'application chargée depuis config.toml"""
@@ -225,7 +246,10 @@ class Config:
             }
             if service_key == 'ms':
                 self.SERVICES['ms']['solvents'] = service_data.get('solvents', DEFAULT_MS_SOLVENTS)
-                self.SERVICES['ms']['data_source'] = service_data.get('data_source', DEFAULT_MS_DATA_SOURCE)
+                self.SERVICES['ms']['data_source'] = DEFAULT_MS_DATA_SOURCE
+                data_source = service_data.get('data_source')
+                if data_source:
+                    deep_dict_update(self.SERVICES['ms']['data_source'], data_source)
                 certificate = self.SERVICES['ms']['data_source']['certificate']
                 if certificate:
                     self.SERVICES['ms']['data_source']['certificate'] = os.path.join(

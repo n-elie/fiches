@@ -112,7 +112,8 @@ threshold.absolute = 1e4
 threshold.relative = 0.01
 
 [services.ms.data_source.profile]
-max_points = 10_000
+max_points = 10_000  # Maximum number of points for stored profile spectra
+peak_window = 0.5    # half-width of the window retained around each centroided peak, in Da
 
 [services.ms.data_source.rt_range]
 min = 0.1  # minutes

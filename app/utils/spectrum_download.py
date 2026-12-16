@@ -105,6 +105,14 @@ def download_spectrum_for_sample(sample, data_source_config, sample_items,
             average_profile_spec = average_spectrum(data_corrected_profile_exp, rt_range=rt_range)
             average_centroid_spec = centroid_experiment(average_profile_spec, data_source_config['centroid']['signal_to_noise'])
 
+            # Downsample profile spectrum
+            centroid_mzs = average_centroid_spec.get_peaks()[0]
+            average_profile_spec = downsample_profile(
+                average_profile_spec,
+                max_points=data_source_config['profile']['max_points'],
+                centroid_mzs=centroid_mzs,
+                peak_window=data_source_config['profile']['peak_window'])
+
             # Filter peaks below threshold, deisotope and remove uncharged peaks
             average_centroid_spec = filter_centroid_peaks(
                 average_centroid_spec,
@@ -114,8 +122,7 @@ def download_spectrum_for_sample(sample, data_source_config, sample_items,
 
             spectra[ionisation_mode] = {
                 'centroid': average_centroid_spec,
-                'profile': downsample_profile(average_profile_spec,
-                                               max_points=data_source_config['profile']['max_points']),
+                'profile': average_profile_spec,
             }
 
             if {'+', '-'} <= spectra.keys():
