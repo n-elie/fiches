@@ -132,13 +132,14 @@
                         <h5 class="text-center">{{ _("Positive mode") }}</h5>
                         {% if spectrum_pos or spectrum_pos_raw %}
                             {% if bpi_pos is not none %}
-								{% if bpi_pos < intensity_threshold %}
-									<p class="text-center small mb-1 text-danger" id="max-intensity-warning"><i class="fas fa-exclamation-triangle"></i>
-								{% else %}
-									<p class="text-center small mb-1 text-muted" id="max-intensity">
-								{% endif %}
-								{{ _("Base peak intensity") }}: {{ '%.3e' % bpi_pos }}
-								</p>
+                                {% if bpi_pos < intensity_threshold %}
+                                    <p class="text-center small mb-1 text-danger" id="max-intensity-warning">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                {% else %}
+                                    <p class="text-center small mb-1 text-muted" id="max-intensity">
+                                {% endif %}
+                                    {{ _("Base peak intensity") }}: {{ '%.3e' % bpi_pos }}
+                                </p>
                             {% endif %}
                             <div class="chart-wrap">
                                 <div id="mschart-pos"></div>
@@ -152,13 +153,14 @@
                         <h5 class="text-center">{{ _("Negative mode") }}</h5>
                         {% if spectrum_neg or spectrum_neg_raw %}
                             {% if bpi_neg is not none %}
-								{% if bpi_neg < intensity_threshold %}
-									<p class="text-center small mb-1 text-danger" id="max-intensity-warning"><i class="fas fa-exclamation-triangle"></i>
-								{% else %}
-									<p class="text-center small mb-1 text-muted" id="max-intensity">
-								{% endif %}
-								{{ _("Base peak intensity") }}: {{ '%.3e' % bpi_neg }}
-								</p>
+                                {% if bpi_neg < intensity_threshold %}
+                                    <p class="text-center small mb-1 text-danger" id="max-intensity-warning">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                {% else %}
+                                    <p class="text-center small mb-1 text-muted" id="max-intensity">
+                                {% endif %}
+                                    {{ _("Base peak intensity") }}: {{ '%.3e' % bpi_neg }}
+                                </p>
                             {% endif %}
                             <div class="chart-wrap">
                                 <div id="mschart-neg"></div>
@@ -171,46 +173,48 @@
             </div>
 
             <div class="col-lg-4 col-12">
-				{% if user.is_admin or user.admin_service == 'ms' %}
-					<div class="card mb-4">
-						<div class="card-header clearfix">
-							<span><i class="fas fa-gear"></i> {{ _("Admin actions") }}</span>
-						</div>
-						<div class="card-body" id="admin-actions-card-body">
-							<div class="row g-3 align-items-stretch">
-								<div class="col-auto">
-									<form method="post"
-									      action="{{ url_for('ms.download_spectrum', sample_id=sample.id) }}"
-										  id="download-spectrum">
-										<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-									</form>
-									<button type="submit" class="btn btn-danger btn-sm"
-									      id="update-btn"
-									      data-target="download-spectrum"
-									      data-confirm-click="{{ _('Update the spectrum? This overwrites the existing file.') }}">
-										<i class="fas fa-cloud-download-alt"></i> {{ _("Update spectrum") }}
-									</button>
-								</div>
-								<div class="col-auto">
-									<form method="post"
-										  action="{{ url_for('ms.annotate_spectrum', sample_id=sample.id) }}"
-										  id="auto-annotate">
-										<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-									</form>
-									<button type="submit" class="btn btn-warning btn-sm"
-										  data-target="auto-annotate"
-										  data-confirm-click="{{ _('Delete all existing annotations and re-run automatic annotation?') }}">
-										<i class="fas fa-magic"></i> {{ _("Auto annotate") }}
-									</button>
-								</div>
-							</div>
-							<div class="row g-3">
-								<span id="update-status" class="small ms-2"></span>
-							</div>
-						</div>
-					</div>
-				{% endif %}
-				
+                {% if user.is_admin or user.admin_service == "ms" %}
+                    <div class="card mb-4">
+                        <div class="card-header clearfix">
+                            <span><i class="fas fa-gear"></i> {{ _("Admin actions") }}</span>
+                        </div>
+                        <div class="card-body" id="admin-actions-card-body">
+                            <div class="row g-3 align-items-stretch">
+                                <div class="col-auto">
+                                    <form method="post"
+                                          action="{{ url_for('ms.download_spectrum', sample_id=sample.id) }}"
+                                          id="download-spectrum">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    </form>
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm"
+                                            id="update-btn"
+                                            data-target="download-spectrum"
+                                            data-confirm-click="{{ _("Update the spectrum? This overwrites the existing file.") }}">
+                                        <i class="fas fa-cloud-download-alt"></i> {{ _("Update spectrum") }}
+                                    </button>
+                                </div>
+                                <div class="col-auto">
+                                    <form method="post"
+                                          action="{{ url_for('ms.annotate_spectrum', sample_id=sample.id) }}"
+                                          id="auto-annotate">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    </form>
+                                    <button type="submit"
+                                            class="btn btn-warning btn-sm"
+                                            data-target="auto-annotate"
+                                            data-confirm-click="{{ _("Delete all existing annotations and re-run automatic annotation?") }}">
+                                        <i class="fas fa-magic"></i> {{ _("Auto annotate") }}
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="row g-3">
+                                <span id="update-status" class="small ms-2"></span>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
                 <div class="card mb-4">
                     <div class="card-header clearfix">
                         <button type="button"
@@ -341,8 +345,8 @@
                     <div class="card-body collapse show" id="adducts-card-body">
                         <p class="text-muted small">{{ _("Click a peak: a window opens next to it to assign an adduct.") }}</p>
                         <hr>
-						<h3 class="h6">{{ _("Saved annotations") }}</h3>
-						<ul id="annotations-list" class="list-group list-group-flush">
+                        <h3 class="h6">{{ _("Saved annotations") }}</h3>
+                        <ul id="annotations-list" class="list-group list-group-flush">
                         </ul>
                         <p id="no-annotations" class="text-muted small mb-0">{{ _("No annotation yet.") }}</p>
                     </div>
@@ -1101,68 +1105,74 @@
                     max_formula: maxF || null
                 };
             }
-			
-			// --- Suivi de la tâche de mise à jour de spectre (admin uniquement) ---
-			{% if user.is_admin or user.admin_service == 'ms' %}
-				const updateSpectrumForm = document.getElementById('download-spectrum');
-				if (updateSpectrumForm) {
-					const statusEl = document.getElementById('update-status');
-					const btn = document.getElementById('update-btn');
-					const msgDownloading = {{ _('Downloading spectrum...') | tojson }};
-					const msgDone = {{ _('Spectrum re-downloaded ({num} annotations).') | tojson }};
-					const msgFailed = {{ _('Re-download failed:') | tojson }};
-					const msgTaskFailed = {{ _('Background task failed:') | tojson }};
-					function pollTask(taskId) {
-						fetch(`/ms/sample/${sampleId}/spectrum/download/status/${taskId}`, {
-							headers: {'Accept': 'application/json'}
-						})
-						.then(r => r.json())
-						.then(st => {
-							if (['PENDING', 'STARTED', 'RETRY', 'RECEIVED'].includes(st.state)) {
-								statusEl.textContent = msgDownloading + ' (' + st.state + ')';
-								setTimeout(() => pollTask(taskId), 2000);
-							} else if (st.state === 'SUCCESS') {
-								if (st.ok) {
-									statusEl.textContent = msgDone.replace('{num}', st.num_annotations ?? 0);
-									statusEl.className = 'small ms-2 text-success';
-									setTimeout(() => window.location.reload(), 1500);
-								} else {
-									statusEl.textContent = msgFailed + ' ' + (st.reason || '');
-									statusEl.className = 'small ms-2 text-danger';
-									btn.disabled = false;
-								}
-							} else {
-								statusEl.textContent = msgTaskFailed + ' ' + (st.reason || st.state);
-								statusEl.className = 'small ms-2 text-danger';
-								btn.disabled = false;
-							}
-						})
-						.catch(() => setTimeout(() => pollTask(taskId), 3000));
-					}
 
-					updateSpectrumForm.addEventListener('submit', function(ev) {
-						ev.preventDefault();
-						console.log('update');
-						btn.disabled = true;
-						statusEl.textContent = msgDownloading;
-						statusEl.className = 'small ms-2 text-muted';
-						fetch(updateSpectrumForm.action, {
-							method: 'POST',
-							headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'},
-							body: new FormData(updateSpectrumForm)
-						})
-						.then(r => r.json())
-						.then(data => {
-							if (data.task_id) {
-								pollTask(data.task_id);
-							} else {
-								window.location.reload();  // fallback non-AJAX
-							}
-						})
-						.catch(() => window.location.reload());
-					});
-				}
-			{% endif %}
+            // --- Suivi de la tâche de mise à jour de spectre (admin uniquement) ---
+            {% if user.is_admin or user.admin_service == 'ms' %}
+            const updateSpectrumForm = document.getElementById('download-spectrum');
+            if (updateSpectrumForm) {
+                const statusEl = document.getElementById('update-status');
+                const btn = document.getElementById('update-btn');
+                const msgDownloading = {{ _('Downloading spectrum...') | tojson }};
+                const msgDone = {{ _('Spectrum re-downloaded ({num} annotations).') | tojson }};
+                const msgFailed = {{ _('Re-download failed:') | tojson }};
+                const msgTaskFailed = {{ _('Background task failed:') | tojson }};
+
+                function pollTask(taskId) {
+                    fetch(`/ms/sample/${sampleId}/spectrum/download/status/${taskId}`, {
+                            headers: {
+                                'Accept': 'application/json'
+                            }
+                        })
+                        .then(r => r.json())
+                        .then(st => {
+                            if (['PENDING', 'STARTED', 'RETRY', 'RECEIVED'].includes(st.state)) {
+                                statusEl.textContent = msgDownloading + ' (' + st.state + ')';
+                                setTimeout(() => pollTask(taskId), 2000);
+                            } else if (st.state === 'SUCCESS') {
+                                if (st.ok) {
+                                    statusEl.textContent = msgDone.replace('{num}', st.num_annotations ?? 0);
+                                    statusEl.className = 'small ms-2 text-success';
+                                    setTimeout(() => window.location.reload(), 1500);
+                                } else {
+                                    statusEl.textContent = msgFailed + ' ' + (st.reason || '');
+                                    statusEl.className = 'small ms-2 text-danger';
+                                    btn.disabled = false;
+                                }
+                            } else {
+                                statusEl.textContent = msgTaskFailed + ' ' + (st.reason || st.state);
+                                statusEl.className = 'small ms-2 text-danger';
+                                btn.disabled = false;
+                            }
+                        })
+                        .catch(() => setTimeout(() => pollTask(taskId), 3000));
+                }
+
+                updateSpectrumForm.addEventListener('submit', function(ev) {
+                    ev.preventDefault();
+                    console.log('update');
+                    btn.disabled = true;
+                    statusEl.textContent = msgDownloading;
+                    statusEl.className = 'small ms-2 text-muted';
+                    fetch(updateSpectrumForm.action, {
+                            method: 'POST',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            },
+                            body: new FormData(updateSpectrumForm)
+                        })
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data.task_id) {
+                                pollTask(data.task_id);
+                            } else {
+                                window.location.reload(); // fallback non-AJAX
+                            }
+                        })
+                        .catch(() => window.location.reload());
+                });
+            }
+            {% endif %}
         });
     </script>
 {% endblock %}
