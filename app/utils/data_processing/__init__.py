@@ -222,20 +222,19 @@ def filter_centroid_peaks(spectrum: oms.MSSpectrum, abs_threshold: int=1e4, rel_
     
     # Deisotope
     spectrum.sortByPosition()
-    oms.Deisotoper.deisotopeWithAveragineModel(
+    oms.Deisotoper.deisotopeAndSingleCharge(
         spectrum,
         fragment_tolerance=10.0,   # tolerance value
         fragment_unit_ppm=True,    # True for ppm, False for m/z (Da)
-        number_of_final_peaks=5000,
         min_charge=1,
         max_charge=3,
         keep_only_deisotoped=True,
-        min_isopeaks=3,
+        min_isopeaks=2,
         max_isopeaks=10,
         make_single_charged=False,
         annotate_charge=True,
         annotate_iso_peak_count=False,
-        add_up_intensity=False,
+        add_up_intensity=False
     )
     
     # Remove uncharged peaks
