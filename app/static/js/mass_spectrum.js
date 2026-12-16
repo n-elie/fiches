@@ -342,9 +342,11 @@
                 const x0 = (dz.startValue !== undefined && dz.startValue !== null) ? dz.startValue : xMinOrig;
                 const x1 = (dz.endValue !== undefined && dz.endValue !== null) ? dz.endValue : xMaxOrig;
 
-                const visible = spectrum.filter(p => p.x >= x0 && p.x <= x1);
+                let visible = spectrum.filter(p => p.x >= x0 && p.x <= x1);
+				if (!visible.length)
+					visible = rawSpectrum.filter(p => p.x >= x0 && p.x <= x1);  // Fallback to raw spectrum if no centroid peak is visible
                 const newMax = visible.length ?
-                    Math.max(10, Math.ceil(Math.max(...visible.map(p => p.y)) * 1.1)) :
+                    Math.ceil(Math.max(...visible.map(p => p.y)) * 1.1) :
                     yMaxOrig;
 
                 const curMax = chart.getOption().yAxis[0].max;
