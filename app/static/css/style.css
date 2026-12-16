@@ -2,8 +2,9 @@
    (app/static/css/bootstrap.custom.min.css, voir app/static/scss/custom.scss) */
 
 /* Logo */
-.logo__img {
+.logo_img {
     height: 2rem;
+	filter: invert(100%);
 }
 
 /* Badges de statut des échantillons (couleurs d'origine) */
