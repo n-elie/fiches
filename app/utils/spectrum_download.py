@@ -103,7 +103,9 @@ def download_spectrum_for_sample(sample, data_source_config, sample_items,
             # Average spectra
             rt_range = RTRange(data_source_config['rt_range']['min'], data_source_config['rt_range']['max'])
             average_profile_spec = average_spectrum(data_corrected_profile_exp, rt_range=rt_range)
-            average_centroid_spec = centroid_experiment(average_profile_spec, data_source_config['centroid']['signal_to_noise'])
+            average_centroid_spec = centroid_experiment(
+                average_profile_spec,
+                signal_to_noise=data_source_config['centroid']['signal_to_noise'])
 
             # Downsample profile spectrum
             centroid_mzs = average_centroid_spec.get_peaks()[0]

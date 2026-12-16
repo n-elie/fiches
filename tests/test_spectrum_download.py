@@ -18,7 +18,7 @@ def _ds_config():
         'data_folder': 'root', 'certificate': None,
         'lockmass': {'formula': 'C28H37N5O7', 'tolerance': 20},
         'centroid': {'signal_to_noise': 1.0, 'threshold': {'absolute': 1e4, 'relative': 0.01}},
-        'profile': {'max_points': 10000},
+        'profile': {'max_points': 10000, 'peak_window': 0.5},
         'rt_range': {'min': 0.1, 'max': 0.3},
     }
 
@@ -101,6 +101,7 @@ class TestDownloadSpectrumForSample:
         with patch('app.utils.spectrum_download.download_spectra_to_openms') as mock_dl, \
              patch('app.utils.spectrum_download.lock_mass_correct') as mock_cl, \
              patch('app.utils.spectrum_download.average_spectrum') as mock_avg, \
+             patch('app.utils.spectrum_download.centroid_experiment', side_effect=lambda s, **kw: s), \
              patch('app.utils.spectrum_download.filter_centroid_peaks', side_effect=lambda s, **kw: s), \
              patch('app.utils.spectrum_download.downsample_profile', side_effect=lambda s, **kw: s), \
              patch('app.utils.spectrum_download.os.replace'):
@@ -113,6 +114,7 @@ class TestDownloadSpectrumForSample:
             mock_avg.return_value = centroid
             result = download_spectrum_for_sample(sample, _ds_config(), [_make_item()],
                                                   upload_folder=str(tmp_path))
+            print(result)
             assert result['ok'] is True
             assert result['num_annotations'] >= 1
 

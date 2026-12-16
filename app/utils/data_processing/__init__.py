@@ -183,7 +183,7 @@ def lock_mass_correct(analyte_exp: oms.MSExperiment, lockmass_exp: oms.MSExperim
     z = 1 if ionisation_mode == '+' else -1
     th_mz = oms.EmpiricalFormula(lockmass_formula).getMonoWeight() + z * PROTON_MASS_U
 
-    lockmass_cent = centroid_experiment(lockmass_exp, signal_to_noise)
+    lockmass_cent = centroid_experiment(lockmass_exp, signal_to_noise=signal_to_noise)
 
     ic = oms.InternalCalibration()
     n_found, _ = ic.fillCalibrants(
