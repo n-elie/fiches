@@ -14,12 +14,15 @@ ADDUCTS = {
         {"code": "M+ACN+H",     "label": "[M+ACN+H]⁺",   "mass": 42.033823, "z": 1},
         {"code": "2M+H",        "label": "[2M+H]⁺",      "mass": 1.007276,  "z": 1, "n": 2},
         {"code": "2M+Na",       "label": "[2M+Na]⁺",     "mass": 22.989218, "z": 1, "n": 2},
+        {"code": "M+2H",        "label": "[M+2H]²⁺",     "mass": 1.007276,  "z": 2},
+        {"code": "M+2Na",       "label": "[M+2Na]²⁺",    "mass": 22.989218, "z": 2},
     ],
     "-": [
         {"code": "M-H",         "label": "[M-H]⁻",       "mass": -1.007276,  "z": -1},
         {"code": "M+HCOO",      "label": "[M+HCOO]⁻",    "mass": 44.998201,  "z": -1},   # acide formique
         {"code": "M+Cl",        "label": "[M+Cl]⁻",      "mass": 34.969402,  "z": -1},
         {"code": "2M-H",        "label": "[2M-H]⁻",      "mass": -1.007276,  "z": -1, "n": 2},
+        {"code": "M-2H",        "label": "[M-H]²⁻",      "mass": -1.007276,  "z": -2},
     ],
 }
 
