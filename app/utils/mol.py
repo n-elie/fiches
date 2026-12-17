@@ -8,6 +8,14 @@ import os
 import io
 import html
 import hashlib
+import re
+
+_ISOTOPE_RE = re.compile(r'\[(\d+)([A-Z][a-z]?)\]')
+
+def _to_openms_formula(formula: str) -> str:
+    """Convertit la notation isotopique SMILES/RDKit '[2H]' / '[13C]' en notation
+    OpenMS '(2)H' / '(13)C' comprise par oms.EmpiricalFormula."""
+    return _ISOTOPE_RE.sub(r'(\1)\2', formula)
 
 def read_mol(structure_file_path) -> rdChem.Mol:
     """
@@ -86,7 +94,7 @@ def mol_to_formula(mol: rdChem.Mol) -> str:
         Formula brute de la molécule
     """
     
-    return CalcMolFormula(mol)
+    return CalcMolFormula(mol, separateIsotopes=True, abbreviateHIsotopes=False)
     
 def mol_to_img(mol: rdChem.Mol, size=(400, 400)) -> io.BytesIO:
     """
@@ -106,19 +114,22 @@ def mol_to_img(mol: rdChem.Mol, size=(400, 400)) -> io.BytesIO:
     img.save(buf, format='PNG')
     buf.seek(0)
     return buf
- 
+
+
 def formula_to_mass(formula: str) -> float:
     """
     Calculer la masse exacte à partir d'une formule brute
-    
+
     Args:
         formula: Chaine de caractère représentant une formule brute
-    
+            (notation isotopique '[2H]' acceptée)
+
     Returns:
         masse exacte de la molécule (float)
     """
-    
-    return oms.EmpiricalFormula(formula).getMonoWeight()
+
+    return oms.EmpiricalFormula(_to_openms_formula(formula)).getMonoWeight()
+
 
 # From https://github.com/molshape/ChemFormula
 # LICENSE: MIT
@@ -134,13 +145,15 @@ def text_charge(charge) -> str:
     charge_output += "+" if charge > 0 else "-"
     return charge_output
 
+
 def html_formula(formula: str):
-    """Returns an HTML representation of the chemical formula (including charge information) as a string."""
-    
+    """Returns an HTML representation of the chemical formula (including charge information) as a string.
+    Accepte la notation isotopique '[2H]' / '[3H]' / '[13C]' (convertie en '(2)H' pour OpenMS)."""
+
     if formula is None:
         return '-'
     html_formula = html.escape(formula)     # start with original formula
-    html_charge = text_charge(oms.EmpiricalFormula(formula).getCharge())  # start with original text_charge
+    html_charge = text_charge(oms.EmpiricalFormula(_to_openms_formula(formula)).getCharge())
     # replace all numbers (0 - 9) by subscript numbers (for elemental frequencies)
     # and superscript numbers (for charge information)
     for number in range(0, 10):
@@ -150,10 +163,12 @@ def html_formula(formula: str):
     html_charge = html_charge.replace("-", "<sup>-</sup>")
     return html_formula + html_charge
 
+
 def structure_image_path(smiles: str, cache_dir: str) -> str:
     """Chemin du PNG mis en cache pour un SMILES (clé = hash du contenu)."""
     digest = hashlib.sha256(smiles.encode('utf-8')).hexdigest()
     return os.path.join(cache_dir, f'{digest}.png')
+
 
 def structure_image_file(smiles: str, cache_dir: str) -> str | None:
     """Renvoie le chemin du PNG de la structure, en le générant et en le mettant
