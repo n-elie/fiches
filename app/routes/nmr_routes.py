@@ -10,6 +10,7 @@ from ..models import db, NMRSample, STATUS_NAMES
 from .main_routes import allowed_file
 from ..utils.check_data import is_valid_reference, is_valid_formula
 from ..utils.errors import log_error, report_error
+from ..utils.mol import read_mol, mol_to_smiles, mol_to_formula, formula_to_mass
 
 nmr_bp = Blueprint('nmr', __name__, url_prefix='/nmr')
 
@@ -72,9 +73,27 @@ def submit_sample():
                     unique_filename = f"{secure_filename(current_user.username)}_{timestamp}_{filename}"
                     filepath = os.path.join(structures_folder, unique_filename)
                     file.save(filepath)
+                    
+                    try:
+                        mol = read_mol(filepath)
+                        smiles = mol_to_smiles(mol)
+                        formula = mol_to_formula(mol)
+                    except (OSError, RuntimeError) as e:
+                        log_error(e, f"Parsing Structuture file {unique_filename}")
+                        # Supprimer le fichier de structure en cas d'erreur de lecture pour ne pas laisser de fichier orphelin
+                        if os.path.exists(filepath):
+                            os.unlink(filepath)
+                        flash(_('The structure file could not be parsed.'), 'error')
+                        return redirect(url_for('nmr.submit_sample'))
                 else:
                     flash(_('File type not allowed. Accepted formats:') + ' .cdx, .cdxml, .mol, .sdf', 'error')
-                    return redirect(url_for('nmr.submit_sample'))
+                    return redirect(url_for('ms.submit_sample'))
+                    
+        if formula is not None:
+            mass = formula_to_mass(formula)
+        else:
+            flash(_('Please select a structure file or enter a molecular formula'))
+            return redirect(url_for('ms.submit_sample'))
 
         try:
             sample = NMRSample(
@@ -83,6 +102,8 @@ def submit_sample():
                 quantity=float(quantity),
                 structure_file=unique_filename,
                 formula=formula,
+                mass=mass,
+                smiles=smiles,
                 stability=stability,
                 solvent=solvent,
                 frequency=frequency,
@@ -214,6 +235,23 @@ def sample_edit(sample_id):
                     filepath = os.path.join(structures_folder, unique_filename)
                     file.save(filepath)
                     sample.structure_file = unique_filename
+                    
+                    try:
+                        mol = read_mol(filepath)
+                        smiles = mol_to_smiles(mol)
+                        formula = mol_to_formula(mol)
+                        sample.smiles = smiles
+                    except (OSError, RuntimeError) as e:
+                        log_error(e, f"Parsing Structuture file {unique_filename}")
+                        # Supprimer le fichier de structure en cas d'erreur de lecture pour ne pas laisser de fichier orphelin
+                        if os.path.exists(filepath):
+                            os.unlink(filepath)
+                        flash(_('The structure file could not be parsed.'), 'error')
+                        return redirect(url_for('ms.sample_edit', sample_id=sample_id))
+                        
+                    # Calculer la masse si la formule est fournie
+                    if formula:
+                        sample.mass = formula_to_mass(str(formula))
         
         # Mettre à jour les champs
         sample.team = team
