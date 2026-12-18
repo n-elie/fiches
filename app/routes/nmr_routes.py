@@ -64,6 +64,8 @@ def submit_sample():
             return redirect(url_for('nmr.submit_sample'))
 
         unique_filename = None
+        mass = None
+        smiles = None
         if 'structure_file' in request.files:
             file = request.files['structure_file']
             if file.filename != '':
