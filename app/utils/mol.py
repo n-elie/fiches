@@ -1,5 +1,5 @@
 from rdkit import Chem as rdChem
-from rdkit.Chem import Draw as rdDraw
+from rdkit.Chem import Draw as rdDraw, Descriptors as rdDescriptors
 from rdkit.Chem.rdMolDescriptors import CalcMolFormula
 
 import pyopenms as oms
@@ -10,12 +10,34 @@ import html
 import hashlib
 import re
 
+from pyopenms.Constants import ELECTRON_MASS_U
+
 _ISOTOPE_RE = re.compile(r'\[(\d+)([A-Z][a-z]?)\]')
 
 def _to_openms_formula(formula: str) -> str:
     """Convertit la notation isotopique SMILES/RDKit '[2H]' / '[13C]' en notation
     OpenMS '(2)H' / '(13)C' comprise par oms.EmpiricalFormula."""
     return _ISOTOPE_RE.sub(r'(\1)\2', formula)
+
+
+_CHARGE_SUFFIX = [
+    re.compile(r'(?P<sign>[+-])(?P<num>\d+)$'),   # 'N+3', 'O2-2'
+    re.compile(r'(?P<sign>[+-])$'),               # 'N+', 'O-', 'O2-'
+]
+
+def _split_charge(formula: str) -> tuple:
+    """Sépare la charge de fin de formule. 'C6H5O2-2' -> ('C6H5O2', -2) ;
+    'C19H34N-' -> ('C19H34N', -1) ; 'C6H5O2-' -> ('C6H5O2', -1).
+    Sans suffixe de charge -> (formula, 0)."""
+    for rx in _CHARGE_SUFFIX:
+        m = rx.search(formula)
+        if m:
+            sign = m.group('sign')
+            num = m.groupdict().get('num') or ''
+            z = int(num) if num else 1
+            return formula[:m.start()], z if sign == '+' else -z
+    return formula, 0
+
 
 def read_mol(structure_file_path) -> rdChem.Mol:
     """
@@ -34,13 +56,12 @@ def read_mol(structure_file_path) -> rdChem.Mol:
     
     _, ext = os.path.splitext(structure_file_path)
     
-    mol = None
+    mols = []
     match ext:
         case '.cdx' | '.cdxml':
             mols = rdChem.MolsFromCDXMLFile(structure_file_path)
             if not mols:
                 raise RuntimeError(f'No structure found in {structure_file_path}')
-            mol = mols[0]
         case '.sdf':
             mol_supplier = rdChem.SDMolSupplier(structure_file_path)
             try:
@@ -48,14 +69,27 @@ def read_mol(structure_file_path) -> rdChem.Mol:
             except StopIteration:
                 raise RuntimeError(f'No structure found in {structure_file_path}')
         case '.mol':
-            mol = rdChem.MolFromMolFile(structure_file_path)
+            mols = [rdChem.MolFromMolFile(structure_file_path)]
         case _:
             raise RuntimeError(f'Unknown file format for {structure_file_path}')
+
+    mol = None
+    if mols:
+        mols = [m for m in mols if m is not None]  # Keep only valid molecules
+        if mols:
+            mol = max(mols, key=rdDescriptors.MolWt)  # Keep largest molecule
+        
+        # Check if molecule can be splitted into fragments (ligant, salt, ...)
+        mols = rdChem.GetMolFrags(mol, asMols=True)
+        mol = None
+        if mols:
+            mol = max(mols, key=rdDescriptors.MolWt)  # Keep largest molecule
     
     if mol is None:
         raise RuntimeError(f'No structure found in {structure_file_path}')
         
     return mol
+
 
 def mol_from_smiles(smiles: str) -> rdChem.Mol:
     """
@@ -70,6 +104,7 @@ def mol_from_smiles(smiles: str) -> rdChem.Mol:
     
     return rdChem.MolFromSmiles(smiles)
 
+
 def mol_to_smiles(mol: rdChem.Mol) -> str:
     """
     Extraire la représentation SMILES d'un fichier MOL
@@ -83,6 +118,7 @@ def mol_to_smiles(mol: rdChem.Mol) -> str:
 
     return rdChem.MolToSmiles(mol)
 
+
 def mol_to_formula(mol: rdChem.Mol) -> str:
     """
     Calculer la formule brute d'un fichier MOL
@@ -95,6 +131,7 @@ def mol_to_formula(mol: rdChem.Mol) -> str:
     """
     
     return CalcMolFormula(mol, separateIsotopes=True, abbreviateHIsotopes=False)
+    
     
 def mol_to_img(mol: rdChem.Mol, size=(400, 400)) -> io.BytesIO:
     """
@@ -118,17 +155,13 @@ def mol_to_img(mol: rdChem.Mol, size=(400, 400)) -> io.BytesIO:
 
 def formula_to_mass(formula: str) -> float:
     """
-    Calculer la masse exacte à partir d'une formule brute
-
-    Args:
-        formula: Chaine de caractère représentant une formule brute
-            (notation isotopique '[2H]' acceptée)
-
-    Returns:
-        masse exacte de la molécule (float)
+    Masse exacte d'une formule brute, charge comprise.
+    'C19H34N+' -> masse de l'ion [M]+ = masse neutre - masse électron.
+    Notation isotopique '[2H]' acceptée.
     """
-
-    return oms.EmpiricalFormula(_to_openms_formula(formula)).getMonoWeight()
+    base, charge = _split_charge(formula)
+    mass = oms.EmpiricalFormula(_to_openms_formula(base)).getMonoWeight()
+    return mass - charge * ELECTRON_MASS_U
 
 
 # From https://github.com/molshape/ChemFormula
@@ -147,15 +180,15 @@ def text_charge(charge) -> str:
 
 
 def html_formula(formula: str):
-    """Returns an HTML representation of the chemical formula (including charge information) as a string.
-    Accepte la notation isotopique '[2H]' / '[3H]' / '[13C]' (convertie en '(2)H' pour OpenMS)."""
-
+    """Représentation HTML de la formule brute, charge comprise.
+    Accepte la notation isotopique '[2H]' / '[3H]' / '[13C]' (convertie en '(2)H' pour OpenMS)
+    et les charges de fin ('C19H34N+')"""
+    
     if formula is None:
         return '-'
-    html_formula = html.escape(formula)     # start with original formula
-    html_charge = text_charge(oms.EmpiricalFormula(_to_openms_formula(formula)).getCharge())
-    # replace all numbers (0 - 9) by subscript numbers (for elemental frequencies)
-    # and superscript numbers (for charge information)
+    base, charge = _split_charge(formula)
+    html_formula = html.escape(base)
+    html_charge = text_charge(charge)
     for number in range(0, 10):
         html_formula = html_formula.replace(str(number), f"<sub>{number}</sub>")
         html_charge = html_charge.replace(str(number), f"<sup>{number}</sup>")

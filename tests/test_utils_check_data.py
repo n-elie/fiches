@@ -85,9 +85,15 @@ class TestIsValidFormula:
     def test_formula_too_long(self):
         assert is_valid_formula("C" * 300) is False
 
-    def test_formula_with_charge_rejected(self):
-        # pyopenms rejette le suffixe '-' dans ce contexte
-        assert is_valid_formula("C6H5O-") is False
+    def test_valid_formula_with_charge(self):
+        assert is_valid_formula("C6H5O-") is True
+        assert is_valid_formula("C19H34N+") is True
+        assert is_valid_formula("C19H32N+3") is True
+        assert is_valid_formula("C6H6") is True
+        assert is_valid_formula("C6H5O2-2") is True
+        
+    def test_not_a_formula(self):
+        assert is_valid_formula("not a formula!!!") is False
 
     def test_simple_organic_formula(self):
         assert is_valid_formula("C6H5O") is True
@@ -95,5 +101,5 @@ class TestIsValidFormula:
     def test_salt_formula(self):
         assert is_valid_formula("NaCl") is True
 
-    def test_invalid_formula_openms_rejects(self):
+    def test_invalid_formula(self):
         assert is_valid_formula("Xx99Yy88") is False

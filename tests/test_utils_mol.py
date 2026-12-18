@@ -9,8 +9,25 @@ import pytest
 from app.utils.mol import (
     text_charge, html_formula,
     formula_to_mass, mol_from_smiles, mol_to_smiles, mol_to_formula,
-    structure_image_path, structure_image_file, read_mol,
+    structure_image_path, structure_image_file, read_mol, _split_charge
 )
+
+class TestSplitCharge:
+    def test_no_charge(self):
+        assert _split_charge("C6H6") == ("C6H6", 0)
+
+    def test_plus_alone(self):
+        assert _split_charge("C19H34N+") == ("C19H34N", 1)
+
+    def test_minus_alone(self):
+        assert _split_charge("C6H5O-") == ("C6H5O", -1)
+
+    def test_sign_then_digits(self):
+        assert _split_charge("C19H32N+3") == ("C19H32N", 3)
+
+    def test_element_index_not_confused_with_charge(self):
+        assert _split_charge("C6H5O2-2") == ("C6H5O2", -2)
+        assert _split_charge("C6H5O2-") == ("C6H5O2", -1)
 
 class TestTextCharge:
     """Formatage textuel de la charge."""
@@ -48,10 +65,11 @@ class TestHtmlFormula:
         assert "C<sub>6</sub>" in result
         assert "H<sub>6</sub>" in result
 
-    def test_formula_with_charge_suffix_rejected_by_openms(self):
-        # pyopenms rejette le '-' dans EmpiricalFormula, html_formula lève RuntimeError
-        with pytest.raises(Exception):
-            html_formula("C6H5O-")
+    def test_formula_with_charge_suffix(self):
+        # 'C6H5O-' est accepté : charge -1 affichée en exposant
+        result = html_formula("C6H5O-")
+        assert "C<sub>6</sub>" in result
+        assert "<sup>-</sup>" in result
 
     def test_html_escaping(self):
         result = html_formula("C6H6")
@@ -111,6 +129,46 @@ class TestFormulaToMass:
     def test_isotope_equivalent_openms_notation(self):
         # la notation OpenMS '(2)H' doit donner la même masse que '[2H]'
         assert formula_to_mass("C6[2H]6") == pytest.approx(formula_to_mass("C6(2)H6"), abs=1e-6)
+
+    def test_charged_formula_mass_corrected(self):
+        # [C19H34N]+ : masse neutre 276.269125 - masse électron
+        assert formula_to_mass("C19H34N+") == pytest.approx(276.268577, abs=1e-5)
+
+    def test_negative_charge_mass(self):
+        # [M]- : masse neutre + masse électron
+        assert formula_to_mass("C6H5O-") == pytest.approx(93.034040 + 0.000549, abs=1e-5)
+
+    def test_html_formula_with_charge(self):
+        result = html_formula("C19H34N+")
+        assert "C<sub>1</sub><sub>9</sub>" in result
+        assert "<sup>+</sup>" in result
+
+    def test_html_formula_with_negative_charge(self):
+        result = html_formula("C6H5O-")
+        assert "<sup>-</sup>" in result
+
+    def test_multiple_charge_plus3_suffix(self):
+        # C19H32N neutre = 274.253475 ; ion +3 = neutre - 3 x masse électron
+        assert formula_to_mass("C19H32N+3") == pytest.approx(274.253475 - 3 * 0.000549, abs=1e-5)
+
+    def test_charge_multiple_written_after_sign(self):
+        # 'N+3' = charge +3
+        assert formula_to_mass("C19H32N+3") == pytest.approx(274.253475 - 3 * 0.000549, abs=1e-5)
+
+    def test_digit_before_sign_is_element_index(self):
+        # 'N3+' = 3 atomes de N + charge +1 (et non charge +3)
+        assert formula_to_mass("C19H32N3+") == pytest.approx(formula_to_mass("C19H32N3") - 0.000549, abs=1e-6)
+
+    def test_html_formula_multiple_charge(self):
+        result = html_formula("C19H32N+3")
+        assert "<sup>3</sup><sup>+</sup>" in result
+
+    def test_single_negative_charge(self):
+        # C19H34N- : masse neutre + masse électron
+        assert formula_to_mass("C19H34N-") == pytest.approx(276.269125 + 0.000549, abs=1e-5)
+
+    def test_single_positive_charge_no_digit(self):
+        assert formula_to_mass("C19H34N+") == pytest.approx(276.269125 - 0.000549, abs=1e-5)
 
 
 class TestSmilesConversion:
