@@ -56,6 +56,20 @@ class TestHtmlFormula:
     def test_html_escaping(self):
         result = html_formula("C6H6")
         assert "<script>" not in result
+        
+    def test_isotope_deuterium_no_exception(self):
+        # '[2H]' ne doit pas lever de RuntimeError
+        result = html_formula("C12H12[2H]NO2")
+        assert "C<sub>1</sub><sub>2</sub>" in result
+        assert "H" in result
+
+    def test_isotope_tritium_and_carbon13(self):
+        result = html_formula("[3H][13C]H3")
+        assert "C" in result and "H" in result
+
+    def test_multiple_heavy_isotopes(self):
+        result = html_formula("C2[2H]4[13C][3H]")
+        assert "<sub>2</sub>" in result and "<sub>4</sub>" in result
 
 
 class TestFormulaToMass:
@@ -72,6 +86,31 @@ class TestFormulaToMass:
 
     def test_caffeine(self):
         assert formula_to_mass("C8H10N4O2") == pytest.approx(194.0804, abs=1e-3)
+        
+    def test_deuterium_formula(self):
+        # C12H12[2H]NO2 : un H remplacé par 2H
+        assert formula_to_mass("C12H12[2H]NO2") == pytest.approx(204.1009, abs=1e-3)
+
+    def test_deuterium_vs_hydrogen_mass_delta(self):
+        delta = formula_to_mass("[2H]") - formula_to_mass("H")
+        assert delta == pytest.approx(2.014102 - 1.007825, abs=1e-5)
+
+    def test_tritium_formula(self):
+        # [3H]2O = 2 x 3.016049 + 15.994915
+        assert formula_to_mass("[3H]2O") == pytest.approx(2 * 3.016049 + 15.994915, abs=1e-3)
+
+    def test_carbon13_formula(self):
+        # [13C]H4 = 13.003355 + 4 x 1.007825
+        assert formula_to_mass("[13C]H4") == pytest.approx(13.003355 + 4 * 1.007825, abs=1e-3)
+
+    def test_multiple_heavy_isotopes(self):
+        # C2[2H]4[13C][3H]
+        expected = 2 * 12.0 + 4 * 2.014102 + 13.003355 + 3.016049
+        assert formula_to_mass("C2[2H]4[13C][3H]") == pytest.approx(expected, abs=1e-3)
+
+    def test_isotope_equivalent_openms_notation(self):
+        # la notation OpenMS '(2)H' doit donner la même masse que '[2H]'
+        assert formula_to_mass("C6[2H]6") == pytest.approx(formula_to_mass("C6(2)H6"), abs=1e-6)
 
 
 class TestSmilesConversion:
