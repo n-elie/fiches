@@ -129,6 +129,11 @@ services:
     command: celery -A run_celery beat --loglevel=info
     env_file: .env
     depends_on: [redis]
+  search:
+    build: .
+	command: celery -A run_celery worker -Q search --concurrency=1 -n search_worker@%h --loglevel=info
+	env_file: .env
+	depends_on: [redis]
 
 volumes:
   redis-data:
@@ -196,6 +201,7 @@ Then start the processes (they pick up config.toml automatically):
 ```bash
 celery -A run_celery worker --loglevel=info
 celery -A run_celery beat --loglevel=info    # downloads UNIFI spectra + sends notification mails every hour
+celery -A run_celery.celery worker -Q search --concurrency=1 -n search_worker@%h --loglevel=info  # substructure search
 ```
 
 Beat also runs `app.tasks.notify_analysed.notify_analysed_samples` every hour:

@@ -3,18 +3,24 @@ import io
 import os
 from collections.abc import Callable
 from datetime import datetime
+import hashlib
+import json
 
 from werkzeug.security import generate_password_hash
-from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file, current_app, jsonify, abort
+from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file, current_app, jsonify, abort, session, make_response
 from flask_babel import gettext as _, ngettext
 from flask_login import login_required, current_user
 from celery.result import AsyncResult
 from sqlalchemy import desc
+from redis import Redis
 
 import pandas as pd
 
+from rdkit.Chem import Draw as rdDraw
+
 from ..models import db, Sample, SampleStatus, User, MSSample, NMRSample
 from ..utils.urls import safe_redirect_back
+from ..utils.mol import mol_from_smiles
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -38,7 +44,7 @@ SERVICE_ADMIN_ENDPOINTS = {
     'admin.sample_list': 'ms',
     'admin.sample_list_search': 'ms',
     'admin.export_sample_list': 'ms',
-    'admin.validate_sample_list': 'ms',
+    'admin.validate_sample_list': 'ms'
 }
 
 @admin_bp.before_request
@@ -99,7 +105,6 @@ def dashboard():
 @login_required
 def all_samples():
     """Liste de tous les échantillons"""
-    
     from ..routes.main_routes import samples
     return samples(template='admin/samples.html', show_users='all')
 
@@ -789,3 +794,129 @@ def run_download_spectra():
     task = download_spectra.delay()
     flash(_('Spectra download task started (id: %(id)s)', id=task.id), 'success')
     return redirect(url_for('admin.dashboard'))
+    
+    
+@admin_bp.route('/search-structure')
+@login_required
+def search_structure():
+    """Page de recherche d'échantillons par sous-structure (Ketcher + tâche Celery)."""
+    return render_template('admin/search_structure.html', user=current_user)
+
+
+@admin_bp.route('/search-structure/start', methods=['POST'])
+@login_required
+def search_structure_start():
+    """Lance la recherche par sous-structure (motif SMARTS) en tâche Celery (queue 'search').
+    Sert le résultat depuis le cache Redis si disponible, et déduplique les recherches
+    identiques concurrentes via un verrou Redis. 'type' ('ms'/'nmr') : filtre demandé
+    par un admin global ; un admin de service reste restreint à son service."""
+    from ..tasks.search_structure import search_by_substructure
+    
+    payload = request.get_json(silent=True) or {}
+    smarts = (payload.get('smarts') or '').strip()
+    if not smarts:
+        return jsonify({'error': _('No structure provided')}), 400
+    
+    requested = (payload.get('type') or '').strip()
+    if current_user.is_admin:
+        analysis_type = requested if requested in ('ms', 'nmr') else None
+        scope = analysis_type or 'all'
+    elif current_user.admin_service:
+        analysis_type = current_user.admin_service
+        scope = f'service:{analysis_type}'
+    else:
+        analysis_type = None
+        scope = f'user:{current_user.id}'   # chaque utilisateur a sa propre clé
+    
+    key = hashlib.sha256(f'{smarts}|{scope}'.encode('utf-8')).hexdigest()
+    r = Redis.from_url(current_app.config['CELERY_RESULT_BACKEND'])
+    
+    # 1. Résultat déjà en cache ?
+    cached = r.get(f'search:result:{key}')
+    if cached:
+        return jsonify({'task_id': None, 'cached': True, 'results': json.loads(cached)})
+
+    # 2. Une recherche identique est déjà en cours : réutiliser sa tâche
+    lock = r.get(f'search:lock:{key}')
+    if lock:
+        task_id = lock.decode()
+        task_ids = session.get('search_task_ids', [])
+        if task_id not in task_ids:
+            task_ids.append(task_id)
+            session['search_task_ids'] = task_ids
+        return jsonify({'task_id': task_id})
+
+    # 3. Nouvelle recherche
+    task = search_by_substructure.delay(smarts, analysis_type, cache_key=key)
+    r.setex(f'search:lock:{key}', 3600, task.id)
+    task_ids = session.get('search_task_ids', [])
+    task_ids.append(task.id)
+    session['search_task_ids'] = task_ids
+    return jsonify({'task_id': task.id})
+
+
+@admin_bp.route('/search-structure/status/<task_id>')
+@login_required
+def search_structure_status(task_id):
+    """État d'une recherche lancée par l'utilisateur courant (polling)."""
+    from ..tasks.celery_app import celery
+    
+    if task_id not in session.get('search_task_ids', []):
+        abort(403)
+    result = celery.AsyncResult(task_id)
+    if result.state == 'PROGRESS':
+        return jsonify({'state': result.state, 'meta': result.info})
+    if result.state == 'SUCCESS':
+        return jsonify({'state': result.state, 'result': result.result})
+    return jsonify({'state': result.state,
+                    'error': str(result.info) if result.state == 'FAILURE' else None})
+
+
+@admin_bp.route('/search-structure/image/<int:sample_id>')
+@login_required
+def search_structure_image(sample_id):
+    """PNG de la structure de l'échantillon, avec les atomes et liaisons matchés surlignés
+    (paramètre 'hit_ats' = indices séparés par des virgules,
+    'hit_bounds' = indices séparés par des virgules, 'size' = taille en px)."""
+
+    sample = db.get_or_404(Sample, sample_id)
+    if not current_user.is_admin and current_user.admin_service \
+            and sample.analysis_type != current_user.admin_service:
+        abort(403)
+
+    raw = request.args.get('hit_ats', '')
+    try:
+        hit_ats = [int(x) for x in raw.split(',') if x.strip()]
+    except ValueError:
+        hit_ats = []
+        
+    raw = request.args.get('hit_bonds', '')
+    try:
+        hit_bonds = [int(x) for x in raw.split(',') if x.strip()]
+    except ValueError:
+        hit_bonds = []
+    
+    try:
+        size = min(max(int(request.args.get('size', 200)), 100), 800)
+    except ValueError:
+        size = 200
+
+    cache_dir = os.path.join(current_app.static_folder, 'cache', 'structures')
+    key = hashlib.sha256(f'{sample.smiles}|{raw}|{size}'.encode('utf-8')).hexdigest()
+    path = os.path.join(cache_dir, f'{key}.png')
+    if os.path.exists(path):
+        return send_file(path, mimetype='image/png', max_age=31536000)
+    
+    mol = mol_from_smiles(sample.smiles or '')
+    if mol is None:
+        abort(404)
+    img = rdDraw.MolToImage(mol, size=(size, size), highlightAtoms=hit_ats, highlightBonds=hit_bonds)
+    buf = io.BytesIO()
+    img.save(buf, format='PNG')
+    
+    os.makedirs(cache_dir, exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'wb') as f:
+        f.write(buf.getvalue())
+    os.replace(tmp, path)  # écriture atomique
+    return send_file(path, mimetype='image/png', max_age=31536000)

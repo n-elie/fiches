@@ -43,7 +43,7 @@ class TestSecurityHeaders:
 
     def test_x_frame_options(self, client):
         response = client.get('/login')
-        assert response.headers.get('X-Frame-Options') == 'DENY'
+        assert response.headers.get('X-Frame-Options') == 'SAMEORIGIN'
 
     def test_content_security_policy(self, client):
         response = client.get('/login')

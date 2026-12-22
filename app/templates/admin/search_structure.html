@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _("Structure search") }}{% endblock %}
+
+{% block css %}
+    <style>
+        #ketcher-frame {
+            display: block;
+            width: 100%;
+            height: 480px;
+            border: 1px solid #dee2e6;
+            border-radius: .375rem;
+        }
+
+        .result-row:hover {
+            background-color: #f8f9fa;
+        }
+
+        .result-row img {
+            max-width: 260px;
+            max-height: 120px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="samples-container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for("admin.dashboard") }}"><i class="fas fa-tachometer-alt"></i> {{ _("Dashboard") }}</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    <i class="fas fa-search"></i> {{ _("Structure search") }}
+                </li>
+            </ol>
+        </nav>
+
+        <h2><i class="fas fa-draw-polygon"></i> {{ _("Search samples by substructure") }}</h2>
+        <p class="text-muted">{{ _("Draw a substructure, then search matching samples. The search runs in the background and results appear as they are found.") }}</p>
+
+        <div class="d-flex flex-column gap-4">
+            <!-- Éditeur Ketcher en pleine largeur -->
+            <div class="card">
+                <div class="card-body">
+                    <iframe id="ketcher-frame"
+                            src="{{ url_for('static', filename='ketcher/index.html') }}"
+                            style="display:block;
+                                   width:100%;
+                                   height:480px;
+                                   border:1px solid #dee2e6;
+                                   border-radius:.375rem">
+                    </iframe>
+                    <div class="mt-3 d-flex align-items-center gap-2">
+                        <button id="btn-search" class="btn btn-success">
+                            <i class="fas fa-search"></i> {{ _("Search") }}
+                        </button>
+                        <button id="btn-clear" class="btn btn-outline-secondary">
+                            <i class="fas fa-eraser"></i> {{ _("Clear") }}
+                        </button>
+                        <select id="type-filter"
+                                class="form-select form-select-sm"
+                                style="width:auto">
+                            <option value="">{{ _("All types") }}</option>
+                            {% if "ms" in config["SERVICES"] %}<option value="ms">MS</option>{% endif %}
+                            {% if "nmr" in config["SERVICES"] %}<option value="nmr">{{ _("NMR") }}</option>{% endif %}
+                        </select>
+                        <span id="progress" class="text-muted ms-2"></span>
+                    </div>
+                    <div class="progress mt-2"
+                         id="search-progress"
+                         style="display:none;
+                                height:8px">
+                        <div id="search-progress-bar"
+                             class="progress-bar progress-bar-striped progress-bar-animated"
+                             role="progressbar"
+                             style="width:0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Résultats en pleine largeur, en dessous -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-vials"></i> {{ _("Results") }}
+                    <span id="result-count" class="badge bg-secondary ms-2">0</span>
+                </div>
+                <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>{{ _("Structure") }}</th>
+                                <th>{{ _("Reference") }}</th>
+                                <th>{{ _("Type") }}</th>
+                                <th>{{ _("Status") }}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-body">
+                            <tr>
+                                <td colspan="4"
+                                    class="text-muted text-center">{{ _("Draw a structure and click Search") }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <span id="page-info" class="text-muted small"></span>
+                    <div class="btn-group btn-group-sm">
+                        <button id="page-prev"
+                                class="btn btn-outline-secondary"
+                                title="{{ _("Previous page") }}">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button id="page-next"
+                                class="btn btn-outline-secondary"
+                                title="{{ _("Next page") }}">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal pour voir la structure en grand -->
+        <div class="modal fade"
+             id="structureModal"
+             tabindex="-1"
+             aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body text-center">
+                        <img id="structureModalImg"
+                             alt="structure"
+                             style="max-width:100%;
+                                    height:auto">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script nonce="{{ csp_nonce }}">
+        document.addEventListener('DOMContentLoaded', function() {
+            const frame = document.getElementById('ketcher-frame');
+            const btnSearch = document.getElementById('btn-search');
+            const btnClear = document.getElementById('btn-clear');
+            const typeFilter = document.getElementById('type-filter');
+            const progress = document.getElementById('progress');
+            const tbody = document.getElementById('results-body');
+            const countBadge = document.getElementById('result-count');
+            const pageInfo = document.getElementById('page-info');
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+            const STATUS_LABELS = {
+                pending: {{ _('Pending') | tojson }},
+                analysing: {{ _('Analysing') | tojson }},
+                analysed: {{ _('Analysed') | tojson }},
+                cancelled: {{ _('Cancelled') | tojson }}
+            };
+            const STORAGE_TASK = 'structureSearchTaskId';
+            const STORAGE_SMARTS = 'structureSearchSmarts';
+            const STORAGE_RESULTS = 'structureSearchResults';
+            const PAGE_SIZE = 10;
+            let polling = null;
+            let ketcherReady = false;
+            let pendingSmarts = null;
+            let allResults = [];
+            let currentPage = 1;
+
+            // L'app Ketcher embarquée prévient le parent quand elle est prête
+            window.addEventListener('message', function(e) {
+                if (e.source !== frame.contentWindow) return;
+                if (e.data && e.data.eventType === 'init') {
+                    ketcherReady = true;
+                    const savedSmarts = sessionStorage.getItem(STORAGE_SMARTS);
+                    if (savedSmarts) frame.contentWindow.ketcher.setMolecule(savedSmarts);
+                    if (pendingSmarts) {
+                        pendingSmarts();
+                        pendingSmarts = null;
+                    }
+                }
+            });
+
+            function getSmarts() {
+                return new Promise(function(resolve) {
+                    if (!ketcherReady) {
+                        pendingSmarts = function() {
+                            resolve(frame.contentWindow.ketcher.getSmarts());
+                        };
+                        setTimeout(function() {
+                            resolve('');
+                        }, 10000);
+                        return;
+                    }
+                    resolve(frame.contentWindow.ketcher.getSmarts()); // renvoie une Promise
+                });
+            }
+
+            function clearKetcher() {
+                if (ketcherReady) {
+                    const ed = frame.contentWindow.ketcher.editor;
+                    if (ed && !ed.struct().isBlank()) ed.struct(null); // identique au bouton Clear interne
+                }
+                sessionStorage.removeItem(STORAGE_SMARTS);
+                sessionStorage.removeItem(STORAGE_TASK);
+                sessionStorage.removeItem(STORAGE_RESULTS);
+                if (polling) {
+                    clearTimeout(polling);
+                    polling = null;
+                }
+                progress.textContent = '';
+                currentPage = 1;
+                renderResults([]);
+            }
+
+            function renderResults(results) {
+                allResults = Array.isArray(results) ? results : [];
+                countBadge.textContent = allResults.length;
+                const pages = Math.max(1, Math.ceil(allResults.length / PAGE_SIZE));
+                if (currentPage > pages) currentPage = pages;
+                pageInfo.textContent = allResults.length ? (currentPage + ' / ' + pages) : '';
+                const slice = allResults.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+                if (!slice.length) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-muted text-center">{{ _("No matching sample") }}</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = slice.map(function(r) {
+                    const hit_ats = encodeURIComponent((r.hit_ats || []).join(','));
+                    const hit_bonds = encodeURIComponent((r.hit_bonds || []).join(','));
+                    const base = '/admin/search-structure/image/' + r.id + '?hit_ats=' + hit_ats + '&hit_bonds=' + hit_bonds;
+                    const status = r.status || '';
+                    return '<tr class="result-row">' +
+                        '<td><img alt="structure" loading="lazy" style="cursor:pointer;max-width:260px; max-height:120px;" title="{{ _("Click to enlarge") }}" ' +
+                        'data-full="' + base + '&size=700" src="' + base + '&size=200"></td>' +
+                        '<td><a href="/' + r.analysis_type + '/sample/' + r.id + '">' + r.reference + '</a></td>' +
+                        '<td><span class="badge bg-' + (r.analysis_type === 'ms' ? 'primary' : 'info') + '">' + r.analysis_type.toUpperCase() + '</span></td>' +
+                        '<td><span class="status-badge status-' + status + '">' + (STATUS_LABELS[status] || status) + '</span></td></tr>';
+                }).join('');
+            }
+
+            function setProgress(current, total) {
+                const wrap = document.getElementById('search-progress');
+                const bar = document.getElementById('search-progress-bar');
+                if (total > 0) {
+                    wrap.style.display = '';
+                    bar.style.width = Math.min(100, Math.round(100 * current / total)) + '%';
+                }
+            }
+
+            function hideProgress() {
+                document.getElementById('search-progress').style.display = 'none';
+                document.getElementById('search-progress-bar').style.width = '0%';
+            }
+
+            function poll(taskId) {
+                fetch("{{ url_for('admin.search_structure_status', task_id='__TID__') }}".replace('__TID__', taskId))
+                    .then(function(r) {
+                        return r.json();
+                    })
+                    .then(function(data) {
+                        if (data.state === 'PROGRESS') {
+                            const m = data.meta || {};
+                            progress.textContent = (m.current || 0) + ' / ' + (m.total || '?');
+                            setProgress(m.current || 0, m.total || 0);
+                            renderResults(m.results || []);
+                            polling = setTimeout(function() {
+                                poll(taskId);
+                            }, 2000);
+                        } else if (data.state === 'SUCCESS') {
+                            progress.textContent = '';
+                            setProgress(1, 1);
+                            setTimeout(hideProgress, 800);
+                            const results = (data.result && data.result.results) || [];
+                            sessionStorage.setItem(STORAGE_RESULTS, JSON.stringify(results));
+                            renderResults(results);
+                        } else if (data.state === 'PENDING') {
+                            // Tâche en attente de worker : on continue de poller
+                            progress.textContent = '{{ _("Waiting for a worker…") }}';
+                            document.getElementById('search-progress').style.display = '';
+                            polling = setTimeout(function() {
+                                poll(taskId);
+                            }, 2000);
+                        } else {
+                            // FAILURE, REVOKED… : on arrête
+                            progress.textContent = data.error || data.state;
+                            hideProgress();
+                        }
+                    })
+                    .catch(function() {
+                        polling = setTimeout(function() {
+                            poll(taskId);
+                        }, 3000);
+                    });
+            }
+
+            async function runSearch() {
+                if (polling) {
+                    clearTimeout(polling);
+                    polling = null;
+                }
+                btnSearch.disabled = true;
+                try {
+                    const smarts = await getSmarts();
+                    if (!smarts) {
+                        throw new Error({{ _('Draw a structure first') | tojson }});
+                    }
+                    const resp = await fetch("{{ url_for('admin.search_structure_start') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrfToken
+                        },
+                        body: JSON.stringify({
+                            smarts: smarts,
+                            type: typeFilter.value
+                        })
+                    });
+                    const data = await resp.json();
+                    if (!resp.ok) {
+                        throw new Error(data.error || 'Error');
+                    }
+                    if (data.cached) {
+                        // Résultat servi par Redis : affichage immédiat, pas de polling
+                        const results = (data.results && data.results.results) || [];
+                        sessionStorage.setItem(STORAGE_RESULTS, JSON.stringify(results));
+                        currentPage = 1;
+                        progress.textContent = '';
+                        hideProgress();
+                        renderResults(results);
+                        return;
+                    }
+                    sessionStorage.setItem(STORAGE_SMARTS, smarts);
+                    sessionStorage.setItem(STORAGE_TASK, data.task_id);
+                    currentPage = 1;
+                    progress.textContent = '{{ _("Search started…") }}';
+                    document.getElementById('search-progress').style.display = '';
+                    document.getElementById('search-progress-bar').style.width = '0%';
+                    poll(data.task_id);
+                } catch (e) {
+                    progress.textContent = e.message;
+                } finally {
+                    btnSearch.disabled = false;
+                }
+            }
+
+            btnSearch.addEventListener('click', runSearch);
+            typeFilter.addEventListener('change', runSearch);
+            btnClear.addEventListener('click', clearKetcher);
+
+            document.getElementById('page-prev').addEventListener('click', function() {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderResults(allResults);
+                }
+            });
+            document.getElementById('page-next').addEventListener('click', function() {
+                if (currentPage * PAGE_SIZE < allResults.length) {
+                    currentPage++;
+                    renderResults(allResults);
+                }
+            });
+
+            tbody.addEventListener('click', function(e) {
+                const img = e.target.closest('img[data-full]');
+                if (!img) return;
+                document.getElementById('structureModalImg').src = img.dataset.full;
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('structureModal')).show();
+            });
+
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden) {
+                    if (polling) {
+                        clearTimeout(polling);
+                        polling = null;
+                    }
+                } else if (!polling) {
+                    const t = sessionStorage.getItem(STORAGE_TASK);
+                    if (t) poll(t);
+                }
+            });
+
+            window.addEventListener('pageshow', function(e) {
+                if (e.persisted && !polling) {
+                    const t = sessionStorage.getItem(STORAGE_TASK);
+                    if (t) poll(t);
+                }
+            });
+
+            // Restauration instantanée depuis le cache, puis rafraîchissement via Redis
+            const cached = sessionStorage.getItem(STORAGE_RESULTS);
+            if (cached) {
+                try {
+                    renderResults(JSON.parse(cached));
+                } catch (e) {}
+            }
+            const savedTask = sessionStorage.getItem(STORAGE_TASK);
+            if (savedTask) poll(savedTask);
+        });
+    </script>
+{% endblock %}

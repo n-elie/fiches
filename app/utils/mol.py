@@ -1,7 +1,8 @@
-from rdkit import Chem as rdChem
-from rdkit.Chem import Draw as rdDraw, Descriptors as rdDescriptors
+from rdkit import Chem as rdChem, DataStructs
+from rdkit.Chem import Draw as rdDraw, Descriptors as rdDescriptors, rdFingerprintGenerator
 from rdkit.Chem.rdMolDescriptors import CalcMolFormula
 
+import numpy as np
 import pyopenms as oms
 
 import os
@@ -11,6 +12,26 @@ import hashlib
 import re
 
 from pyopenms.Constants import ELECTRON_MASS_U
+
+FP_SIZE = 2048
+fp_generator = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=FP_SIZE)
+
+def mol_to_fp(mol: rdChem.Mol) -> bytes | None:
+    """Empreinte Morgan 2048 bits d'une molécule, sérialisée en binaire (numpy uint8)."""
+    if mol is None:
+        return None
+    arr = np.zeros((FP_SIZE,), dtype=np.uint8)
+    DataStructs.ConvertToNumpyArray(fp_generator.GetFingerprint(mol), arr)
+    return arr.tobytes()
+
+
+def fp_to_bits(fp: bytes) -> set:
+    """Ensemble des bits posés d'une empreinte stockée en base."""
+    if not fp:
+        return set()
+    arr = np.frombuffer(fp, dtype=np.uint8)
+    return set(np.nonzero(arr)[0].tolist())
+
 
 _ISOTOPE_RE = re.compile(r'\[(\d+)([A-Z][a-z]?)\]')
 
@@ -80,8 +101,9 @@ def read_mol(structure_file_path) -> rdChem.Mol:
             mol = max(mols, key=rdDescriptors.MolWt)  # Keep largest molecule
         
         # Check if molecule can be splitted into fragments (ligant, salt, ...)
-        mols = rdChem.GetMolFrags(mol, asMols=True)
-        mol = None
+        if mol:
+            mols = rdChem.GetMolFrags(mol, asMols=True)
+            mol = None
         if mols:
             mol = max(mols, key=rdDescriptors.MolWt)  # Keep largest molecule
     

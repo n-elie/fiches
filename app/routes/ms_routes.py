@@ -16,8 +16,6 @@ import logging
 
 from ..models import db, MSSample, STATUS_NAMES, PeakAnnotation, PeakFormula
 from .main_routes import allowed_file, _user_rate_key
-from ..tasks import compute_spectrum_formulas, download_spectrum as download_spectrum_task
-from ..tasks.celery_app import celery as _celery
 from ..utils.mol import read_mol, mol_from_smiles, mol_to_smiles, mol_to_formula, formula_to_mass
 from ..utils.check_data import is_valid_reference, is_valid_formula
 from ..utils.errors import log_error, report_error
@@ -157,6 +155,8 @@ def submit_sample():
             db.session.add(sample)
             current_user.last_team_used = team
             db.session.commit()
+            from ..tasks.search_structure import invalidate_search_cache
+            invalidate_search_cache()
             flash(_('Sample submitted successfully!'), 'success')
             return redirect(url_for('ms.success', sample_id=sample.id))
         except Exception as e:
@@ -270,6 +270,8 @@ def sample_spectrum(sample_id):
 @ms_bp.route('/sample/<int:sample_id>/spectrum/download', methods=['POST'])
 @login_required
 def download_spectrum(sample_id):
+    from ..tasks import download_spectrum as download_spectrum_task
+    
     sample = db.get_or_404(MSSample, sample_id)
     if not (current_user.is_admin or current_user.admin_service == 'ms'):
         flash(_('Access restricted to administrators.'), 'danger')
@@ -291,10 +293,12 @@ def download_spectrum(sample_id):
 def download_spectrum_status(sample_id, task_id):
     """Statut JSON d'une tâche de re-téléchargement (pour le suivi JS sur la page spectre).
     Admin global ou admin service MS uniquement."""
+    from ..tasks.celery_app import celery
+    
     sample = db.get_or_404(MSSample, sample_id)
     if not (current_user.is_admin or current_user.admin_service == 'ms'):
         return jsonify({'error': _('Access restricted to administrators.')}), 403
-    result = _celery.AsyncResult(task_id)
+    result = celery.AsyncResult(task_id)
     payload = {'task_id': task_id, 'state': result.state, 'ok': None, 'reason': None, 'num_annotations': None}
     if result.state == 'SUCCESS':
         res = result.result if isinstance(result.result, dict) else {}
@@ -490,6 +494,8 @@ def _formula_task_params(payload):
 def spectrum_formulas(sample_id):
     """Formules brutes des pics annotés (JSON) : GET = formules persistées en base,
     POST = lance le calcul asynchrone via Celery (task_id)."""
+    from ..tasks import compute_spectrum_formulas
+    
     sample = db.get_or_404(MSSample, sample_id)
     if not current_user.can_access_sample(sample):
         return jsonify({'error': _('Access denied')}), 403
@@ -713,6 +719,8 @@ def sample_edit(sample_id):
         
         try:
             db.session.commit()
+            from ..tasks.search_structure import invalidate_search_cache
+            invalidate_search_cache()
             flash(_('Sample updated successfully!'), 'success')
             return redirect(url_for('ms.sample_detail', sample_id=sample_id))
         except Exception as e:
@@ -878,6 +886,8 @@ def import_samples():
                 
         if created_samples:
             db.session.commit()  # un seul commit atomique pour tout le lot valide
+            from ..tasks.search_structure import invalidate_search_cache
+            invalidate_search_cache()
             session['imported_sample_ids'] = [s.id for s in created_samples]
             flash(ngettext('%(num)s sample imported successfully!',
                            '%(num)s samples imported successfully!',

@@ -164,13 +164,17 @@ def create_app():
     @app.after_request
     def set_security_headers(resp):
         resp.headers['X-Content-Type-Options'] = 'nosniff'
-        resp.headers['X-Frame-Options'] = 'DENY'
+        resp.headers['X-Frame-Options'] = 'SAMEORIGIN'
         resp.headers['Content-Security-Policy'] = (
             "default-src 'self'; "
-            f"script-src 'self' 'nonce-{g.get('csp_nonce', '')}'; "
+            f"script-src 'self' 'wasm-unsafe-eval' 'nonce-{g.get('csp_nonce', '')}'; "
+            "worker-src 'self' blob:; "          # worker Indigo lancé depuis un blob:
             "style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data:"
         )
+        # Assets Ketcher : noms de fichiers hashés => cache immuable 1 an
+        if request.path.startswith('/static/ketcher/'):
+            resp.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
         # HSTS uniquement sur une connexion chiffrée : en HTTP pur les
         # navigateurs l'ignorent de toute façon, et ne pas l'envoyer en clair
         # évite de "verrouiller" en HTTPS des clients qui auraient un jour

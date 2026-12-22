@@ -94,9 +94,9 @@
             spectrum = Array.isArray(spectrum) ? spectrum : [];
             const rawSpectrum = Array.isArray(options.rawSpectrum) ? options.rawSpectrum : [];
             const allPoints = spectrum.concat(rawSpectrum);
-			const mzRange = (Array.isArray(options.mzRange) && options.mzRange.length === 2 && isFinite(options.mzRange[0]) && isFinite(options.mzRange[1])) ? options.mzRange : null;
-			const xMinOrig = mzRange ? Math.min(mzRange[0], mzRange[1]) : (allPoints.length ? Math.min(...allPoints.map(p => p.x)) - 5 : 0);
-			const xMaxOrig = mzRange ? Math.max(mzRange[0], mzRange[1]) : (allPoints.length ? Math.max(...allPoints.map(p => p.x)) + 5 : 100);
+            const mzRange = (Array.isArray(options.mzRange) && options.mzRange.length === 2 && isFinite(options.mzRange[0]) && isFinite(options.mzRange[1])) ? options.mzRange : null;
+            const xMinOrig = mzRange ? Math.min(mzRange[0], mzRange[1]) : (allPoints.length ? Math.min(...allPoints.map(p => p.x)) - 5 : 0);
+            const xMaxOrig = mzRange ? Math.max(mzRange[0], mzRange[1]) : (allPoints.length ? Math.max(...allPoints.map(p => p.x)) + 5 : 100);
             const yMaxOrig = spectrum.length ? Math.max(10, Math.ceil(Math.max(...spectrum.map(p => p.y)) * 1.1)) : 100;
             const centroidData = spectrum.map(p => [p.x, p.y]);
 
@@ -125,22 +125,22 @@
             }
 
             function setAnnotations(annotMap) {
-				// setOption fusionne les objets : neutraliser explicitement les anciennes
-				// clés, sinon les annotations supprimées resteraient affichées sur le spectre
-				const prev = (chart.getOption().series[0].itemPayload || {}).annotations || {};
-				const next = annotMap || {};
-				const merged = Object.assign({}, prev, next);
-				Object.keys(prev).forEach(k => {
-					if (!next[k]) merged[k] = null;  // annotation supprimée -> plus de label ni de couleur
-				});
-				chart.setOption({
-					series: [{
-						itemPayload: {
-							annotations: merged
-						}
-					}]
-				});
-			}
+                // setOption fusionne les objets : neutraliser explicitement les anciennes
+                // clés, sinon les annotations supprimées resteraient affichées sur le spectre
+                const prev = (chart.getOption().series[0].itemPayload || {}).annotations || {};
+                const next = annotMap || {};
+                const merged = Object.assign({}, prev, next);
+                Object.keys(prev).forEach(k => {
+                    if (!next[k]) merged[k] = null; // annotation supprimée -> plus de label ni de couleur
+                });
+                chart.setOption({
+                    series: [{
+                        itemPayload: {
+                            annotations: merged
+                        }
+                    }]
+                });
+            }
 
             let centroidVisible = true;
 
@@ -343,8 +343,8 @@
                 const x1 = (dz.endValue !== undefined && dz.endValue !== null) ? dz.endValue : xMaxOrig;
 
                 let visible = spectrum.filter(p => p.x >= x0 && p.x <= x1);
-				if (!visible.length)
-					visible = rawSpectrum.filter(p => p.x >= x0 && p.x <= x1);  // Fallback to raw spectrum if no centroid peak is visible
+                if (!visible.length)
+                    visible = rawSpectrum.filter(p => p.x >= x0 && p.x <= x1); // Fallback to raw spectrum if no centroid peak is visible
                 const newMax = visible.length ?
                     Math.ceil(Math.max(...visible.map(p => p.y)) * 1.1) :
                     yMaxOrig;

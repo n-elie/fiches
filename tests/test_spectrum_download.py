@@ -172,7 +172,7 @@ class TestdownloadRoute:
         """La route délègue à la tâche Celery (ne bloque pas sur le réseau UNIFI)."""
         client, admin = admin_client
         sample = sample_factory(user=admin, analysis_type='ms')
-        with patch('app.routes.ms_routes.download_spectrum_task') as mock_task:
+        with patch('app.tasks.download_spectrum') as mock_task:
             mock_task.delay.return_value = MagicMock(id='task-123')
             response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
                                    follow_redirects=False)
@@ -182,7 +182,7 @@ class TestdownloadRoute:
     def test_download_denied_for_regular_user(self, user_client, sample_factory):
         client, user = user_client
         sample = sample_factory(user=user, analysis_type='ms')
-        with patch('app.routes.ms_routes.download_spectrum_task') as mock_task:
+        with patch('app.tasks.download_spectrum') as mock_task:
             response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
                                    follow_redirects=False)
             assert response.status_code == 302
@@ -192,7 +192,7 @@ class TestdownloadRoute:
         """Requête AJAX (X-Requested-With) -> JSON avec task_id pour le suivi JS."""
         client, admin = admin_client
         sample = sample_factory(user=admin, analysis_type='ms')
-        with patch('app.routes.ms_routes.download_spectrum_task') as mock_task:
+        with patch('app.tasks.download_spectrum') as mock_task:
             mock_task.delay.return_value = MagicMock(id='task-abc')
             response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
                                    headers={'X-Requested-With': 'XMLHttpRequest',
@@ -217,7 +217,7 @@ class TestRedownloadStatusRoute:
     def test_status_pending(self, admin_client, sample_factory):
         client, admin = admin_client
         sample = sample_factory(user=admin, analysis_type='ms')
-        with patch('app.routes.ms_routes._celery.AsyncResult') as mock_ar:
+        with patch('app.tasks.celery_app.celery.AsyncResult') as mock_ar:
             mock_ar.return_value.state = 'PENDING'
             mock_ar.return_value.result = None
             response = client.get(f'/ms/sample/{sample.id}/spectrum/download/status/task-x')
@@ -229,7 +229,7 @@ class TestRedownloadStatusRoute:
     def test_status_success(self, admin_client, sample_factory):
         client, admin = admin_client
         sample = sample_factory(user=admin, analysis_type='ms')
-        with patch('app.routes.ms_routes._celery.AsyncResult') as mock_ar:
+        with patch('app.tasks.celery_app.celery.AsyncResult') as mock_ar:
             mock_ar.return_value.state = 'SUCCESS'
             mock_ar.return_value.result = {'ok': True, 'reason': None, 'num_annotations': 5}
             response = client.get(f'/ms/sample/{sample.id}/spectrum/download/status/task-y')
@@ -241,7 +241,7 @@ class TestRedownloadStatusRoute:
     def test_status_failure(self, admin_client, sample_factory):
         client, admin = admin_client
         sample = sample_factory(user=admin, analysis_type='ms')
-        with patch('app.routes.ms_routes._celery.AsyncResult') as mock_ar:
+        with patch('app.tasks.celery_app.celery.AsyncResult') as mock_ar:
             mock_ar.return_value.state = 'FAILURE'
             mock_ar.return_value.result = Exception('boom')
             response = client.get(f'/ms/sample/{sample.id}/spectrum/download/status/task-z')
@@ -268,7 +268,7 @@ class TestRedownloadStatusRoute:
             ms['data_source'] = {'type': 'other'}
             services['ms'] = ms
             app.config['SERVICES'] = services
-        with patch('app.routes.ms_routes.download_spectrum_task') as mock_task:
+        with patch('app.tasks.download_spectrum') as mock_task:
             response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
                                    follow_redirects=False)
             assert response.status_code == 302
@@ -280,7 +280,7 @@ class TestRedownloadStatusRoute:
             sess['_user_id'] = str(ms_admin.id)
             sess['_fresh'] = True
         sample = sample_factory(user=ms_admin, analysis_type='ms')
-        with patch('app.routes.ms_routes.download_spectrum_task') as mock_task:
+        with patch('app.tasks.download_spectrum') as mock_task:
             mock_task.delay.return_value = MagicMock(id='task-456')
             response = client.post(f'/ms/sample/{sample.id}/spectrum/download',
                                    follow_redirects=False)

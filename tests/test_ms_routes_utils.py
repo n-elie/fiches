@@ -172,7 +172,7 @@ class TestSpectrumAnnotations:
     def test_spectrum_formulas_post_valid(self, logged_user, sample_factory):
         client, user = logged_user
         sample = sample_factory(user=user, analysis_type='ms', reference='FRM-3')
-        with patch('app.routes.ms_routes.compute_spectrum_formulas') as mock_task:
+        with patch('app.tasks.compute_spectrum_formulas') as mock_task:
             mock_task.delay.return_value = MagicMock(id='fake-task-id')
             response = client.post(f'/ms/sample/{sample.id}/spectrum/formulas',
                                    json={'tolerance_ppm': 10})

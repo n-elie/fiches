@@ -6,9 +6,16 @@ import uuid
 from enum import Enum
 from datetime import datetime
 
-from .utils.mol import html_formula
+from sqlalchemy import event, MetaData
+from .utils.mol import html_formula, mol_from_smiles, mol_to_fp
 
-db = SQLAlchemy()
+db = SQLAlchemy(metadata=MetaData(naming_convention={
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_label)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_label)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}))
 
 class SampleStatus(Enum):
     pending = "pending"
@@ -109,6 +116,7 @@ class Sample(db.Model):
     structure_file = db.Column(db.String(500), nullable=True)
     formula = db.Column(db.String(100), nullable=True)
     smiles = db.Column(db.Text, nullable=True)
+    fp = db.Column(db.LargeBinary, nullable=True)   # empreinte Morgan 2048 bits (binaire numpy uint8)
     mass = db.Column(db.Double, nullable=True)
     status = db.Column(db.Enum(SampleStatus, name="sample_status"), default='pending')
     notes = db.Column(db.String(500), nullable=True)
@@ -153,7 +161,20 @@ class Sample(db.Model):
         self.status = new_status
         if new_status == SampleStatus.analysed and not already_analysed:
             self.analysed_at = datetime.utcnow()
-        
+
+
+@event.listens_for(Sample, 'before_insert')
+@event.listens_for(Sample, 'before_update')
+def _compute_sample_fp(mapper, connection, target):
+    """Recalcule l'empreinte Morgan à chaque fois que le SMILES change :
+    couvre création, édition et import batch (toute route ORM)."""
+    if target.smiles:
+        mol = mol_from_smiles(target.smiles)
+        target.fp = mol_to_fp(mol) if mol is not None else None
+    else:
+        target.fp = None
+
+
 class MSSample(Sample):
     """Héritage pour les échantillons MS"""
     
@@ -171,7 +192,8 @@ class MSSample(Sample):
     @classmethod
     def get_type(self):
         return 'MS'
-    
+
+
 class NMRSample(Sample):
     """Héritage pour les échantillons RMN"""
     
@@ -192,7 +214,8 @@ class NMRSample(Sample):
     @classmethod
     def get_type(self):
         return 'RMN'
-        
+
+
 class PeakAnnotation(db.Model):
     """Modèle pour stocker les annotations de pics pour les échantillons MS"""
     
@@ -211,7 +234,8 @@ class PeakAnnotation(db.Model):
 
     def __repr__(self):
         return f'<PeakAnnotation {self.adduct} @ {self.mz} (sample {self.sample_id}, z={self.charge})>'
-        
+
+
 class PeakFormula(db.Model):
     """Formule brute calculée pour un pic annoté (résultat de compute_formulas)"""
 

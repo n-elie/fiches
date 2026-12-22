@@ -19,7 +19,6 @@ from .data_processing import (download_spectra_to_openms, extract_trace_name,
                               RTRange, downsample_profile, filter_centroid_peaks)
 from .errors import sanitize_log, log_error
 from .peak_annotation import auto_annotate_sample
-from ..tasks.celery_app import celery
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +47,8 @@ def download_spectrum_for_sample(sample, data_source_config, sample_items,
         {'ok': bool, 'mzml_file': str|None, 'num_annotations': int,
          'reason': str|None} — reason renseigné si ok=False
     """
+    from ..tasks.celery_app import celery
+    
     lock_key = f'lock:spectrum:{sample.id}'
     r = celery.backend.client
 
