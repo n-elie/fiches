@@ -920,3 +920,29 @@ def search_structure_image(sample_id):
         f.write(buf.getvalue())
     os.replace(tmp, path)  # écriture atomique
     return send_file(path, mimetype='image/png', max_age=31536000)
+    
+
+@admin_bp.route('/search-queue/status')
+@login_required
+def search_queue_status():
+    """Supervision de la file Celery 'search' (admin global uniquement) :
+    longueur de file, workers actifs, tâches en cours. Scrapable par Prometheus."""
+    if not current_user.is_admin:
+        abort(403)
+    from redis import Redis
+    from ..tasks.celery_app import celery
+    r = Redis.from_url(current_app.config['CELERY_BROKER_URL'])
+    queue_len = r.llen('search')
+    insp = celery.control.inspect()
+    active = insp.active() or {}
+    stats = insp.stats() or {}
+    return jsonify({
+        'queue': 'search',
+        'queue_length': queue_len,
+        'workers_online': len(stats),
+        'active_tasks': sum(len(v) for v in active.values()),
+        'detail': {
+            name: {'active': len(tasks), 'prefetch': tasks[0].get('delivery_info', {})}
+            for name, tasks in active.items()
+        },
+    })

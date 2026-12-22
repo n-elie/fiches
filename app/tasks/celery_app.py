@@ -54,6 +54,11 @@ def init_celery(app):
             'task': 'app.tasks.notify_analysed.notify_analysed_samples',
             'schedule': 3600,
         },
+        # Check the length of the search queue
+        'log-search-queue': {
+            'task': 'app.tasks.search_structure.log_search_queue',
+            'schedule': 60.0,
+        },
     }
     
     return celery

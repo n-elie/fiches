@@ -131,7 +131,7 @@ services:
     depends_on: [redis]
   search:
     build: .
-	command: celery -A run_celery worker -Q search --concurrency=1 -n search_worker@%h --loglevel=info
+	command: celery -A run_celery worker -Q search --concurrency=1 -n search_worker@%h --loglevel=info  --max-tasks-per-child=50 --max-memory-per-child=2097152
 	env_file: .env
 	depends_on: [redis]
 
