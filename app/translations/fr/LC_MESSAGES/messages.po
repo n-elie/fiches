@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 15:43+0100\n"
-"PO-Revision-Date: 2026-12-16 15:48+0100\n"
+"POT-Creation-Date: 2026-12-22 12:56+0100\n"
+"PO-Revision-Date: 2026-12-22 13:05+0100\n"
 "Last-Translator: \n"
 "Language-Team: fr <LL@li.org>\n"
 "Language: fr\n"
@@ -29,38 +29,41 @@ msgstr ""
 "Nombre de tentatives de connexion dépassé. Veuillez patienter une minute, puis "
 "réessayer."
 
-#: app/models.py:20 app/templates/admin/dashboard.html:37
+#: app/models.py:27 app/templates/admin/dashboard.html:37
+#: app/templates/admin/search_structure.html:156
 msgid "Pending"
 msgstr "En attente"
 
-#: app/models.py:21 app/templates/admin/dashboard.html:47
+#: app/models.py:28 app/templates/admin/dashboard.html:47
+#: app/templates/admin/search_structure.html:157
 msgid "Analysing"
 msgstr "En analyse"
 
-#: app/models.py:22 app/templates/admin/dashboard.html:57
+#: app/models.py:29 app/templates/admin/dashboard.html:57
+#: app/templates/admin/search_structure.html:158
 msgid "Analysed"
 msgid_plural "Analysed"
 msgstr[0] "Analysé"
 msgstr[1] "Analysés"
 
-#: app/models.py:23
+#: app/models.py:30 app/templates/admin/search_structure.html:159
 msgid "Cancelled"
 msgstr "Annulé"
 
-#: app/models.py:91 app/templates/admin/create_user.html:127
+#: app/models.py:98 app/templates/admin/create_user.html:127
 #: app/templates/admin/users.html:32
 msgid "Administrator"
 msgstr "Administrateur"
 
-#: app/models.py:93
+#: app/models.py:100
 msgid "MS Admin"
 msgstr "Admin MS"
 
-#: app/models.py:95
+#: app/models.py:102
 msgid "NMR Admin"
 msgstr "Admin RMN"
 
-#: app/models.py:96 app/templates/admin/dashboard.html:27
+#: app/models.py:103 app/templates/admin/dashboard.html:27
 #: app/templates/admin/dashboard.html:83 app/templates/admin/sample_list.html:92
 #: app/templates/admin/stats.html:73 app/templates/admin/users.html:34
 #: app/templates/admin/users.html:106 app/templates/samples.html:145
@@ -69,133 +72,137 @@ msgid_plural "Users"
 msgstr[0] "Utilisateur"
 msgstr[1] "Utilisateurs"
 
-#: app/routes/admin_routes.py:47 app/routes/admin_routes.py:51
-#: app/routes/ms_routes.py:275 app/routes/ms_routes.py:296 app/routes/ms_routes.py:403
+#: app/routes/admin_routes.py:53 app/routes/admin_routes.py:57
+#: app/routes/ms_routes.py:277 app/routes/ms_routes.py:300 app/routes/ms_routes.py:407
 msgid "Access restricted to administrators."
 msgstr "Accès réservé aux administrateurs."
 
-#: app/routes/admin_routes.py:54
+#: app/routes/admin_routes.py:60
 msgid "Access restricted to administrators of this service."
 msgstr "Accès réservé aux administrateurs de ce service."
 
-#: app/routes/admin_routes.py:329 app/routes/admin_routes.py:360
+#: app/routes/admin_routes.py:334 app/routes/admin_routes.py:365
 msgid "Invalid sample ID"
 msgstr "ID d'échantillon invalide"
 
-#: app/routes/admin_routes.py:332 app/routes/admin_routes.py:363
-#: app/routes/admin_routes.py:421 app/routes/main_routes.py:193
+#: app/routes/admin_routes.py:337 app/routes/admin_routes.py:368
+#: app/routes/admin_routes.py:426 app/routes/main_routes.py:193
 #: app/routes/main_routes.py:278
 msgid "No sample selected"
 msgstr "Aucun échantillon sélectionné"
 
-#: app/routes/admin_routes.py:339 app/routes/admin_routes.py:428
+#: app/routes/admin_routes.py:344 app/routes/admin_routes.py:433
 #: app/routes/main_routes.py:207 app/routes/main_routes.py:297
 #: app/templates/admin/stats.html:147 app/templates/samples.html:337
 msgid "No sample found"
 msgstr "Aucun échantillon trouvé"
 
-#: app/routes/admin_routes.py:373
+#: app/routes/admin_routes.py:378
 msgid "No pending sample found"
 msgstr "Aucun échantillon en attente trouvé"
 
-#: app/routes/admin_routes.py:394 app/routes/main_routes.py:226
+#: app/routes/admin_routes.py:399 app/routes/main_routes.py:226
 #: app/routes/main_routes.py:241 app/routes/main_routes.py:345
 #: app/routes/ms_routes.py:178 app/routes/ms_routes.py:191 app/routes/ms_routes.py:216
-#: app/routes/ms_routes.py:314 app/routes/ms_routes.py:336 app/routes/ms_routes.py:380
-#: app/routes/ms_routes.py:495 app/routes/ms_routes.py:515 app/routes/ms_routes.py:541
-#: app/routes/ms_routes.py:605 app/routes/ms_routes.py:633
-#: app/routes/nmr_routes.py:117 app/routes/nmr_routes.py:132
-#: app/routes/nmr_routes.py:161
+#: app/routes/ms_routes.py:318 app/routes/ms_routes.py:340 app/routes/ms_routes.py:384
+#: app/routes/ms_routes.py:501 app/routes/ms_routes.py:521 app/routes/ms_routes.py:547
+#: app/routes/ms_routes.py:611 app/routes/ms_routes.py:639
+#: app/routes/nmr_routes.py:140 app/routes/nmr_routes.py:155
+#: app/routes/nmr_routes.py:184
 msgid "Access denied"
 msgstr "Accès non autorisé"
 
-#: app/routes/admin_routes.py:401
+#: app/routes/admin_routes.py:406
 msgid "Status updated successfully"
 msgstr "Statut mis à jour avec succès"
 
-#: app/routes/admin_routes.py:403 app/routes/admin_routes.py:416
+#: app/routes/admin_routes.py:408 app/routes/admin_routes.py:421
 msgid "Invalid status"
 msgstr "Statut invalide"
 
-#: app/routes/admin_routes.py:440
+#: app/routes/admin_routes.py:445
 #, python-format
 msgid "%(num)s sample status updated"
 msgid_plural "%(num)s sample statuses updated"
 msgstr[0] "Statut de %(num)s échantillon mis à jour"
 msgstr[1] "Statut de %(num)s échantillons mis à jour"
 
-#: app/routes/admin_routes.py:463
+#: app/routes/admin_routes.py:468
 msgid "Username is required"
 msgstr "Le nom d'utilisateur est requis"
 
-#: app/routes/admin_routes.py:465
+#: app/routes/admin_routes.py:470
 msgid "Email is required"
 msgstr "L'email est requis"
 
-#: app/routes/admin_routes.py:467
+#: app/routes/admin_routes.py:472
 msgid "Password is required"
 msgstr "Le mot de passe est requis"
 
-#: app/routes/admin_routes.py:469 app/routes/admin_routes.py:536
+#: app/routes/admin_routes.py:474 app/routes/admin_routes.py:541
 msgid "Passwords do not match"
 msgstr "Les mots de passe ne correspondent pas"
 
-#: app/routes/admin_routes.py:471
+#: app/routes/admin_routes.py:476
 msgid "This username already exists"
 msgstr "Ce nom d'utilisateur existe déjà"
 
-#: app/routes/admin_routes.py:473
+#: app/routes/admin_routes.py:478
 msgid "This email is already in use"
 msgstr "Cet email est déjà utilisé"
 
-#: app/routes/admin_routes.py:475 app/templates/admin/create_user.html:100
+#: app/routes/admin_routes.py:480 app/templates/admin/create_user.html:100
 msgid "The password must be at least 8 characters long"
 msgstr "Le mot de passe doit contenir au moins 8 caractères"
 
-#: app/routes/admin_routes.py:498
+#: app/routes/admin_routes.py:503
 #, python-format
 msgid "User %(username)s created successfully!"
 msgstr "Utilisateur %(username)s créé avec succès !"
 
-#: app/routes/admin_routes.py:521
+#: app/routes/admin_routes.py:526
 msgid "At least one administrator must remain."
 msgstr "Au moins un administrateur doit rester."
 
-#: app/routes/admin_routes.py:540
+#: app/routes/admin_routes.py:545
 #, python-format
 msgid "User %(username)s updated successfully!"
 msgstr "Utilisateur %(username)s mis à jour avec succès !"
 
-#: app/routes/admin_routes.py:553
+#: app/routes/admin_routes.py:558
 msgid "Cannot delete an LDAP user. Edit it via LDAP."
 msgstr "Impossible de supprimer un utilisateur LDAP. Modifiez-le via LDAP."
 
-#: app/routes/admin_routes.py:567
+#: app/routes/admin_routes.py:572
 #, python-format
 msgid "User %(username)s deleted successfully!"
 msgstr "Utilisateur %(username)s supprimé avec succès !"
 
-#: app/routes/admin_routes.py:622
+#: app/routes/admin_routes.py:627
 #, python-format
 msgid "%(num)s orphan file deleted"
 msgid_plural "%(num)s orphan files deleted"
 msgstr[0] "%(num)s échantillon supprimé avec succès"
 msgstr[1] "%(num)s échantillons supprimés avec succès"
 
-#: app/routes/admin_routes.py:709
+#: app/routes/admin_routes.py:714
 msgid "No team"
 msgstr "Sans équipe"
 
-#: app/routes/admin_routes.py:740 app/routes/admin_routes.py:742
+#: app/routes/admin_routes.py:745 app/routes/admin_routes.py:747
 #: app/templates/admin/stats.html:109 app/templates/admin/stats.html:125
 #: app/templates/admin/stats.html:192
 msgid "Completed analyses"
 msgstr "Analyses terminées"
 
-#: app/routes/admin_routes.py:790
+#: app/routes/admin_routes.py:795
 #, python-format
 msgid "Spectra download task started (id: %(id)s)"
 msgstr "Tâche de téléchargement des spectres démarrée (id: %(id)s)"
+
+#: app/routes/admin_routes.py:818
+msgid "No structure provided"
+msgstr "Aucune structure fournie"
 
 #: app/routes/auth_routes.py:34
 msgid "Please provide a username and a password"
@@ -241,7 +248,7 @@ msgid "No valid sample selected"
 msgstr "Aucun échantillon valide sélectionné"
 
 #: app/routes/main_routes.py:264 app/routes/main_routes.py:330
-#: app/routes/ms_routes.py:584
+#: app/routes/ms_routes.py:590
 msgid "Error while generating the PDF."
 msgstr "Erreur lors de la génération du PDF."
 
@@ -250,32 +257,32 @@ msgstr "Erreur lors de la génération du PDF."
 msgid "Access denied for sample %(ref)s"
 msgstr "Accès non autorisé pour l'échantillon %(ref)s"
 
-#: app/routes/ms_routes.py:45 app/routes/ms_routes.py:134 app/routes/nmr_routes.py:76
+#: app/routes/ms_routes.py:43 app/routes/ms_routes.py:132 app/routes/nmr_routes.py:91
 msgid "File type not allowed. Accepted formats:"
 msgstr "Type de fichier non autorisé. Formats acceptés :"
 
-#: app/routes/ms_routes.py:50 app/routes/ms_routes.py:55
+#: app/routes/ms_routes.py:48 app/routes/ms_routes.py:53
 msgid "The file is not a valid .xlsx/.ods archive"
 msgstr "Le fichier n'est pas une archive .xlsx/.ods valide"
 
-#: app/routes/ms_routes.py:57
+#: app/routes/ms_routes.py:55
 msgid "The file is not a valid .xlsx workbook"
 msgstr "Le fichier n'est pas un classeur .xlsx valide"
 
-#: app/routes/ms_routes.py:59
+#: app/routes/ms_routes.py:57
 msgid "The file is not a valid .ods document"
 msgstr "Le fichier n'est pas un document .ods valide"
 
-#: app/routes/ms_routes.py:86 app/routes/ms_routes.py:651
+#: app/routes/ms_routes.py:84 app/routes/ms_routes.py:657
 msgid "The solvent is not available."
 msgstr "Le solvant n'est pas disponible."
 
-#: app/routes/ms_routes.py:90 app/routes/ms_routes.py:655
+#: app/routes/ms_routes.py:88 app/routes/ms_routes.py:661
 msgid "Please select at least one solvent"
 msgstr "Veuillez sélectionner au moins un solvant"
 
-#: app/routes/ms_routes.py:94 app/routes/ms_routes.py:659 app/routes/nmr_routes.py:50
-#: app/routes/nmr_routes.py:189
+#: app/routes/ms_routes.py:92 app/routes/ms_routes.py:665 app/routes/nmr_routes.py:51
+#: app/routes/nmr_routes.py:212
 msgid ""
 "Invalid reference: only letters, digits, spaces, \".\", \"-\" or \"_\" (max 100 "
 "characters)"
@@ -283,8 +290,8 @@ msgstr ""
 "Référence non valide : uniquement des lettres, des chiffres, des espaces, « . », "
 "« - » ou « _ » (100 caractères maximum)"
 
-#: app/routes/ms_routes.py:98 app/routes/ms_routes.py:663 app/routes/nmr_routes.py:54
-#: app/routes/nmr_routes.py:193
+#: app/routes/ms_routes.py:96 app/routes/ms_routes.py:669 app/routes/nmr_routes.py:55
+#: app/routes/nmr_routes.py:216
 msgid ""
 "Invalid formula: only letters, numbers, parentheses, brackets, charges (+, -), dots/"
 "asterisks for hydrates, and spaces (max 256 characters)"
@@ -293,29 +300,30 @@ msgstr ""
 "crochets, des signes de charge (+, -), des points ou des astérisques pour les "
 "hydrates, et des espaces (256 caractères maximum)"
 
-#: app/routes/ms_routes.py:102 app/routes/ms_routes.py:667 app/routes/nmr_routes.py:58
-#: app/routes/nmr_routes.py:197
+#: app/routes/ms_routes.py:100 app/routes/ms_routes.py:673 app/routes/nmr_routes.py:59
+#: app/routes/nmr_routes.py:220
 msgid "Please fill in all required fields"
 msgstr "Veuillez remplir tous les champs obligatoires"
 
-#: app/routes/ms_routes.py:106 app/routes/nmr_routes.py:62
+#: app/routes/ms_routes.py:104 app/routes/nmr_routes.py:63
 msgid "No structure file provided"
 msgstr "Aucun fichier de structure fourni"
 
-#: app/routes/ms_routes.py:131
+#: app/routes/ms_routes.py:129 app/routes/ms_routes.py:704 app/routes/nmr_routes.py:88
+#: app/routes/nmr_routes.py:251
 msgid "The structure file could not be parsed."
 msgstr "Le fichier de structure n'a pas pu être analysé."
 
-#: app/routes/ms_routes.py:140
+#: app/routes/ms_routes.py:138 app/routes/nmr_routes.py:97
 msgid "Please select a structure file or enter a molecular formula"
 msgstr "Veuillez sélectionner un fichier de structure ou entrer une formule brute"
 
-#: app/routes/ms_routes.py:160 app/routes/nmr_routes.py:97
-#: app/routes/nmr_routes.py:231
+#: app/routes/ms_routes.py:160 app/routes/nmr_routes.py:120
+#: app/routes/nmr_routes.py:271
 msgid "Sample submitted successfully!"
 msgstr "Échantillon soumis avec succès !"
 
-#: app/routes/ms_routes.py:164 app/routes/nmr_routes.py:101
+#: app/routes/ms_routes.py:164 app/routes/nmr_routes.py:124
 msgid "Error during submission: the sample was not saved."
 msgstr "Erreur lors de l'envoi : l'échantillon n'a pas été enregistré."
 
@@ -323,8 +331,8 @@ msgstr "Erreur lors de l'envoi : l'échantillon n'a pas été enregistré."
 msgid "The spectrum could not be read."
 msgstr "Le spectre n'a pas pu être lu."
 
-#: app/routes/ms_routes.py:239 app/routes/ms_routes.py:407 app/routes/ms_routes.py:547
-#: app/routes/ms_routes.py:610
+#: app/routes/ms_routes.py:239 app/routes/ms_routes.py:411 app/routes/ms_routes.py:553
+#: app/routes/ms_routes.py:616
 msgid "The spectrum file doest not exist."
 msgstr "Le fichier contenant le spectre n'existe pas."
 
@@ -333,134 +341,134 @@ msgstr "Le fichier contenant le spectre n'existe pas."
 msgid "Unknown"
 msgstr "Inconnu"
 
-#: app/routes/ms_routes.py:279
+#: app/routes/ms_routes.py:281
 msgid "Data source is not UNIFI."
 msgstr "La source des données n'est pas UNIFI"
 
-#: app/routes/ms_routes.py:285
+#: app/routes/ms_routes.py:287
 #, python-format
 msgid "Spectrum update launched in background (task %(task_id)s)."
 msgstr "La mise à jour du spectre a été lancé en arrière-plan (tâche %(task_id)s)."
 
-#: app/routes/ms_routes.py:344
+#: app/routes/ms_routes.py:348
 msgid "Invalid m/z"
 msgstr "m/z invalide"
 
-#: app/routes/ms_routes.py:347
+#: app/routes/ms_routes.py:351
 msgid "Unknown adduct"
 msgstr "Adduit inconnu"
 
-#: app/routes/ms_routes.py:384
+#: app/routes/ms_routes.py:388
 msgid "Invalid annotation"
 msgstr "Annotation invalide"
 
-#: app/routes/ms_routes.py:412
+#: app/routes/ms_routes.py:416
 #, python-format
 msgid "%(num)s peak automatically annotated"
 msgid_plural "%(num)s peaks automatically annotated"
 msgstr[0] "%(num)s pic annoté automatiquement"
 msgstr[1] "%(num)s pics annotés automatiquement"
 
-#: app/routes/ms_routes.py:416
+#: app/routes/ms_routes.py:420
 msgid "Automatic annotation failed."
 msgstr "L'annotation automatique a échoué."
 
-#: app/routes/ms_routes.py:500
+#: app/routes/ms_routes.py:506
 msgid "Invalid formula parameters"
 msgstr "Paramètres de calcul des formules invalides"
 
-#: app/routes/ms_routes.py:521
+#: app/routes/ms_routes.py:527
 msgid "Invalid task result"
 msgstr "Résultat de la tâche invalide"
 
-#: app/routes/ms_routes.py:523 app/routes/ms_routes.py:527
+#: app/routes/ms_routes.py:529 app/routes/ms_routes.py:533
 msgid "Task failed"
 msgstr "Échec de la tâche"
 
-#: app/routes/ms_routes.py:614
+#: app/routes/ms_routes.py:620
 msgid "The spectrum file is not a valid mzML file."
 msgstr "Le fichier contenant le spectre n'est pas un fichier mzML valide."
 
-#: app/routes/ms_routes.py:699
+#: app/routes/ms_routes.py:724
 msgid "Sample updated successfully!"
 msgstr "Échantillon mis à jour avec succès !"
 
-#: app/routes/ms_routes.py:703 app/routes/nmr_routes.py:235
+#: app/routes/ms_routes.py:728 app/routes/nmr_routes.py:275
 msgid "Error during update: the sample was not saved."
 msgstr "Erreur lors de la mise à jour : l'échantillon n'a pas été enregistré."
 
-#: app/routes/ms_routes.py:726
+#: app/routes/ms_routes.py:751
 msgid "Empty file"
 msgstr "Fichier vide"
 
-#: app/routes/ms_routes.py:747
+#: app/routes/ms_routes.py:772
 msgid "Error while reading the file: it is corrupted or not a supported spreadsheet."
 msgstr ""
 "Erreur lors de la lecture du fichier : celui-ci est corrompu ou n'est pas un "
 "tableur pris en charge."
 
-#: app/routes/ms_routes.py:754
+#: app/routes/ms_routes.py:779
 #, python-format
 msgid "Missing columns in the file: %(cols)s"
 msgstr "Colonnes manquantes dans le fichier : %(cols)s"
 
-#: app/routes/ms_routes.py:769
+#: app/routes/ms_routes.py:794
 #, python-format
 msgid "Line %(line)s: invalid reference"
 msgstr "Ligne %(line)s : référence invalide"
 
-#: app/routes/ms_routes.py:773
+#: app/routes/ms_routes.py:798
 #, python-format
 msgid "Line %(line)s: invalid formula"
 msgstr "Ligne %(line)s : formule invalide"
 
-#: app/routes/ms_routes.py:777
+#: app/routes/ms_routes.py:802
 #, python-format
 msgid "Line %(line)s: reference and quantity are required"
 msgstr "Ligne %(line)s : référence et quantité sont obligatoires"
 
-#: app/routes/ms_routes.py:802 app/routes/ms_routes.py:859
+#: app/routes/ms_routes.py:827 app/routes/ms_routes.py:884
 #, python-format
 msgid "Line %(line)s: invalid data"
 msgstr "Ligne %(line)s : données invalides"
 
-#: app/routes/ms_routes.py:818
+#: app/routes/ms_routes.py:843
 msgid "No Excel file provided"
 msgstr "Aucun fichier Excel fourni"
 
-#: app/routes/ms_routes.py:823
+#: app/routes/ms_routes.py:848
 msgid "Please select an Excel file"
 msgstr "Veuillez sélectionner un fichier Excel"
 
-#: app/routes/ms_routes.py:835
+#: app/routes/ms_routes.py:860
 msgid "Please select a team"
 msgstr "Veuillez sélectionner une équipe"
 
-#: app/routes/ms_routes.py:865
+#: app/routes/ms_routes.py:892
 #, python-format
 msgid "%(num)s sample imported successfully!"
 msgid_plural "%(num)s samples imported successfully!"
 msgstr[0] "%(num)s échantillon importé avec succès !"
 msgstr[1] "%(num)s échantillons importés avec succès !"
 
-#: app/routes/ms_routes.py:890
+#: app/routes/ms_routes.py:917
 msgid "No file provided"
 msgstr "Aucun fichier fourni"
 
-#: app/routes/ms_routes.py:894
+#: app/routes/ms_routes.py:921
 msgid "Please select a file"
 msgstr "Veuillez sélectionner un fichier"
 
-#: app/routes/ms_routes.py:900
+#: app/routes/ms_routes.py:927
 msgid "Error while reading the import file"
 msgstr "Erreur lors de la lecture du fichier"
 
-#: app/routes/nmr_routes.py:42 app/routes/nmr_routes.py:181
+#: app/routes/nmr_routes.py:43 app/routes/nmr_routes.py:204
 #, python-format
 msgid "The experiment \"%(exp)s\" is not available at %(freq)s MHz"
 msgstr "L'expérience \"%(exp)s\" n'est pas disponible à %(freq)s MHz"
 
-#: app/routes/nmr_routes.py:46 app/routes/nmr_routes.py:185
+#: app/routes/nmr_routes.py:47 app/routes/nmr_routes.py:208
 msgid "Please select at least one experiment"
 msgstr "Veuillez sélectionner au moins une expérience"
 
@@ -526,7 +534,8 @@ msgstr "Nouveau"
 msgid "Mass Spectrometry"
 msgstr "Spectrométrie de Masse"
 
-#: app/templates/admin/create_user.html:142 app/templates/admin/stats.html:37
+#: app/templates/admin/create_user.html:142
+#: app/templates/admin/search_structure.html:66 app/templates/admin/stats.html:37
 #: app/templates/base.html:59 app/templates/base.html:95 app/templates/samples.html:74
 msgid "NMR"
 msgstr "RMN"
@@ -539,7 +548,8 @@ msgstr "Tous les échantillons"
 msgid "Admin"
 msgstr "Admin"
 
-#: app/templates/admin/sample_list.html:10 app/templates/admin/stats.html:10
+#: app/templates/admin/sample_list.html:10
+#: app/templates/admin/search_structure.html:31 app/templates/admin/stats.html:10
 #: app/templates/base.html:113 app/templates/ms/sample_spectrum.html:89
 #: app/templates/sample_detail.html:11 app/templates/samples.html:21
 msgid "Dashboard"
@@ -561,20 +571,25 @@ msgstr "Gérer les utilisateurs"
 msgid "Statistics"
 msgstr "Statistiques"
 
-#: app/templates/base.html:160
+#: app/templates/admin/search_structure.html:3
+#: app/templates/admin/search_structure.html:34 app/templates/base.html:148
+msgid "Structure search"
+msgstr "Recherche de structure"
+
+#: app/templates/base.html:165
 msgid "Log out"
 msgstr "Déconnexion"
 
-#: app/templates/base.html:168
+#: app/templates/base.html:173
 msgid "Login in"
 msgstr "Connexion"
 
-#: app/templates/base.html:206 app/templates/ms/import_samples.html:78
-#: app/templates/ms/sample_spectrum.html:692
+#: app/templates/base.html:211 app/templates/ms/import_samples.html:78
+#: app/templates/ms/sample_spectrum.html:696
 msgid "Close"
 msgstr "Fermer"
 
-#: app/templates/base.html:222
+#: app/templates/base.html:227
 msgid "The file is too large. Maximum allowed size is 16 MB."
 msgstr "Le fichier est trop volumineux. La taille maximale autorisée est de 16 Mo."
 
@@ -635,8 +650,8 @@ msgstr "Échantillons"
 msgid "Actions"
 msgstr "Actions"
 
-#: app/templates/admin/dashboard.html:84 app/templates/ms/import_success.html:25
-#: app/templates/sample_detail.html:63
+#: app/templates/admin/dashboard.html:84 app/templates/admin/search_structure.html:95
+#: app/templates/ms/import_success.html:25 app/templates/sample_detail.html:63
 msgid "Status"
 msgstr "Statut"
 
@@ -658,6 +673,7 @@ msgstr "Informations principales"
 
 #: app/templates/admin/dashboard.html:82 app/templates/admin/sample_list.html:93
 #: app/templates/admin/sample_list.html:170
+#: app/templates/admin/search_structure.html:93
 #: app/templates/mails/analysed_samples.html:13
 #: app/templates/ms/import_samples.html:88 app/templates/ms/import_success.html:22
 #: app/templates/pdf/analysis_sheet.html:148
@@ -727,19 +743,19 @@ msgstr "Paramètres Spectrométrie de Masse"
 msgid "Solvents"
 msgstr "Solvants"
 
-#: app/templates/ms/sample_spectrum.html:119 app/templates/ms/sample_spectrum.html:266
-#: app/templates/ms/sample_spectrum.html:275 app/templates/pdf/analysis_sheet.html:214
+#: app/templates/ms/sample_spectrum.html:119 app/templates/ms/sample_spectrum.html:270
+#: app/templates/ms/sample_spectrum.html:279 app/templates/pdf/analysis_sheet.html:214
 #: app/templates/pdf/spectrum_report.html:254 app/templates/sample_detail.html:306
 #: app/templates/sample_detail.html:313 app/templates/sample_submit.html:73
 msgid "Chemical structure"
 msgstr "Structure chimique"
 
-#: app/templates/ms/sample_spectrum.html:288 app/templates/sample_detail.html:324
+#: app/templates/ms/sample_spectrum.html:292 app/templates/sample_detail.html:324
 #: app/templates/sample_submit.html:86
 msgid "Molecular formula"
 msgstr "Formule brute"
 
-#: app/templates/ms/sample_spectrum.html:294
+#: app/templates/ms/sample_spectrum.html:298
 #: app/templates/pdf/spectrum_report.html:236 app/templates/sample_detail.html:338
 #: app/utils/pdf/analysis_sheet.py:153
 msgid "Exact mass"
@@ -842,7 +858,7 @@ msgstr "Ajoutez des notes à propos de l'échantillon..."
 msgid "Enter information useful for the operator (max. %(maxlen)s characters)"
 msgstr "Entrez des informations utiles pour l'opérateur (max. %(maxlen)s caractères)"
 
-#: app/templates/admin/create_user.html:152 app/templates/ms/sample_spectrum.html:708
+#: app/templates/admin/create_user.html:152 app/templates/ms/sample_spectrum.html:712
 #: app/templates/sample_submit.html:119
 msgid "Save"
 msgstr "Sauvegarder"
@@ -876,8 +892,8 @@ msgstr "Filtrer les échantillons"
 msgid "Type:"
 msgstr "Type :"
 
-#: app/templates/admin/stats.html:30 app/templates/admin/users.html:42
-#: app/templates/samples.html:67
+#: app/templates/admin/search_structure.html:64 app/templates/admin/stats.html:30
+#: app/templates/admin/users.html:42 app/templates/samples.html:67
 msgid "All types"
 msgstr "Tous les types"
 
@@ -915,12 +931,12 @@ msgstr "Rechercher..."
 msgid "Filter"
 msgstr "Filtrer"
 
-#: app/templates/ms/sample_spectrum.html:535 app/templates/samples.html:140
+#: app/templates/ms/sample_spectrum.html:539 app/templates/samples.html:140
 msgid "Select all"
 msgstr "Sélectionner tout"
 
 #: app/templates/admin/sample_list.html:94 app/templates/ms/import_samples.html:91
-#: app/templates/ms/sample_spectrum.html:494 app/templates/pdf/analysis_sheet.html:168
+#: app/templates/ms/sample_spectrum.html:498 app/templates/pdf/analysis_sheet.html:168
 #: app/templates/pdf/spectrum_report.html:232
 #: app/templates/pdf/spectrum_report.html:331 app/templates/samples.html:147
 msgid "Formula"
@@ -1215,7 +1231,8 @@ msgstr "Derniers échantillons"
 msgid "See all"
 msgstr "Voir tout"
 
-#: app/templates/admin/dashboard.html:81 app/templates/mails/analysed_samples.html:16
+#: app/templates/admin/dashboard.html:81 app/templates/admin/search_structure.html:94
+#: app/templates/mails/analysed_samples.html:16
 msgid "Type"
 msgstr "Type"
 
@@ -1285,6 +1302,7 @@ msgid "Search for pending MS samples"
 msgstr "Rechercher des échantillons MS en attente"
 
 #: app/templates/admin/sample_list.html:54
+#: app/templates/admin/search_structure.html:56
 msgid "Search"
 msgstr "Rechercher"
 
@@ -1385,6 +1403,65 @@ msgstr "Gestion des échantillons"
 #: app/templates/admin/samples.html:7
 msgid "Complete list of all submitted samples"
 msgstr "Liste complète de tous les échantillons soumis"
+
+#: app/templates/admin/search_structure.html:39
+msgid "Search samples by substructure"
+msgstr "Rechercher des échantillons par sous-structure"
+
+#: app/templates/admin/search_structure.html:40
+msgid ""
+"Draw a substructure, then search matching samples. The search runs in the "
+"background and results appear as they are found."
+msgstr ""
+"Dessinez une sous-structure, puis recherchez les échantillons correspondants. La "
+"recherche s'effectue en arrière-plan et les résultats s'affichent au fur et à "
+"mesure qu'ils sont trouvés."
+
+#: app/templates/admin/search_structure.html:59
+msgid "Clear"
+msgstr "Effacer"
+
+#: app/templates/admin/search_structure.html:85
+msgid "Results"
+msgstr "Résultats"
+
+#: app/templates/admin/search_structure.html:92
+#: app/templates/ms/sample_spectrum.html:309
+msgid "Structure"
+msgstr "Structure"
+
+#: app/templates/admin/search_structure.html:101
+msgid "Draw a structure and click Search"
+msgstr "Dessinez une structure puis cliquez sur Rechercher"
+
+#: app/templates/admin/search_structure.html:111
+msgid "Previous page"
+msgstr "Page précédente"
+
+#: app/templates/admin/search_structure.html:116
+msgid "Next page"
+msgstr "Page suivante"
+
+#: app/templates/admin/search_structure.html:225
+msgid "No matching sample"
+msgstr "Aucun échantillon correspondant"
+
+#: app/templates/admin/search_structure.html:234
+#: app/templates/ms/sample_spectrum.html:286
+msgid "Click to enlarge"
+msgstr "Cliquez pour agrandir"
+
+#: app/templates/admin/search_structure.html:279
+msgid "Waiting for a worker…"
+msgstr "En attente d'un worker..."
+
+#: app/templates/admin/search_structure.html:306
+msgid "Draw a structure first"
+msgstr "Dessinez une structure d'abord"
+
+#: app/templates/admin/search_structure.html:336
+msgid "Search started…"
+msgstr "La recherche a débuté..."
 
 #: app/templates/admin/stats.html:3
 msgid "Sample Statistics"
@@ -1637,114 +1714,106 @@ msgstr ""
 msgid "Positive mode"
 msgstr "Mode positif"
 
-#: app/templates/ms/sample_spectrum.html:140 app/templates/ms/sample_spectrum.html:160
+#: app/templates/ms/sample_spectrum.html:141 app/templates/ms/sample_spectrum.html:162
 #: app/templates/pdf/spectrum_report.html:263
 #: app/templates/pdf/spectrum_report.html:275
 msgid "Base peak intensity"
 msgstr "Intensité maximale"
 
-#: app/templates/ms/sample_spectrum.html:147 app/templates/ms/sample_spectrum.html:167
+#: app/templates/ms/sample_spectrum.html:148 app/templates/ms/sample_spectrum.html:169
 #: app/templates/pdf/spectrum_report.html:267
 #: app/templates/pdf/spectrum_report.html:279
 msgid "No data available for this polarity."
 msgstr "Aucune donnée n'est disponible pour cette polarité."
 
-#: app/templates/ms/sample_spectrum.html:152
+#: app/templates/ms/sample_spectrum.html:153
 #: app/templates/pdf/spectrum_report.html:272
 msgid "Negative mode"
 msgstr "Mode négatif"
 
-#: app/templates/ms/sample_spectrum.html:177
+#: app/templates/ms/sample_spectrum.html:179
 msgid "Admin actions"
 msgstr "Actions Admin."
 
-#: app/templates/ms/sample_spectrum.html:190
+#: app/templates/ms/sample_spectrum.html:193
 msgid "Update the spectrum? This overwrites the existing file."
 msgstr "Mettre à jour le spectre ? Cela écrasera le fichier existant."
 
-#: app/templates/ms/sample_spectrum.html:191
+#: app/templates/ms/sample_spectrum.html:194
 msgid "Update spectrum"
 msgstr "Mettre à jour le spectre"
 
-#: app/templates/ms/sample_spectrum.html:202
+#: app/templates/ms/sample_spectrum.html:206
 msgid "Delete all existing annotations and re-run automatic annotation?"
 msgstr ""
 "Supprimer toutes les annotations existantes et relancer l'annotation automatique ?"
 
-#: app/templates/ms/sample_spectrum.html:203
+#: app/templates/ms/sample_spectrum.html:207
 msgid "Auto annotate"
 msgstr "Annoter automatiquement"
 
-#: app/templates/ms/sample_spectrum.html:222
+#: app/templates/ms/sample_spectrum.html:226
 msgid "Instrumental Information"
 msgstr "Informations Instrumentales"
 
-#: app/templates/ms/sample_spectrum.html:231
+#: app/templates/ms/sample_spectrum.html:235
 #: app/templates/pdf/spectrum_report.html:192
 msgid "Ionisation Method"
 msgstr "Méthode d'ionisation"
 
-#: app/templates/ms/sample_spectrum.html:236
+#: app/templates/ms/sample_spectrum.html:240
 #: app/templates/pdf/spectrum_report.html:197
 msgid "Instrument Vendor"
 msgstr "Fabricant de l'instrument"
 
-#: app/templates/ms/sample_spectrum.html:242
+#: app/templates/ms/sample_spectrum.html:246
 #: app/templates/pdf/spectrum_report.html:203
 msgid "Instrument Type"
 msgstr "Type d'instrument"
 
-#: app/templates/ms/sample_spectrum.html:248
+#: app/templates/ms/sample_spectrum.html:252
 #: app/templates/pdf/spectrum_report.html:209
 msgid "Instrument Name"
 msgstr "Nom de l'instrument"
 
-#: app/templates/ms/sample_spectrum.html:282
-msgid "Click to enlarge"
-msgstr "Cliquez pour agrandir"
-
-#: app/templates/ms/sample_spectrum.html:305
-msgid "Structure"
-msgstr "Structure"
-
-#: app/templates/ms/sample_spectrum.html:313
+#: app/templates/ms/sample_spectrum.html:317
 msgid "mzML"
 msgstr "mzML"
 
-#: app/templates/ms/sample_spectrum.html:321
+#: app/templates/ms/sample_spectrum.html:325
 msgid "Details"
 msgstr "Détails"
 
-#: app/templates/ms/sample_spectrum.html:337
+#: app/templates/ms/sample_spectrum.html:341
 msgid "Adduct assignment"
 msgstr "Attribution d'adduits"
 
-#: app/templates/ms/sample_spectrum.html:342
+#: app/templates/ms/sample_spectrum.html:346
 msgid "Click a peak: a window opens next to it to assign an adduct."
 msgstr "Cliquez sur un pic : une fenêtre s'ouvre à côté pour lui attribuer un adduit."
 
-#: app/templates/ms/sample_spectrum.html:344
+#: app/templates/ms/sample_spectrum.html:348
 msgid "Saved annotations"
 msgstr "Annotations enregistrées"
 
-#: app/templates/ms/sample_spectrum.html:347
+#: app/templates/ms/sample_spectrum.html:351
 #: app/templates/pdf/spectrum_report.html:306
 msgid "No annotation yet."
 msgstr "Aucune annotation."
 
-#: app/templates/ms/sample_spectrum.html:359
+#: app/templates/ms/sample_spectrum.html:363
 msgid "Tolerance (ppm)"
 msgstr "Tolérance (ppm)"
 
-#: app/templates/ms/sample_spectrum.html:369
+#: app/templates/ms/sample_spectrum.html:373
 msgid "Rules"
 msgstr "Règles"
 
-#: app/templates/ms/sample_spectrum.html:379
+#: app/templates/ms/sample_spectrum.html:383
 msgid "Keep only formulas with an H/C ratio in [0.1, 3.0] range"
 msgstr "Garder uniquement les formules avec un ratio H/C dans la plage [0.1, 3.0]"
 
-#: app/templates/ms/sample_spectrum.html:389
+#: app/templates/ms/sample_spectrum.html:393
 msgid ""
 "Keep only formulas with X/C ratios following these rules N/C<=4, O/C<=3, P/C<=2, S/"
 "C<=3"
@@ -1752,120 +1821,120 @@ msgstr ""
 "Garder uniquement les formules avec des ratios X/C suivant les règles N/C<=4, O/"
 "C<=3, P/C<=2, S/C<=3"
 
-#: app/templates/ms/sample_spectrum.html:399
+#: app/templates/ms/sample_spectrum.html:403
 msgid "Keep only formulas with less than 20 heteroatoms"
 msgstr "Garder uniquement les formules avec moins de 20 hétéroatomes"
 
-#: app/templates/ms/sample_spectrum.html:399
+#: app/templates/ms/sample_spectrum.html:403
 msgid "Heteroatoms"
 msgstr "Hétéroatomes"
 
-#: app/templates/ms/sample_spectrum.html:409
+#: app/templates/ms/sample_spectrum.html:413
 msgid ""
 "Keep only formulas with an Rings and Double Bond Equivalent (RDBE) in [-1, 40] range"
 msgstr ""
 "Garder uniquement les formules avec un `Rings and Double Bond Equivalent` (RDBE) "
 "dans la plage [-1, 40]"
 
-#: app/templates/ms/sample_spectrum.html:409
+#: app/templates/ms/sample_spectrum.html:413
 msgid "RDBE"
 msgstr "RDBE"
 
-#: app/templates/ms/sample_spectrum.html:419
+#: app/templates/ms/sample_spectrum.html:423
 msgid "Keep only formulas with an integer RDBE"
 msgstr "Garder uniquement les formules avec un RDBE entier"
 
-#: app/templates/ms/sample_spectrum.html:419
+#: app/templates/ms/sample_spectrum.html:423
 msgid "LEWIS/SENIOR"
 msgstr "LEWIS/SENIOR"
 
-#: app/templates/ms/sample_spectrum.html:424
+#: app/templates/ms/sample_spectrum.html:428
 msgid "Min formula"
 msgstr "Formule min"
 
-#: app/templates/ms/sample_spectrum.html:433
+#: app/templates/ms/sample_spectrum.html:437
 msgid "Max formula"
 msgstr "Formule max"
 
-#: app/templates/ms/sample_spectrum.html:449
+#: app/templates/ms/sample_spectrum.html:453
 msgid "Estimate Cl, Br and S counts based on isotopic ratios"
 msgstr "Estimer le nombre de Cl, Br et S à partir des ratios isotopiques"
 
-#: app/templates/ms/sample_spectrum.html:449
+#: app/templates/ms/sample_spectrum.html:453
 msgid "Estimate Cl, Br and S counts"
 msgstr "Estimer le nombre de Cl, Br et S"
 
-#: app/templates/ms/sample_spectrum.html:462
+#: app/templates/ms/sample_spectrum.html:466
 msgid "Determine brute formulas of annotated peaks"
 msgstr "Déterminer les formules brutes des pics annotés"
 
-#: app/templates/ms/sample_spectrum.html:466
+#: app/templates/ms/sample_spectrum.html:470
 msgid "Export PDF"
 msgstr "Exporter en PDF"
 
-#: app/templates/ms/sample_spectrum.html:491
+#: app/templates/ms/sample_spectrum.html:495
 #: app/templates/pdf/spectrum_report.html:288
 msgid "Polarity"
 msgstr "Polarité"
 
-#: app/templates/ms/sample_spectrum.html:493
+#: app/templates/ms/sample_spectrum.html:497
 #: app/templates/pdf/spectrum_report.html:290
 #: app/templates/pdf/spectrum_report.html:330
 msgid "Adduct"
 msgstr "Adduit"
 
-#: app/templates/ms/sample_spectrum.html:509 app/templates/ms/sample_spectrum.html:826
+#: app/templates/ms/sample_spectrum.html:513 app/templates/ms/sample_spectrum.html:830
 #: app/templates/pdf/spectrum_report.html:362
 msgid "No formula found."
 msgstr "Aucune formule trouvée."
 
-#: app/templates/ms/sample_spectrum.html:533
+#: app/templates/ms/sample_spectrum.html:537
 #, python-format
 msgid "Relative intensity (%%)"
 msgstr "Intensité relative (%%)"
 
-#: app/templates/ms/sample_spectrum.html:534
+#: app/templates/ms/sample_spectrum.html:538
 msgid "Restore zoom"
 msgstr "Restaurer le zoom"
 
-#: app/templates/ms/sample_spectrum.html:536
+#: app/templates/ms/sample_spectrum.html:540
 msgid "Clear selection"
 msgstr "Effacer la sélection"
 
-#: app/templates/ms/sample_spectrum.html:537
+#: app/templates/ms/sample_spectrum.html:541
 msgid "Show/hide centroided peaks"
 msgstr "Afficher/masquer les pics centroidés"
 
-#: app/templates/ms/sample_spectrum.html:646
+#: app/templates/ms/sample_spectrum.html:650
 msgid "Remove"
 msgstr "Supprimer"
 
-#: app/templates/ms/sample_spectrum.html:824
+#: app/templates/ms/sample_spectrum.html:828
 msgid "Computing formulas..."
 msgstr "Calcul des formules en cours..."
 
-#: app/templates/ms/sample_spectrum.html:825
+#: app/templates/ms/sample_spectrum.html:829
 msgid "Formula computation failed."
 msgstr "Échec du calcul des formules."
 
-#: app/templates/ms/sample_spectrum.html:979
+#: app/templates/ms/sample_spectrum.html:983
 msgid "Formula of the sample"
 msgstr "Formule de l'échantillon"
 
-#: app/templates/ms/sample_spectrum.html:1111
+#: app/templates/ms/sample_spectrum.html:1115
 msgid "Downloading spectrum..."
 msgstr "Téléchargement des spectres..."
 
-#: app/templates/ms/sample_spectrum.html:1112
+#: app/templates/ms/sample_spectrum.html:1116
 #, python-brace-format
 msgid "Spectrum re-downloaded ({num} annotations)."
 msgstr "Spectre mis à jour ({num} annotations)."
 
-#: app/templates/ms/sample_spectrum.html:1113
+#: app/templates/ms/sample_spectrum.html:1117
 msgid "Re-download failed:"
 msgstr "La mise à jour a échoué"
 
-#: app/templates/ms/sample_spectrum.html:1114
+#: app/templates/ms/sample_spectrum.html:1118
 msgid "Background task failed:"
 msgstr "Échec de la tâche en arrière-plan:"
 
