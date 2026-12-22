@@ -458,6 +458,7 @@ def create_user():
         confirm_password = request.form.get('confirm_password', '')
         teams = request.form.get('teams', '').strip()
         is_admin = request.form.get('is_admin') == 'on'
+        is_team_admin = request.form.get('is_team_admin') == 'on'
         admin_service = request.form.get('admin_service', '').strip() or None
         if admin_service not in ('ms', 'nmr'):
             admin_service = None
@@ -491,6 +492,7 @@ def create_user():
             full_name=full_name,
             teams=teams,
             is_admin=is_admin,
+            is_team_admin=is_team_admin,
             admin_service=None if is_admin else admin_service,
             is_ldap=False,  # Utilisateur LOCAL
             ldap_dn=None
@@ -526,10 +528,14 @@ def edit_user(user_id):
                     flash(_('At least one administrator must remain.'), 'error')
                     return redirect(url_for('admin.edit_user', user_id=user_id))
             user.is_admin = new_is_admin
+            
             new_admin_service = request.form.get('admin_service', '').strip() or None
             if new_admin_service not in ('ms', 'nmr'):
                 new_admin_service = None
             user.admin_service = None if new_is_admin else new_admin_service
+            
+            is_team_admin = request.form.get('is_team_admin') == 'on'
+            user.is_team_admin = is_team_admin
 
         # Mise à jour du mot de passe (uniquement pour les utilisateurs locaux)
         password = request.form.get('password', '')

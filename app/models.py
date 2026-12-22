@@ -42,6 +42,7 @@ class User(db.Model, UserMixin):
     teams = db.Column(db.String(100), nullable=True)
     last_team_used = db.Column(db.String(5), nullable=True)
     is_admin = db.Column(db.Boolean, default=False)
+    is_team_admin = db.Column(db.Boolean, default=False, nullable=False)
     admin_service = db.Column(db.String(10), nullable=True)  # 'ms', 'nmr' ou None
     ldap_dn = db.Column(db.String(500), nullable=True)
     password_hash = db.Column(db.String(128), nullable=True)  # Pour les utilisateurs locaux
@@ -60,7 +61,7 @@ class User(db.Model, UserMixin):
     def get_teams(self):
         if not self.teams:
             return []
-        return self.teams.split(',') if ',' in self.teams else [self.teams]
+        return [t.strip() for t in (self.teams or '').split(',') if t.strip()]
         
     def set_password(self, password):
         """Définir le mot de passe (hashé)"""
@@ -88,9 +89,16 @@ class User(db.Model, UserMixin):
         return self.admin_service == service
 
     def can_access_sample(self, sample: 'Sample') -> bool:
-        """True si l'utilisateur peut gérer l'échantillon (propriétaire, admin global
-        ou admin du service correspondant au type d'analyse)."""
-        return self.id == sample.user_id or self.is_admin or self.admin_service == sample.analysis_type
+        """Vrai si l'utilisateur peut voir/modifier l'échantillon :
+        admin global, propriétaire, admin du service de l'analyse,
+        ou admin d'une équipe à laquelle appartient l'échantillon."""
+        if self.is_admin or sample.user_id == self.id:
+            return True
+        if self.admin_service and sample.analysis_type == self.admin_service:
+            return True
+        if self.is_team_admin and sample.team in self.get_teams():
+            return True
+        return False
         
     def get_role_name(self):
         """Nom du rôle pour l'affichage (admin global, admin de service, utilisateur)."""

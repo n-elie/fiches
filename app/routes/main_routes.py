@@ -54,7 +54,12 @@ def samples(template='samples.html', show_users='current', sample_type=Sample):
     if type_filter:
         stmt = stmt.where(sample_type.analysis_type == type_filter)
     if show_users == 'current':
-        stmt = stmt.where(sample_type.user_id == current_user.id)
+        if current_user.is_team_admin and current_user.get_teams():
+            # Team admin : ses échantillons + ceux de ses équipes
+            stmt = stmt.where(or_(sample_type.user_id == current_user.id,
+                                  sample_type.team.in_(current_user.get_teams())))
+        else:
+            stmt = stmt.where(sample_type.user_id == current_user.id)
     elif not current_user.is_admin and current_user.admin_service:
         # Admin de service : uniquement les échantillons de son service
         stmt = stmt.where(sample_type.analysis_type == current_user.admin_service)
@@ -284,13 +289,13 @@ def batch_generate_pdf():
         return redirect(url_for('main.user_samples'))
 
     # Récupérer les échantillons (filtrer selon les droits de l'utilisateur)
-    stmt = db.select(Sample).where(Sample.id.in_(sample_ids))
     if not current_user.is_admin:
+        conds = [Sample.user_id == current_user.id]
         if current_user.admin_service:
-            stmt = stmt.where(or_(Sample.user_id == current_user.id,
-                                  Sample.analysis_type == current_user.admin_service))
-        else:
-            stmt = stmt.where(Sample.user_id == current_user.id)
+            conds.append(Sample.analysis_type == current_user.admin_service)
+        if current_user.is_team_admin and current_user.get_teams():
+            conds.append(Sample.team.in_(current_user.get_teams()))
+        stmt = stmt.where(or_(*conds))
 
     samples = db.session.scalars(stmt).all()
     if not samples:
