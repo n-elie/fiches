@@ -86,7 +86,7 @@ def app(tmp_path):
     import app.config as cfg_mod
     
     # config.toml de CE test : base dans tmp_path
-    with open("config.toml", "r") as f:
+    with open(os.path.join(os.path.dirname(__file__), 'config.toml'), "r") as f:
         config = f.read()
     db_name = f'test_{uuid.uuid4().hex}'
     uri = f'sqlite:///file:{db_name}?mode=memory&cache=shared&uri=true'
@@ -177,7 +177,7 @@ def user_factory(db):
     """Fabrique d'utilisateurs de test."""
     counter = {'n': 0}
 
-    def _create(username=None, email=None, is_admin=False, admin_service=None,
+    def _create(username=None, email=None, is_admin=False, admin_service=None, is_team_admin=False,
                 is_ldap=False, password='testpass123', full_name='Test User', teams=None):
         counter['n'] += 1
         uname = username or f'user{counter["n"]}'
@@ -189,6 +189,7 @@ def user_factory(db):
             teams=teams,
             is_admin=is_admin,
             admin_service=admin_service,
+            is_team_admin=is_team_admin,
             is_ldap=is_ldap,
             ldap_dn=None if is_ldap else '',
         )
