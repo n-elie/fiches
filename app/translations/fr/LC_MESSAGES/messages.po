@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-12-22 12:56+0100\n"
-"PO-Revision-Date: 2026-12-22 13:05+0100\n"
+"PO-Revision-Date: 2026-12-22 13:50+0100\n"
 "Last-Translator: \n"
 "Language-Team: fr <LL@li.org>\n"
 "Language: fr\n"
@@ -1453,7 +1453,7 @@ msgstr "Cliquez pour agrandir"
 
 #: app/templates/admin/search_structure.html:279
 msgid "Waiting for a worker…"
-msgstr "En attente d'un worker..."
+msgstr "En attente d\\'un worker..."
 
 #: app/templates/admin/search_structure.html:306
 msgid "Draw a structure first"
