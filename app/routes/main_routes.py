@@ -289,6 +289,7 @@ def batch_generate_pdf():
         return redirect(url_for('main.user_samples'))
 
     # Récupérer les échantillons (filtrer selon les droits de l'utilisateur)
+    stmt = db.select(Sample).where(Sample.id.in_(sample_ids))
     if not current_user.is_admin:
         conds = [Sample.user_id == current_user.id]
         if current_user.admin_service:
