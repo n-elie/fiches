@@ -252,3 +252,9 @@ redis.conf
 
 app/static/images/logo_*.png
 app/static/cache/
+
+# Logs
+/logs
+
+# Dev files
+*.ipynb
