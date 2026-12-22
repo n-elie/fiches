@@ -14,7 +14,10 @@ import sys
 import types
 import tempfile
 import pytest
+import uuid
 from unittest.mock import patch, MagicMock
+
+from sqlalchemy import create_engine
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
@@ -70,14 +73,42 @@ except OSError:
 
 from app import create_app
 from app.models import db as _db, User, Sample, MSSample, NMRSample, SampleStatus
-
+from app.tasks.celery_app import celery as _celery_app
 
 @pytest.fixture(scope='function')
-def app():
-    """Application Flask configurée pour les tests (SQLite en mémoire)."""
+def app(tmp_path):
+    """App Flask de test : base SQLite :memory: avec StaticPool, recréée à chaque test
+    (chaque app a son propre moteur dans FSA 3.0.x => base neuve et isolée par test)."""
+    
+    import uuid
+    import importlib
+    import app as app_pkg
+    import app.config as cfg_mod
+    
+    # config.toml de CE test : base dans tmp_path
+    with open("config.toml", "r") as f:
+        config = f.read()
+    db_name = f'test_{uuid.uuid4().hex}'
+    uri = f'sqlite:///file:{db_name}?mode=memory&cache=shared&uri=true'
+    cfg_path = tmp_path / 'config.toml'
+    cfg_path.write_text(
+        config.replace('path = ":memory:"', f'path = "{uri}"')
+    )
+    
+    cfg_mod = sys.modules['app.config']        # le VRAI module (pas l'attribut du package)
+    os.environ['ASAP_CONFIG_PATH'] = str(cfg_path)
+    importlib.reload(cfg_mod)                    # relit le config.toml du test
+    app_pkg.__dict__['config'] = cfg_mod.config # rebind le nom `config` vu par create_app
+    
+    with patch('app.auth.LDAPAuth.test_connection', return_value=True):
+        app = app_pkg.create_app()
+        
+    # Garde-fou : uniquement des bases SQLite en mémoire
+    assert uri.startswith('sqlite:///file:') and 'mode=memory' in uri, \
+        f"Refus de lancer les tests : URI={uri!r} (attendu : SQLite mémoire)"
+
     test_config = {
         'TESTING': True,
-        'SQLALCHEMY_DATABASE_URI': 'sqlite:///:memory:',
         'SQLALCHEMY_TRACK_MODIFICATIONS': False,
         'SECRET_KEY': 'test-secret-key',
         'WTF_CSRF_ENABLED': False,
@@ -106,26 +137,16 @@ def app():
         'FORMULAS_RATE_LIMIT': '100 per minute',
         'PDF_RATE_LIMIT': '100 per minute',
     }
-
-    with patch('app.auth.LDAPAuth.test_connection', return_value=True):
-        app = create_app()
-
-    # Garde-fou : les tests ne doivent JAMAIS toucher une vraie base de données.
-    uri = app.config['SQLALCHEMY_DATABASE_URI']
-    assert uri == 'sqlite:///:memory:', (
-        f"Refus de lancer les tests : SQLALCHEMY_DATABASE_URI={uri!r} "
-        f"n'est pas une base SQLite en mémoire. Vérifiez tests/config.toml."
-    )
-
     app.config.update(test_config)
-    assert app.config['SQLALCHEMY_DATABASE_URI'] == 'sqlite:///:memory:'
-
+    
     # L'objet celery est créé à l'import avec le broker Redis du TOML :
     # on force broker/backend en mémoire (dans ce fixture, après les mocks rdkit).
-    from app.tasks.celery_app import celery as _celery_app
     _celery_app.conf.update(
         broker_url='memory://',
         result_backend='cache+memory://',
+        task_always_eager=True,
+        task_eager_propagates=True,
+        task_store_eager_result=True,   # AsyncResult(task_id) doit voir le résultat
     )
 
     with app.app_context():

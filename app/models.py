@@ -163,8 +163,8 @@ class Sample(db.Model):
             self.analysed_at = datetime.utcnow()
 
 
-@event.listens_for(Sample, 'before_insert')
-@event.listens_for(Sample, 'before_update')
+@event.listens_for(Sample, 'before_insert', propagate=True)
+@event.listens_for(Sample, 'before_update', propagate=True)
 def _compute_sample_fp(mapper, connection, target):
     """Recalcule l'empreinte Morgan à chaque fois que le SMILES change :
     couvre création, édition et import batch (toute route ORM)."""

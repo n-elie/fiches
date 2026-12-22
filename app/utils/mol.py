@@ -17,19 +17,19 @@ FP_SIZE = 2048
 fp_generator = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=FP_SIZE)
 
 def mol_to_fp(mol: rdChem.Mol) -> bytes | None:
-    """Empreinte Morgan 2048 bits d'une molécule, sérialisée en binaire (numpy uint8)."""
+    """Empreinte Morgan 2048 bits, packée (256 octets) pour stockage en base."""
     if mol is None:
         return None
     arr = np.zeros((FP_SIZE,), dtype=np.uint8)
     DataStructs.ConvertToNumpyArray(fp_generator.GetFingerprint(mol), arr)
-    return arr.tobytes()
+    return np.packbits(arr).tobytes()          # 2048 bits -> 256 octets
 
 
 def fp_to_bits(fp: bytes) -> set:
-    """Ensemble des bits posés d'une empreinte stockée en base."""
+    """Ensemble des bits posés d'une empreinte stockée (packée)."""
     if not fp:
         return set()
-    arr = np.frombuffer(fp, dtype=np.uint8)
+    arr = np.unpackbits(np.frombuffer(fp, dtype=np.uint8))
     return set(np.nonzero(arr)[0].tolist())
 
 
