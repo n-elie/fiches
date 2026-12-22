@@ -114,7 +114,7 @@
                                     {% endif %}
                                 </td>
                                 <td>
-                                    {% if user.last_login %}
+                                    {% if user.last_login and user.last_login|string != '0000-00-00 00:00:00' %}
                                         {{ user.last_login | datetimeformat }}
                                     {% else %}
                                         {{ _("Never") }}

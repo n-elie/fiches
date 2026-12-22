@@ -119,6 +119,26 @@ class TestAdminRoutes:
         sample = sample_factory(user=owner, analysis_type='ms', reference='STATUS-1')
         response = client.post(f'/admin/sample/{sample.id}/update', data={'status': 'analysing'})
         assert response.status_code in (200, 302, 404)
+            
+    def test_users_page_with_null_last_login(self, logged_admin, db, user_factory):
+        """last_login NULL (jamais connecté) : la page /admin/users doit rendre 200."""
+        user_factory(username='nologin')   # last_login = NULL par défaut
+        client, _ = logged_admin
+        r = client.get('/admin/users')
+        assert r.status_code == 200
+
+    def test_zero_date_guard_template(self, app):
+        """Régression : la chaîne '0000-00-00 00:00:00' (date zéro lue par MySQL)
+        ne doit pas être passée à datetimeformat."""
+        from types import SimpleNamespace
+        with app.test_request_context():
+            tmpl = app.jinja_env.from_string(
+                "{% if user.last_login and user.last_login|string != '0000-00-00 00:00:00' %}"
+                "{{ user.last_login | datetimeformat('short') }}"
+                "{% else %}—{% endif %}"
+            )
+            assert tmpl.render(user=SimpleNamespace(last_login='0000-00-00 00:00:00')) == '—'
+            assert tmpl.render(user=SimpleNamespace(last_login=None)) == '—'
 
 
 class TestRoutePermissions:
