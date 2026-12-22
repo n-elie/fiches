@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 23:35+0100\n"
-"PO-Revision-Date: 2026-12-22 23:36+0100\n"
+"POT-Creation-Date: 2026-12-23 00:48+0100\n"
+"PO-Revision-Date: 2026-12-23 00:48+0100\n"
 "Last-Translator: \n"
 "Language-Team: fr <LL@li.org>\n"
 "Language: fr\n"
@@ -92,7 +92,7 @@ msgid "No sample selected"
 msgstr "Aucun échantillon sélectionné"
 
 #: app/routes/admin_routes.py:344 app/routes/admin_routes.py:433
-#: app/routes/main_routes.py:212 app/routes/main_routes.py:302
+#: app/routes/main_routes.py:212 app/routes/main_routes.py:303
 #: app/templates/admin/stats.html:147 app/templates/samples.html:337
 msgid "No sample found"
 msgstr "Aucun échantillon trouvé"
@@ -102,7 +102,7 @@ msgid "No pending sample found"
 msgstr "Aucun échantillon en attente trouvé"
 
 #: app/routes/admin_routes.py:399 app/routes/main_routes.py:231
-#: app/routes/main_routes.py:246 app/routes/main_routes.py:350
+#: app/routes/main_routes.py:246 app/routes/main_routes.py:351
 #: app/routes/ms_routes.py:178 app/routes/ms_routes.py:191 app/routes/ms_routes.py:216
 #: app/routes/ms_routes.py:318 app/routes/ms_routes.py:340 app/routes/ms_routes.py:384
 #: app/routes/ms_routes.py:501 app/routes/ms_routes.py:521 app/routes/ms_routes.py:547
@@ -139,11 +139,11 @@ msgstr "L'email est requis"
 msgid "Password is required"
 msgstr "Le mot de passe est requis"
 
-#: app/routes/admin_routes.py:475 app/routes/admin_routes.py:547
+#: app/routes/admin_routes.py:475 app/routes/admin_routes.py:562
 msgid "Passwords do not match"
 msgstr "Les mots de passe ne correspondent pas"
 
-#: app/routes/admin_routes.py:477
+#: app/routes/admin_routes.py:477 app/routes/admin_routes.py:524
 msgid "This username already exists"
 msgstr "Ce nom d'utilisateur existe déjà"
 
@@ -155,52 +155,60 @@ msgstr "Cet email est déjà utilisé"
 msgid "The password must be at least 8 characters long"
 msgstr "Le mot de passe doit contenir au moins 8 caractères"
 
-#: app/routes/admin_routes.py:505
+#: app/routes/admin_routes.py:507 app/routes/admin_routes.py:569
+msgid "Username or email already used by another account."
+msgstr "Nom d'utilisateur ou email déjà utilisé par un autre compte."
+
+#: app/routes/admin_routes.py:510
 #, python-format
 msgid "User %(username)s created successfully!"
 msgstr "Utilisateur %(username)s créé avec succès !"
 
-#: app/routes/admin_routes.py:528
+#: app/routes/admin_routes.py:529
+msgid "This email is already used by another account."
+msgstr "Cet email est déjà utilisé par un autre compte."
+
+#: app/routes/admin_routes.py:543
 msgid "At least one administrator must remain."
 msgstr "Au moins un administrateur doit rester."
 
-#: app/routes/admin_routes.py:551
+#: app/routes/admin_routes.py:572
 #, python-format
 msgid "User %(username)s updated successfully!"
 msgstr "Utilisateur %(username)s mis à jour avec succès !"
 
-#: app/routes/admin_routes.py:564
+#: app/routes/admin_routes.py:585
 msgid "Cannot delete an LDAP user. Edit it via LDAP."
 msgstr "Impossible de supprimer un utilisateur LDAP. Modifiez-le via LDAP."
 
-#: app/routes/admin_routes.py:578
+#: app/routes/admin_routes.py:599
 #, python-format
 msgid "User %(username)s deleted successfully!"
 msgstr "Utilisateur %(username)s supprimé avec succès !"
 
-#: app/routes/admin_routes.py:633
+#: app/routes/admin_routes.py:654
 #, python-format
 msgid "%(num)s orphan file deleted"
 msgid_plural "%(num)s orphan files deleted"
 msgstr[0] "%(num)s échantillon supprimé avec succès"
 msgstr[1] "%(num)s échantillons supprimés avec succès"
 
-#: app/routes/admin_routes.py:720
+#: app/routes/admin_routes.py:741
 msgid "No team"
 msgstr "Sans équipe"
 
-#: app/routes/admin_routes.py:751 app/routes/admin_routes.py:753
+#: app/routes/admin_routes.py:772 app/routes/admin_routes.py:774
 #: app/templates/admin/stats.html:109 app/templates/admin/stats.html:125
 #: app/templates/admin/stats.html:192
 msgid "Completed analyses"
 msgstr "Analyses terminées"
 
-#: app/routes/admin_routes.py:801
+#: app/routes/admin_routes.py:822
 #, python-format
 msgid "Spectra download task started (id: %(id)s)"
 msgstr "Tâche de téléchargement des spectres démarrée (id: %(id)s)"
 
-#: app/routes/admin_routes.py:824
+#: app/routes/admin_routes.py:845
 msgid "No structure provided"
 msgstr "Aucune structure fournie"
 
@@ -247,12 +255,12 @@ msgstr[1] "%(num)s échantillons supprimés avec succès"
 msgid "No valid sample selected"
 msgstr "Aucun échantillon valide sélectionné"
 
-#: app/routes/main_routes.py:269 app/routes/main_routes.py:335
+#: app/routes/main_routes.py:269 app/routes/main_routes.py:336
 #: app/routes/ms_routes.py:590
 msgid "Error while generating the PDF."
 msgstr "Erreur lors de la génération du PDF."
 
-#: app/routes/main_routes.py:308
+#: app/routes/main_routes.py:309
 #, python-format
 msgid "Access denied for sample %(ref)s"
 msgstr "Accès non autorisé pour l'échantillon %(ref)s"
