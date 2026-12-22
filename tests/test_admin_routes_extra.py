@@ -68,6 +68,25 @@ class TestCreateUser:
         user = db.session.scalars(db.select(User).where(User.username == 'newadmin')).first()
         assert user.is_admin is True
 
+    def test_create_user_duplicate_email_case_insensitive(self, logged_admin, user_factory):
+        client, _ = logged_admin
+        user_factory(username='owner', email='Taken@Test.com')
+        client.post('/admin/users/create', data={
+            'username': 'newbie', 'email': 'taken@test.com',   # même email, casse différente
+            'full_name': 'New', 'password': 'password123', 'confirm_password': 'password123',
+        })
+        assert db.session.scalars(db.select(User).where(User.username == 'newbie')).first() is None
+
+    def test_create_user_email_normalized(self, logged_admin, user_factory):
+        client, _ = logged_admin
+        client.post('/admin/users/create', data={
+            'username': 'cased', 'email': '  Mixed@Case.COM ',   # espaces + casse
+            'full_name': 'C', 'password': 'password123', 'confirm_password': 'password123',
+        })
+        u = db.session.scalars(db.select(User).where(User.username == 'cased')).first()
+        assert u is not None
+        assert u.email == 'mixed@case.com'
+
 
 class TestEditUser:
     def test_edit_user_fields(self, logged_admin, user_factory):
@@ -99,6 +118,54 @@ class TestEditUser:
         })
         db.session.refresh(target)
         assert target.check_password('newpass456') is True
+        
+    def test_edit_duplicate_email_rejected(self, logged_admin, user_factory):
+        """Un email déjà pris par un AUTRE utilisateur est refusé (même casse)."""
+        client, _ = logged_admin
+        user_factory(username='mailowner', email='taken@test.com')
+        target = user_factory(username='editme', email='free@test.com')
+        r = client.post(f'/admin/users/{target.id}/edit', data={
+            'username': 'editme', 'email': 'taken@test.com',
+        })
+        assert r.status_code in (302, 400)
+        db.session.refresh(target)
+        assert target.email == 'free@test.com'   # inchangé
+
+    def test_edit_duplicate_email_case_insensitive(self, logged_admin, user_factory):
+        """Même email en casse différente : refusé aussi."""
+        client, _ = logged_admin
+        user_factory(username='owner', email='Taken@Test.com')
+        target = user_factory(username='editme2', email='free@test.com')
+        client.post(f'/admin/users/{target.id}/edit', data={
+            'username': 'editme2', 'email': 'tAKEN@test.COM',
+        })
+        db.session.refresh(target)
+        assert target.email == 'free@test.com'
+
+    def test_edit_keep_own_email_accepted(self, logged_admin, user_factory):
+        """Rééditer un utilisateur SANS changer son email doit être accepté."""
+        client, _ = logged_admin
+        target = user_factory(username='selfmail', email='self@test.com')
+        r = client.post(f'/admin/users/{target.id}/edit', data={
+            'username': 'selfmail', 'email': 'self@test.com',   # identique
+            'full_name': 'New Name',
+        })
+        assert r.status_code == 302   # pas d'erreur
+        db.session.refresh(target)
+        assert target.email == 'self@test.com'
+        assert target.full_name == 'New Name'
+
+    def test_edit_own_email_different_case_accepted(self, logged_admin, user_factory):
+        """Garder son propre email avec une casse différente est accepté
+        (exclusion User.id != user.id) et normalisé en minuscules."""
+        client, _ = logged_admin
+        target = user_factory(username='selfmail2', email='Self@Test.com')
+        r = client.post(f'/admin/users/{target.id}/edit', data={
+            'username': 'selfmail2', 'email': 'SELF@test.com',
+        })
+        assert r.status_code == 302
+        db.session.refresh(target)
+        assert target.email == 'self@test.com'
 
 
 class TestDeleteUser:
@@ -158,3 +225,27 @@ class TestServiceFilter:
                 stmt = _service_filter(db.select(Sample))
                 compiled = str(stmt.compile(compile_kwargs={'literal_binds': True}))
                 assert 'ms' in compiled
+                
+
+class TestDuplicateEmail:
+    def test_create_user_duplicate_email(self, logged_admin, user_factory):
+        client, _ = logged_admin
+        user_factory(username='mailowner', email='taken@test.com')
+        r = client.post('/admin/users/create', data={
+            'username': 'newbie', 'email': 'taken@test.com',
+            'full_name': 'New', 'password': 'password123',
+            'confirm_password': 'password123',
+        })
+        assert r.status_code in (302, 400)
+        assert db.session.scalars(
+            db.select(User).where(User.username == 'newbie')).first() is None
+
+    def test_edit_user_duplicate_email(self, logged_admin, user_factory):
+        client, _ = logged_admin
+        user_factory(username='mailowner', email='taken@test.com')
+        target = user_factory(username='editme2', email='free@test.com')
+        client.post(f'/admin/users/{target.id}/edit', data={
+            'username': 'editme2', 'email': 'taken@test.com',
+        })
+        db.session.refresh(target)
+        assert target.email == 'free@test.com'   # inchangé

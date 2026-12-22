@@ -11,7 +11,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_babel import gettext as _, ngettext
 from flask_login import login_required, current_user
 from celery.result import AsyncResult
-from sqlalchemy import desc
+from sqlalchemy import desc, func
 from redis import Redis
 
 import pandas as pd
@@ -473,9 +473,9 @@ def create_user():
             errors.append(_('Password is required'))
         if password and password != confirm_password:
             errors.append(_('Passwords do not match'))
-        if db.session.scalars(db.select(User).where(User.username == username)).one_or_none() is not None:
+        if db.session.scalars(db.select(User).where(func.lower(User.username) == username.lower())).one_or_none() is not None:
             errors.append(_('This username already exists'))
-        if db.session.scalars(db.select(User).where(User.email == email).limit(1)).first():
+        if db.session.scalars(db.select(User).where(func.lower(User.email) == email.lower()).limit(1)).first():
             errors.append(_('This email is already in use'))
         if len(password) < 8:
             errors.append(_('The password must be at least 8 characters long'))
@@ -487,8 +487,8 @@ def create_user():
 
         # Créer l'utilisateur local
         user = User(
-            username=username,
-            email=email,
+            username=username.strip(),
+            email=email.strip().lower(),
             full_name=full_name,
             teams=teams,
             is_admin=is_admin,
@@ -500,7 +500,12 @@ def create_user():
         user.set_password(password)  # Hash du mot de passe
 
         db.session.add(user)
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash(_('Username or email already used by another account.'), 'error')
+            return redirect(url_for('admin.create_user'))
 
         flash(_('User %(username)s created successfully!', username=username), 'success')
         return redirect(url_for('admin.all_users'))
@@ -514,10 +519,20 @@ def edit_user(user_id):
     user = db.get_or_404(User, user_id)
 
     if request.method == 'POST':
-        user.username = request.form.get('username', user.username).strip()
-        user.email = request.form.get('email', user.email).strip()
-        user.full_name = request.form.get('full_name', user.full_name).strip()
-        user.teams = request.form.get('teams', user.teams).strip()
+        username = request.form.get('username', user.username)
+        if db.session.scalars(db.select(User).where(func.lower(User.username) == username.lower(), User.id != user.id)).one_or_none() is not None:
+            flash(_('This username already exists'), 'error')
+            return redirect(url_for('admin.edit_user', user_id=user.id))
+            
+        email = request.form.get('email', user.email)
+        if db.session.scalars(db.select(User).where(func.lower(User.email) == email.lower(), User.id != user.id).limit(1)).first():
+            flash(_('This email is already used by another account.'), 'error')
+            return redirect(url_for('admin.edit_user', user_id=user.id))
+        
+        user.username = username.strip()
+        user.email = email.strip().lower()
+        user.full_name = request.form.get('full_name', user.full_name or '').strip()
+        user.teams = request.form.get('teams', user.teams or '').strip()
         if user.id != current_user.id:
             new_is_admin = request.form.get('is_admin') == 'on'
             if user.is_admin and not new_is_admin:
@@ -547,7 +562,13 @@ def edit_user(user_id):
                 flash(_('Passwords do not match'), 'error')
                 return redirect(url_for('admin.edit_user', user_id=user_id))
 
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash(_('Username or email already used by another account.'), 'error')
+            return redirect(url_for('admin.edit_user', user_id=user_id))
+        
         flash(_('User %(username)s updated successfully!', username=user.username), 'success')
         return redirect(url_for('admin.all_users'))
 
