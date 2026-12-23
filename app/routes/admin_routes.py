@@ -127,6 +127,8 @@ def all_users():
     stmt = db.select(User)
     if role_filter == 'admin':
         stmt = stmt.where(User.is_admin.is_(True))
+    elif role_filter == 'team_admin':
+        stmt = stmt.where(User.is_admin.is_(False), User.is_team_admin.is_(True))
     elif role_filter == 'service_admin':
         stmt = stmt.where(User.is_admin.is_(False), User.admin_service.isnot(None))
     elif role_filter == 'user':

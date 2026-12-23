@@ -126,6 +126,21 @@ class TestAdminRoutes:
         client, _ = logged_admin
         r = client.get('/admin/users')
         assert r.status_code == 200
+        
+    def test_users_page_shows_team_admin_badge(self, logged_admin, db, user_factory):
+        client, _ = logged_admin
+        user_factory(username='teamadm', is_team_admin=True, teams='Chem')
+        r = client.get('/admin/users')
+        assert r.status_code == 200
+        assert b'Team admin' in r.data
+
+    def test_users_filter_team_admin(self, logged_admin, db, user_factory):
+        client, _ = logged_admin
+        user_factory(username='teamadm', is_team_admin=True, teams='Chem')
+        user_factory(username='plain')
+        r = client.get('/admin/users?role=team_admin')
+        assert b'teamadm' in r.data
+        assert b'plain' not in r.data
 
     def test_zero_date_guard_template(self, app):
         """Régression : la chaîne '0000-00-00 00:00:00' (date zéro lue par MySQL)
