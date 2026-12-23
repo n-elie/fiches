@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-12-23 22:28+0100\n"
-"PO-Revision-Date: 2026-12-23 22:28+0100\n"
+"PO-Revision-Date: 2026-12-23 22:33+0100\n"
 "Last-Translator: \n"
 "Language-Team: fr <LL@li.org>\n"
 "Language: fr\n"
@@ -1200,7 +1200,7 @@ msgstr "Cochez pour accorder les droits d'administrateur"
 
 #: app/templates/admin/create_user.html:137
 msgid "Team Admin"
-msgstr "Administrateur d'équipe"
+msgstr "Admin. d'équipe"
 
 #: app/templates/admin/create_user.html:138
 msgid "Check this box to grant user access to all samples of his teams"
@@ -1566,7 +1566,7 @@ msgstr "Tous les rôles"
 
 #: app/templates/admin/users.html:36
 msgid "Team admins"
-msgstr "Administrateurs d'équipe"
+msgstr "Admins d'équipe"
 
 #: app/templates/admin/users.html:53
 msgid "Search:"
