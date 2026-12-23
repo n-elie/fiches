@@ -222,7 +222,7 @@ def export_csv():
         else:
             return [
                 sample.id,
-                csv_safe(sample.created_at.strftime('%Y-%m-%d %H:%M:%S')),
+                csv_safe(sample.created_at.strftime('%Y-%m-%d %H:%M:%S') if sample.created_at else ''),
                 csv_safe(sample.user.full_name),
                 csv_safe(sample.team),
                 csv_safe(sample.user.email),
@@ -254,7 +254,7 @@ def export_excel():
     def callback(sample: Sample | None) -> dict:
         return {
             'ID': sample.id,
-            'Date created': sample.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+            'Date created': sample.created_at.strftime('%Y-%m-%d %H:%M:%S') if sample.created_at else '',
             'User': sample.user.full_name,
             'Team': sample.team,
             'Email': sample.user.email,
@@ -318,7 +318,7 @@ def sample_list_search():
         'user': sample.user.full_name,
         'formula': sample.get_html_formula(),
         'quantity': sample.quantity,
-        'created_at': sample.created_at.strftime('%d/%m/%Y %H:%M')
+        'created_at': sample.created_at.strftime('%d/%m/%Y %H:%M') if sample.created_at else '-'
     } for sample in samples])
 
 @admin_bp.route('/samples/export-sample-list')
