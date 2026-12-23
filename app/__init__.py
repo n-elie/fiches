@@ -15,7 +15,6 @@ from flask_limiter.util import get_remote_address
 from urllib.parse import urlparse
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from .tasks import init_celery
 from .config import config
 from .models import db
 from .auth import dap_auth
@@ -28,6 +27,10 @@ migrate = Migrate()
 csrf = CSRFProtect()
 babel = Babel()
 limiter = Limiter(key_func=get_remote_address)
+
+# Extensions définies AVANT d'importer les tasks (sinon circulaire :
+# tasks -> cleanup -> admin_routes -> from .. import limiter -> app partiel)
+from .tasks import init_celery
 
 SUPPORTED_LOCALES = ['en', 'fr']
 DEFAULT_LOCALE = 'en'

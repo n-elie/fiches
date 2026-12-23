@@ -61,6 +61,21 @@ def test_start_and_status_flow(logged_admin, db, user_factory, sample_factory):
     assert [x['reference'] for x in _results_of(data)] == ['PHENOL']
 
 
+def test_search_start_has_rate_limit(logged_admin, app, db, user_factory, sample_factory):
+    """Au-delà de SEARCH_STRUCTURE_RATE_LIMIT, /admin/search-structure/start renvoie 429."""
+    from app import limiter
+    from limits.storage import MemoryStorage
+    client, _ = logged_admin
+    sample_factory(user_factory(), smiles='c1ccccc1', reference='BENZENE')
+
+    app.config['SEARCH_STRUCTURE_RATE_LIMIT'] = '2 per minute'
+    limiter._storage = MemoryStorage()   # remplace le stockage Redis par de la mémoire
+    limiter.reset()
+    codes = [client.post('/admin/search-structure/start',
+                         json={'smarts': 'c1ccccc1'}).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+
+
 def test_status_foreign_task_403(logged_admin):
     c, _ = logged_admin
     r = c.get('/admin/search-structure/status/00000000-0000-0000-0000-000000000000')

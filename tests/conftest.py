@@ -121,8 +121,6 @@ def app(tmp_path):
         # qui contiennent name, solvents, stabilities, etc.
         'CELERY_BROKER_URL': 'memory://',
         'CELERY_RESULT_BACKEND': 'cache+memory://',
-        'RATELIMIT_ENABLED': False,
-        'RATELIMIT_STORAGE_URI': 'memory://',
         'DEBUG': False,
         'SERVER_NAME': 'localhost',
         'BASE_URL': 'http://localhost',
@@ -136,6 +134,7 @@ def app(tmp_path):
         'LOGIN_RATE_LIMIT': '100 per minute',
         'FORMULAS_RATE_LIMIT': '100 per minute',
         'PDF_RATE_LIMIT': '100 per minute',
+        'SEARCH_STRUCTURE_RATE_LIMIT': '100 per minute',
     }
     app.config.update(test_config)
     

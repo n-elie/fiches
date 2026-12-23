@@ -10,6 +10,7 @@ from werkzeug.security import generate_password_hash
 from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file, current_app, jsonify, abort, session, make_response
 from flask_babel import gettext as _, ngettext
 from flask_login import login_required, current_user
+from flask_limiter.util import get_remote_address
 from celery.result import AsyncResult
 from sqlalchemy import desc, func
 from redis import Redis
@@ -21,6 +22,13 @@ from rdkit.Chem import Draw as rdDraw
 from ..models import db, Sample, SampleStatus, User, MSSample, NMRSample
 from ..utils.urls import safe_redirect_back
 from ..utils.mol import mol_from_smiles
+from .. import limiter
+
+def _user_rate_key():
+    """Clé de rate-limit : par utilisateur connecté, par IP sinon."""
+    if current_user.is_authenticated:
+        return f'user:{current_user.id}'
+    return get_remote_address()
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -832,6 +840,8 @@ def search_structure():
 
 @admin_bp.route('/search-structure/start', methods=['POST'])
 @login_required
+@limiter.limit(lambda: current_app.config['SEARCH_STRUCTURE_RATE_LIMIT'],
+               key_func=_user_rate_key, methods=['POST'])
 def search_structure_start():
     """Lance la recherche par sous-structure (motif SMARTS) en tâche Celery (queue 'search').
     Sert le résultat depuis le cache Redis si disponible, et déduplique les recherches
