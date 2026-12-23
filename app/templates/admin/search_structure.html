@@ -316,10 +316,20 @@
                             type: typeFilter.value
                         })
                     });
+					if (!resp.ok) {
+						// 429 (rate limit) renvoie une page HTML : ne pas parser en JSON
+						let msg = 'Error';
+						if (resp.status === 429) {
+							msg = {{ _('Too many search requests, please wait a minute.') | tojson }};
+						} else {
+							try {
+								const d = await resp.json();
+								msg = d.error || msg;
+							} catch (e) { /* réponse non JSON */ }
+						}
+						throw new Error(msg);
+					}
                     const data = await resp.json();
-                    if (!resp.ok) {
-                        throw new Error(data.error || 'Error');
-                    }
                     if (data.cached) {
                         // Résultat servi par Redis : affichage immédiat, pas de polling
                         const results = (data.results && data.results.results) || [];
