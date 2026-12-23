@@ -105,7 +105,7 @@
                                     {% if user.has_admin_access() %}
                                         <span class="admin-badge">{{ user.get_role_name() }}</span>
 									{% elif user.is_team_admin %}
-										<span class="badge bg-warning text-dark">{{ _('Team admin') }}</span>
+										<span class="badge bg-warning text-dark">{{ _('Team Admin') }}</span>
                                     {% else %}
                                         <span class="status-badge status-processing">{{ _("User") }}</span>
                                     {% endif %}

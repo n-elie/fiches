@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 22:28+0100\n"
-"PO-Revision-Date: 2026-12-23 22:33+0100\n"
+"POT-Creation-Date: 2026-12-23 22:39+0100\n"
+"PO-Revision-Date: 2026-12-23 22:39+0100\n"
 "Last-Translator: \n"
 "Language-Team: fr <LL@li.org>\n"
 "Language: fr\n"
@@ -1198,7 +1198,8 @@ msgstr "Permissions"
 msgid "Check this box to grant administrator privileges"
 msgstr "Cochez pour accorder les droits d'administrateur"
 
-#: app/templates/admin/create_user.html:137
+#: app/templates/admin/create_user.html:137 app/templates/admin/dashboard.html:136
+#: app/templates/admin/users.html:108
 msgid "Team Admin"
 msgstr "Admin. d'équipe"
 
@@ -1261,10 +1262,6 @@ msgstr "Date"
 #: app/templates/admin/dashboard.html:117
 msgid "Users"
 msgstr "Utilisateurs"
-
-#: app/templates/admin/dashboard.html:136 app/templates/admin/users.html:108
-msgid "Team admin"
-msgstr "Administrateur d'équipe"
 
 #: app/templates/admin/dashboard.html:147
 msgid "Last login:"
@@ -2145,3 +2142,6 @@ msgstr "Rapport d'analyse HRMS - %(ref)s"
 
 #~ msgid "NMR service admin"
 #~ msgstr "Admin de service RMN"
+
+#~ msgid "Team admin"
+#~ msgstr "Administrateur d'équipe"
